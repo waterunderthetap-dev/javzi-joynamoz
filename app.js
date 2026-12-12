@@ -848,6 +848,17 @@ views.home = () => {
       <button class="cat" data-act="go" data-val="builder"><span class="ico">${ic('pen')}</span><span class="nm">${esc(t('builder'))}</span></button>
     </div>
 
+    <div class="socialblock">
+      <a class="soc tg" href="${esc((S.settings && S.settings.telegram_channel) ? S.settings.telegram_channel : 'https://t.me/javzi_joynamoz')}" target="_blank" rel="noopener noreferrer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 19 20.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.4 12.6 2.9 11.2c-1-.3-1-1 .2-1.5L20.4 3c.8-.3 1.6.2 1.5 1.3z"/></svg>
+        <span>Telegram</span>
+      </a>
+      <a class="soc ig" href="${esc((S.settings && S.settings.instagram) ? S.settings.instagram : 'https://www.instagram.com/javzi_joynamoz')}" target="_blank" rel="noopener noreferrer">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+
     <div class="qcards">
       <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('truck')}</span><b>1 kun</b><span>${esc(t('stepDelivery'))}</span></div>
       <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('card')}</span><b>Naqd · Karta</b><span>${esc(t('stepPayment'))}</span></div>
@@ -2403,7 +2414,7 @@ boot();
   }
   function paint() {
     const hero = document.querySelector('.hero');
-    if (!hero) return;
+    if (!hero || true) return;
     const scr = hero.closest('.screen') || hero.parentElement;
     if (!scr || scr.querySelector('.socialblock')) return;
     const wrap = document.createElement('div');
