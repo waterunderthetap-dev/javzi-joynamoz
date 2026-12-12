@@ -8,6 +8,7 @@ const MEDIA_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/function
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
 const PREVIEW_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjPreview';
+const GEO_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjGeo';
 const BOT_USER = 'joynamoz_app';
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 
@@ -21,6 +22,45 @@ const dt = (iso) => { try { const d = new Date(iso); return `${String(d.getDate(
 const uid = () => 'ct' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch { } };
 const getInit = () => (tg && tg.initData) || new URLSearchParams(location.search).get('initData') || '';
+
+/* ---------- geo helpers: reverse geocode + address autofill ---------- */
+async function geoApi(action, params) {
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { } }, 9000);
+  try {
+    const r = await fetch(GEO_URL, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action, initData: getInit() }, params || {})),
+      signal: ctl ? ctl.signal : undefined,
+    });
+    return await r.json();
+  } catch (e) { return null; } finally { clearTimeout(to); }
+}
+function addrTarget(which) {
+  if (which === 'reg') { S.reg.address = S.reg.address || {}; return S.reg.address; }
+  S.checkout.addr = S.checkout.addr || {};
+  return S.checkout.addr;
+}
+function fillAddr(which, g) {
+  if (!g) return;
+  const a = addrTarget(which);
+  const set = (k, v) => { if (v && String(v).trim()) a[k] = String(v).trim(); };
+  set('region', g.region || g.city);
+  set('city', g.city || g.region);
+  set('district', g.district || g.mahalla);
+  if (g.street) a.street = g.street;
+  else if (!a.street && g.mahalla) a.street = g.mahalla;
+  if (!a.landmark && g.landmark) a.landmark = g.landmark;
+  if (isFinite(Number(g.lat)) && isFinite(Number(g.lng))) { a.lat = Number(g.lat); a.lng = Number(g.lng); }
+}
+function applyGeoLocation(lat, lng, which) {
+  const a = addrTarget(which);
+  a.lat = lat; a.lng = lng;
+  return geoApi('reverse', { lat, lng }).then((g) => {
+    if (g && g.ok) fillAddr(which, g);
+    return g;
+  }).catch(() => null);
+}
 
 const ICO = {
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
@@ -92,7 +132,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -165,7 +205,7 @@ const T = {
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
     receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', customerWish: 'Пожелание клиента', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
-    commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
+    geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
@@ -436,7 +476,24 @@ async function boot() {
   const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
     applyTheme();
-    if (tg) { tg.ready(); tg.expand(); if (tg.onEvent) { try { tg.onEvent('themeChanged', () => applyTheme()); } catch (e) { } } }
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.onEvent) {
+        try { tg.onEvent('themeChanged', () => applyTheme()); } catch (e) { }
+        try {
+          tg.onEvent('contactRequested', (ev) => {
+            const p = ev && ev.contact && ev.contact.phone_number;
+            if (!p) return;
+            const d = String(p).replace(/\D/g, '');
+            const n = d.length > 9 && d.startsWith('998') ? d.slice(3) : d.slice(-9);
+            if (n.length === 9) {
+              S.reg.phone = `+998 ${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5, 7)} ${n.slice(7, 9)}`;
+              if (S.route === 'register') render();
+            }
+          });
+        } catch (e) { }
+      }
+    }
     const r = await api('bootstrap');
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
@@ -1309,7 +1366,9 @@ views.register = () => {
       <button class="btn ghost" style="margin-top:14px" data-act="sharephone">${ic('send')}${esc(t('sharePhone'))}</button>`;
   } else {
     body = `<div id="map"></div>
-      <div class="row" style="margin-bottom:10px"><input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}"><button class="btn sm" data-act="geolocate" style="flex:0 0 auto;min-width:52px;padding:0">${ic('pin')}</button></div>
+      <div class="row" style="margin-bottom:6px"><input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}" autocomplete="off"><button class="btn sm" data-act="geolocate" style="flex:0 0 auto;min-width:52px;padding:0">${ic('pin')}</button></div>
+      <div id="addr-suggest" class="geo-suggest"></div>
+      <div class="small muted" id="geo-status" style="margin:0 0 10px">${esc(t('geoHint'))}</div>
       <div class="field"><label>${esc(t('region'))}</label><input class="input" data-model="reg.address.region" value="${esc(a.region)}"></div>
       <div class="field"><label>${esc(t('city'))}</label><input class="input" data-model="reg.address.city" value="${esc(a.city)}"></div>
       <div class="field"><label>${esc(t('district'))}</label><input class="input" data-model="reg.address.district" value="${esc(a.district)}"></div>
@@ -1433,7 +1492,14 @@ function startLive() {
 
 let mapObj = null, markerObj = null;
 function afterRender() {
-  if (S.route === 'register' && S.reg.step === 3) initMap('reg');
+  if (S.route === 'register' && S.reg.step === 3) {
+    initMap('reg');
+    const a = S.reg.address || {};
+    if (!S.reg.geoTried && !a.region && !a.city && !a.street) {
+      S.reg.geoTried = true;
+      setTimeout(() => { if (S.route === 'register' && S.reg.step === 3) ACT.geolocate(); }, 600);
+    }
+  }
   if (S.route === 'checkout' && $('#map')) initMap('checkout');
   document.querySelectorAll('#app [data-act]').forEach((el) => {
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
@@ -1460,37 +1526,44 @@ function initMap(which) {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj);
     markerObj = L.marker(start, { draggable: true }).addTo(mapObj);
     const apply = async (lat, lng) => {
-      if (which === 'reg') { S.reg.address.lat = lat; S.reg.address.lng = lng; }
-      else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
-      try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=uz`);
-        const j = await r.json();
-        const ad = j.address || {};
-        const region = ad.state || ad.region || '';
-        const city = ad.city || ad.town || ad.village || ad.county || '';
-        if (which === 'reg') { if (region) S.reg.address.region = region; if (city) S.reg.address.city = city; }
-        else { S.checkout.addr = S.checkout.addr || {}; if (region) S.checkout.addr.region = region; if (city) S.checkout.addr.city = city; }
-        render();
-      } catch { }
+      const st = $('#geo-status');
+      if (st) st.textContent = '📍 ' + t('geoSaving');
+      await applyGeoLocation(lat, lng, which);
+      render();
     };
     markerObj.on('dragend', () => { const p = markerObj.getLatLng(); apply(p.lat, p.lng); });
     mapObj.on('click', (e) => { markerObj.setLatLng(e.latlng); apply(e.latlng.lat, e.latlng.lng); });
     const searchEl = $('#addr-search');
-    if (searchEl) searchEl.onkeydown = async (e) => {
-      if (e.key !== 'Enter') return;
-      const q = searchEl.value.trim();
-      if (!q) return;
-      try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=uz&q=${encodeURIComponent(q)}`);
-        const j = await r.json();
-        if (j && j[0]) {
-          const lat = Number(j[0].lat), lng = Number(j[0].lon);
-          mapObj.setView([lat, lng], 15); markerObj.setLatLng([lat, lng]);
-          if (which === 'reg') { S.reg.address.lat = lat; S.reg.address.lng = lng; } else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
-          toast(j[0].display_name.slice(0, 60));
-        } else toast(t('nothingFound'), true);
-      } catch { toast(t('error'), true); }
-    };
+    if (searchEl) {
+      let deb = null;
+      const box = $('#addr-suggest');
+      const showItems = (items) => {
+        if (!box) return;
+        box.innerHTML = items.map((it, i) => `<div class="geo-item" data-i="${i}"><b>${esc(it.street || it.city || it.label)}</b><span>${esc(it.label)}</span></div>`).join('');
+        box.querySelectorAll('.geo-item[data-i]').forEach((el) => {
+          el.onclick = () => {
+            const it = items[Number(el.dataset.i)];
+            fillAddr(which, it);
+            if (mapObj && markerObj && isFinite(it.lat) && isFinite(it.lng)) { mapObj.setView([it.lat, it.lng], 16); markerObj.setLatLng([it.lat, it.lng]); }
+            render();
+            toast('📍 ' + (it.street || it.city || ''));
+          };
+        });
+      };
+      const doSearch = async () => {
+        const q = searchEl.value.trim();
+        if (!box) return;
+        if (q.length < 3) { box.innerHTML = ''; return; }
+        box.innerHTML = `<div class="geo-item muted">${esc(t('geoSearching'))}</div>`;
+        const a0 = addrTarget(which);
+        const r = await geoApi('search', { q, lat: a0.lat, lng: a0.lng });
+        const items = (r && r.items) || [];
+        if (!items.length) { box.innerHTML = `<div class="geo-item muted">${esc(t('nothingFound'))}</div>`; return; }
+        showItems(items);
+      };
+      searchEl.oninput = () => { clearTimeout(deb); deb = setTimeout(doSearch, 400); };
+      searchEl.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(deb); doSearch(); } };
+    }
   } catch { }
 }
 
@@ -1867,21 +1940,60 @@ const ACT = {
     } else toast(t('error'), true);
   },
   sharephone: () => {
-    try {
-      if (tg && tg.requestContact) { tg.requestContact(() => { }); toast(t('sharePhone')); }
-      else toast(t('phoneHint'));
-    } catch { toast(t('phoneHint')); }
+    const applyPhone = (raw) => {
+      const d = String(raw || '').replace(/\D/g, '');
+      const n = d.length > 9 && d.startsWith('998') ? d.slice(3) : d.slice(-9);
+      if (n.length === 9) {
+        S.reg.phone = `+998 ${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5, 7)} ${n.slice(7, 9)}`;
+        render(); toast('✓');
+        return true;
+      }
+      return false;
+    };
+    if (tg && tg.requestContact) {
+      try { tg.requestContact((sent) => { if (!sent) toast(t('phoneHint')); }); return; } catch (e) { }
+    }
+    if (!applyPhone((S.user && S.user.phone) || '')) toast(t('phoneHint'));
   },
   geolocate: () => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      const lat = pos.coords.latitude, lng = pos.coords.longitude;
-      if (S.route === 'register') { S.reg.address.lat = lat; S.reg.address.lng = lng; }
-      else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
-      render();
-      setTimeout(() => { if (mapObj && markerObj) { mapObj.setView([lat, lng], 16); markerObj.setLatLng([lat, lng]); } }, 60);
-      toast('📍');
-    }, () => toast(t('error'), true), { enableHighAccuracy: true, timeout: 8000 });
+    const which = S.route === 'register' ? 'reg' : 'checkout';
+    const st = $('#geo-status');
+    const say = (msg) => { if (st) st.textContent = msg; };
+    const finish = (lat, lng) => {
+      say('📍 ' + t('geoLocating'));
+      applyGeoLocation(lat, lng, which).then(() => {
+        render();
+        setTimeout(() => { if (mapObj && markerObj) { mapObj.setView([lat, lng], 16); markerObj.setLatLng([lat, lng]); } }, 80);
+        const a = addrTarget(which);
+        toast('📍 ' + (a.street || a.district || a.city || ''));
+      });
+    };
+    const browserGeo = () => {
+      if (!navigator.geolocation) { say(t('geoDenied')); toast(t('geoDenied'), true); return; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => finish(pos.coords.latitude, pos.coords.longitude),
+        () => { say(t('geoDenied')); toast(t('geoDenied'), true); },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 },
+      );
+    };
+    say('📍 ' + t('geoLocating'));
+    try {
+      if (tg && tg.LocationManager) {
+        tg.LocationManager.init();
+        if (tg.LocationManager.isLocationAvailable === false) {
+          say(t('geoNeedPermission'));
+          try { tg.LocationManager.openLocationSettings(); } catch (e) { }
+          setTimeout(() => { if (tg.LocationManager.isLocationAvailable) browserGeo(); }, 1200);
+          return;
+        }
+        tg.LocationManager.getLocation((loc) => {
+          if (loc && isFinite(loc.latitude) && isFinite(loc.longitude)) finish(loc.latitude, loc.longitude);
+          else browserGeo();
+        });
+        return;
+      }
+    } catch (e) { }
+    browserGeo();
   },
 };
 ACT.reboot = () => location.reload();
