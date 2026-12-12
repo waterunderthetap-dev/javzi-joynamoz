@@ -21,7 +21,23 @@ const shortMoney = (n) => { const v = Number(n) || 0; if (v >= 1e6) return (v / 
 const dt = (iso) => { try { const d = new Date(iso); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch { return ''; } };
 const uid = () => 'ct' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch { } };
-const getInit = () => (tg && tg.initData) || new URLSearchParams(location.search).get('initData') || '';
+const INIT_SRC = { v: '' };
+function getInit() {
+  try { if (tg && tg.initData) { INIT_SRC.v = 'tg'; return tg.initData; } } catch (e) { }
+  try {
+    const q = new URLSearchParams(location.search).get('initData');
+    if (q) { INIT_SRC.v = 'q'; return q; }
+  } catch (e) { }
+  try {
+    const h = location.hash && location.hash.length > 1 ? location.hash.slice(1) : '';
+    const hp = new URLSearchParams(h);
+    let raw = hp.get('tgWebAppData');
+    if (!raw) raw = new URLSearchParams(location.search).get('tgWebAppData');
+    if (raw) { INIT_SRC.v = 'url'; return raw; }
+  } catch (e) { }
+  INIT_SRC.v = 'none';
+  return '';
+}
 
 /* ---------- geo helpers: reverse geocode + address autofill ---------- */
 async function geoApi(action, params) {
@@ -2176,6 +2192,25 @@ if (tg) {
   tg.onEvent && tg.onEvent('backButtonClicked', () => back());
   tg.BackButton && tg.BackButton.show && tg.BackButton.show();
 }
+setTimeout(() => {
+  try {
+    if (getInit()) return;
+    if (document.getElementById('noTgbanner')) return;
+    const ru = (S.lang || 'uz') === 'ru';
+    const d = document.createElement('div');
+    d.id = 'noTgbanner';
+    d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;background:#B4232A;color:#fff;border-radius:12px;padding:10px 12px;font:13px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center';
+    const t1 = document.createElement('div');
+    t1.style.flex = '1';
+    t1.textContent = ru ? 'Нет связи с Telegram. Откройте магазин заново через бота.' : "Telegram bilan aloqa yo'q. Do'konni bot orqali qayta oching.";
+    const b = document.createElement('button');
+    b.textContent = ru ? 'Открыть бота' : 'Botni ochish';
+    b.style.cssText = 'background:#fff;color:#B4232A;border:0;border-radius:9px;padding:7px 11px;font-weight:600;font-size:12px';
+    b.onclick = () => { location.href = 'https://t.me/joynamoz_app?startapp=shop'; };
+    d.appendChild(t1); d.appendChild(b);
+    document.body.appendChild(d);
+  } catch (e) { }
+}, 1500);
 window.addEventListener('popstate', () => back());
 
 boot();
