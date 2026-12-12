@@ -22,9 +22,9 @@ function receiptSrc(o) {
 
   function shell(inner) {
     const shop = (S.settings && S.settings.shop_name) || 'Javzi Joynamoz';
-    return `${header({ back: true, title: t('adminPanel'), backLabel: t('profile'), right: `<button class="pill gold" data-act="go" data-val="home">${esc(t('toShop'))}</button>` })}
+    return `${header({ back: true, title: t('adminPanel'), backLabel: t('profile'), right: `<button class="icon-btn" data-act="go" data-val="home" aria-label="${esc(t('toShop'))}">${ic('home')}</button>` })}
     <div class="screen">
-      <div class="page-head"><div><h1>${esc(shop)}</h1><p>${esc(t('adminPanel'))}</p></div><span class="ar">لوحة</span></div>
+      <div class="page-head"><div><h1>${esc(t('adminPanel'))}</h1><p>${esc(shop)}</p></div><span class="ar">لوحة</span></div>
       ${tabbar()}
       ${inner}
     </div>${nav()}`;

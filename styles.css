@@ -978,3 +978,4 @@ img{content-visibility:auto}
 .steps .s{width:34px;height:5px;border-radius:3px;background:rgba(120,120,128,.2);transition:background .25s}
 .steps .s.on{background:var(--tint)}
 .steps .s i{display:none}
+.nav-sec{grid-column:1 / span 2;font-size:17px;font-weight:600;letter-spacing:-.02em;padding-left:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

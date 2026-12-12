@@ -400,10 +400,11 @@ function header(opts) {
   const right = opts.right != null ? opts.right : `
     <button class="icon-btn" data-act="go" data-val="favorites" aria-label="${esc(t('favorites'))}">${ic('heart')}</button>
     <button class="icon-btn" data-act="go" data-val="cart" aria-label="${esc(t('cart'))}">${ic('cart')}${cartBadge()}</button>`;
+  const secTitle = t(S.route) !== S.route ? t(S.route) : '';
   const brand = S.route === 'home'
     ? `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.6" stroke-linecap="round"><path d="M17.5 6.6a6.4 6.4 0 1 0 0 10.8 7.6 7.6 0 1 1 0-10.8z"/><circle cx="19.6" cy="8.2" r=".95" fill="#F1D98A" stroke="none"/></svg></div>
       <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`
-    : `<div class="hdr-blank"></div>`;
+    : `<div class="nav-sec">${esc(secTitle)}</div>`;
   return `<div class="hdr">
     ${brand}
     <div class="hdr-actions">${right}</div>
