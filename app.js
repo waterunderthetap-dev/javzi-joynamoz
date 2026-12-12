@@ -68,6 +68,18 @@ function applyRegPhone(raw) {
   if (el) el.value = p;
   return true;
 }
+function prefillPhoneFromServer(done) {
+  if (S.reg.phone && normalizePhone(S.reg.phone)) { if (done) done(true); return; }
+  api('me').then((r) => {
+    const p = normalizePhone((r && r.user && r.user.phone) || '');
+    if (p && !(S.reg.phone && normalizePhone(S.reg.phone))) {
+      S.reg.phone = p;
+      const el = document.getElementById('phone');
+      if (el) el.value = p;
+      if (done) done(true);
+    } else if (done) done(false);
+  }).catch(() => { if (done) done(false); });
+}
 function onTgContact(ev) {
   try {
     const c = (ev && (ev.contact || (ev.responseUnsafe && ev.responseUnsafe.contact) || (ev.data && ev.data.contact))) || null;
@@ -1519,6 +1531,7 @@ function afterRender() {
     if (ph) {
       ph.onblur = () => { if (applyRegPhone(ph.value)) { S.reg.phone = normalizePhone(ph.value); ph.value = S.reg.phone; } };
       if (!S.reg.phone && S.user && S.user.phone) { S.reg.phone = normalizePhone(S.user.phone) || S.user.phone; ph.value = S.reg.phone; }
+      if (!normalizePhone(S.reg.phone || '')) prefillPhoneFromServer();
     }
   }
   if (S.route === 'register' && S.reg.step === 3) {
@@ -1999,11 +2012,11 @@ const ACT = {
       try {
         tg.requestContact((sent) => { if (sent === false) manual(); });
         toast(t('phoneSent'));
-        setTimeout(() => { if (!S.reg.phone || normalizePhone(S.reg.phone) === '') manual(); }, 6000);
+        setTimeout(() => { if (!normalizePhone(S.reg.phone || '')) prefillPhoneFromServer(); }, 4000);
         return;
       } catch (e) { }
     }
-    manual();
+    prefillPhoneFromServer((ok) => { if (ok) { render(); toast('✓'); } else manual(); });
   },
   geolocate: () => {
     const which = S.route === 'register' ? 'reg' : 'checkout';
