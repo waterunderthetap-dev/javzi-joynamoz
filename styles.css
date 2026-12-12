@@ -1069,3 +1069,8 @@ body,.hdr,.nav,.card,.ios-group,.panel,.qcard,.chip,.tab,.pill,.btn,.ios-row{tra
 .cat .ico{color:var(--ink-2)}
 html[data-theme="dark"] .cat .ico{background:var(--card-2)}
 html[data-theme="dark"] .cat .ico svg{stroke:var(--gold-2)}
+html[data-theme="dark"] .btn{background:linear-gradient(160deg,#2E8B69,#1B5C46);box-shadow:0 10px 24px -16px rgba(46,139,105,.9), inset 0 1px 0 rgba(255,255,255,.10)}
+html[data-theme="dark"] .btn.gold{background:linear-gradient(150deg,#EFD79B,#DDB968);color:#20180A;box-shadow:0 10px 26px -16px rgba(221,185,104,.8)}
+html[data-theme="dark"] .btn.glass{background:rgba(255,255,255,.10);color:#fff}
+html[data-theme="dark"] .more{background:var(--green-soft);color:var(--gold-2)}
+html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color:var(--ink)}
