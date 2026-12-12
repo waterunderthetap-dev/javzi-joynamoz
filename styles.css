@@ -1,5 +1,6 @@
 /* ============ JAVZI JOYNAMOZ — premium dark & gold ============ */
 :root{
+  --navh:62px;
   --bg:#07130F; --bg-soft:#0B1F1A; --bg-deep:#050E0B;
   --card:#0E241E; --card-2:#123029; --card-3:#16382F;
   --gold:#C9A24B; --gold-2:#F1D98A; --gold-3:#8C6F2E;
@@ -263,10 +264,10 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .stars{color:var(--gold);letter-spacing:1px;font-size:12px}
 
 /* sticky cta */
-.cta{position:fixed;left:0;right:0;bottom:0;z-index:38;max-width:520px;margin:0 auto;
-  display:flex;gap:10px;padding:12px 16px calc(12px + var(--safe-b));
-  background:linear-gradient(0deg,rgba(5,14,11,.99),rgba(7,19,15,.86),transparent);
-  backdrop-filter:blur(12px)}
+.cta{position:fixed;left:0;right:0;bottom:calc(var(--navh) + var(--safe-b));z-index:41;max-width:520px;margin:0 auto;
+  display:flex;gap:10px;padding:10px 16px;
+  background:linear-gradient(0deg,rgba(5,14,11,.99),rgba(7,19,15,.94));
+  border-top:1px solid var(--line-soft);backdrop-filter:blur(14px)}
 
 /* cart item */
 .ci{display:flex;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);

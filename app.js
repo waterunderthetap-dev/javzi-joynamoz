@@ -508,7 +508,7 @@ views.product = () => {
   const fav = S.favorites.includes(p.id);
   const canBuy = Number(p.stock || 0) > 0 || p.stock == null;
   return `${header({ back: true, right: `<button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button><button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
-  <div class="screen" style="padding-bottom:110px">
+  <div class="screen" style="padding-bottom:180px">
     <div class="gallery">
       <div class="main">${main}</div>
       ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
@@ -562,7 +562,7 @@ views.builder = () => {
   const len = [...b.name].length;
   const price = Number(cfg.base_price || 0) + len * Number(cfg.price_per_char || 0) + (b.arabic ? Number(cfg.arabic_extra || 0) : 0);
   return `${header({ right: `<button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
-  <div class="screen" style="padding-bottom:110px">
+  <div class="screen" style="padding-bottom:180px">
     <div class="sec-head"><h2>${esc(t('builderTitle'))}</h2><span class="ar">اطلب الآن</span></div>
     <div id="rug-preview" style="border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px">
       ${rugArt({ pal: b.pal, name: b.name || '', font: font.family, template: b.template, arabic: b.arabic ? 'بسم الله الرحمن الرحيم' : '' })}
@@ -600,7 +600,7 @@ views.cart = () => {
   const sub = S.subtotal;
   const disc = c.discount || 0;
   return `${header({ back: true, right: `<button class="icon-btn" data-act="clear">${ic('trash')}</button>` })}
-  <div class="screen">
+  <div class="screen" style="padding-bottom:180px">
     <div class="sec-head"><h2>${esc(t('cart'))}</h2><span class="ar">سلة</span></div>
     ${!items.length ? emptyState('سلّة', t('emptyCart'), t('emptyCartSub'), t('catalog'), 'catalog') : `
     ${items.map((it) => {
@@ -629,9 +629,9 @@ views.cart = () => {
       <div class="divider" style="margin:10px 0"></div>
       <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:21px">${money(Math.max(0, sub - disc))}</b></div>
     </div>
-    <div style="height:96px"></div></div>
-    <div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))}</button></div>`}
-  </div>${nav()}`;
+    <div style="height:96px"></div>`}
+  </div>
+  ${items.length ? `<div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))}</button></div>` : ''}${nav()}`;
 };
 
 views.checkout = () => {
@@ -714,7 +714,7 @@ views.checkout = () => {
   }
   const canNext = c.step === 1 ? !!c.address : true;
   return `${header({ back: true, right: `<div class="small muted">${esc(t('step'))} ${c.step}/4</div>` })}
-  <div class="screen" style="padding-bottom:110px">
+  <div class="screen" style="padding-bottom:180px">
     <div class="steps">${[1, 2, 3, 4].map((i) => `<div class="s ${i <= c.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
     <div class="tabs">${steps.map((s, i) => `<div class="tab ${i + 1 === c.step ? 'on' : ''}">${i + 1}. ${esc(s)}</div>`).join('')}</div>
     ${body}
@@ -885,7 +885,7 @@ views.register = () => {
       <div class="field"><label>${esc(t('street'))}</label><input class="input" data-model="reg.address.street" value="${esc(a.street)}"></div>
       <div class="field"><label>${esc(t('landmark'))} <span class="muted">(${esc(t('optional'))})</span></label><input class="input" data-model="reg.address.landmark" value="${esc(a.landmark)}"></div>`;
   }
-  return `${header({ back: true })}<div class="screen" style="padding-bottom:110px">
+  return `${header({ back: true })}<div class="screen" style="padding-bottom:180px">
     <div class="sec-head"><h2>${esc(t('register'))}</h2><span class="ar">مرحباً بكم</span></div>
     <div class="steps">${[1, 2, 3].map((i) => `<div class="s ${i <= r.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
     <div class="small muted" style="margin-bottom:14px">${r.step}/3 · ${esc(steps[r.step - 1])}</div>
