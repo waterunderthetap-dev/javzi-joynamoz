@@ -1120,3 +1120,14 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
 .pvid{height:auto;max-height:70vh}
 .banner video.bg{object-fit:cover}
 .banner .bg{object-fit:cover}
+
+/* hero background image from admin */
+.hero.hasimg{background-size:cover;background-position:center;background-repeat:no-repeat;overflow:hidden}
+.hero.hasimg::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,252,245,.84),rgba(255,249,238,.94));z-index:0;pointer-events:none}
+.hero.hasimg>*{position:relative;z-index:2}
+.hero.hasimg .hero-arch{opacity:.16;mix-blend-mode:multiply}
+.hero.hasimg .ar{color:#B8860B}
+.hero.hasimg h1{color:#2A2118}
+.hero.hasimg h1 b{color:#B8860B}
+.hero.hasimg p{color:rgba(42,33,24,.74)}
+.hero.hasimg .btn.glass{background:rgba(42,33,24,.07);color:#2A2118;border-color:rgba(42,33,24,.14)}

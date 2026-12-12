@@ -379,6 +379,10 @@ function receiptSrc(o) {
         ${fieldRow(t('phone'), 'admin.settings.phone', s.phone || '', 'tel')}
         ${fieldRow(t('supportUsername'), 'admin.settings.support_username', s.support_username || '')}
         ${fieldRow(t('workingHours'), 'admin.settings.working_hours', s.working_hours || '')}
+        <div class="ios-row" style="align-items:center">
+          <div class="t"><b>Bosh ekran foni</b><span>${s.hero_bg ? '✓ yuklangan' : 'standart'}</span></div>
+          <label class="icon-btn" style="width:34px;height:34px;cursor:pointer">${ic('plus')}<input type="file" accept="image/*" id="heroimg" style="display:none"></label>
+        </div>
       </div>
     </div>
 
@@ -495,6 +499,17 @@ function receiptSrc(o) {
           load('banners');
         };
       });
+      const heroInp = document.getElementById('heroimg');
+      if (heroInp) heroInp.onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        toast('⏳ ...');
+        const ref = await uploadMedia(f, 'photo');
+        if (!ref) { toast(t('error'), true); return; }
+        await apiSettings('save', { settings: { hero_bg: ref } });
+        toast('✓ ' + t('saved'));
+        load('settings');
+      };
     },
   };
 
