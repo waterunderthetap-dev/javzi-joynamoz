@@ -53,6 +53,31 @@ function fillAddr(which, g) {
   if (!a.landmark && g.landmark) a.landmark = g.landmark;
   if (isFinite(Number(g.lat)) && isFinite(Number(g.lng))) { a.lat = Number(g.lat); a.lng = Number(g.lng); }
 }
+function normalizePhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length > 9 && d.startsWith('998')) d = d.slice(3);
+  if (d.length > 9) d = d.slice(-9);
+  if (d.length !== 9) return '';
+  return '+998 ' + d.slice(0, 2) + ' ' + d.slice(2, 5) + ' ' + d.slice(5, 7) + ' ' + d.slice(7, 9);
+}
+function applyRegPhone(raw) {
+  const p = normalizePhone(raw);
+  if (!p) return false;
+  S.reg.phone = p;
+  const el = document.getElementById('phone');
+  if (el) el.value = p;
+  return true;
+}
+function onTgContact(ev) {
+  try {
+    const c = (ev && (ev.contact || (ev.responseUnsafe && ev.responseUnsafe.contact) || (ev.data && ev.data.contact))) || null;
+    const phone = c && (c.phone_number || c.phone);
+    if (phone && applyRegPhone(phone)) {
+      if (S.route === 'register') render();
+      toast('✓');
+    }
+  } catch (e) { }
+}
 function applyGeoLocation(lat, lng, which) {
   const a = addrTarget(which);
   a.lat = lat; a.lng = lng;
@@ -132,7 +157,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -205,7 +230,7 @@ const T = {
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
     receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', customerWish: 'Пожелание клиента', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
-    errAuth: 'Откройте приложение заново через бота', errNetwork: 'Нет связи с сервером. Проверьте интернет', geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
+    phoneSent: 'Запрос отправлен в Telegram — разрешите', phoneManual: 'Введите номер вручную: +998 XX XXX XX XX', errAuth: 'Откройте приложение заново через бота', errNetwork: 'Нет связи с сервером. Проверьте интернет', geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
@@ -487,18 +512,8 @@ async function boot() {
       tg.ready(); tg.expand();
       if (tg.onEvent) {
         try { tg.onEvent('themeChanged', () => applyTheme()); } catch (e) { }
-        try {
-          tg.onEvent('contactRequested', (ev) => {
-            const p = ev && ev.contact && ev.contact.phone_number;
-            if (!p) return;
-            const d = String(p).replace(/\D/g, '');
-            const n = d.length > 9 && d.startsWith('998') ? d.slice(3) : d.slice(-9);
-            if (n.length === 9) {
-              S.reg.phone = `+998 ${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5, 7)} ${n.slice(7, 9)}`;
-              if (S.route === 'register') render();
-            }
-          });
-        } catch (e) { }
+        try { tg.onEvent('contactRequested', onTgContact); } catch (e) { }
+        try { tg.onEvent('contactRequested', onTgContact); } catch (e) { }
       }
     }
     const r = await api('bootstrap');
@@ -1499,6 +1514,13 @@ function startLive() {
 
 let mapObj = null, markerObj = null;
 function afterRender() {
+  if (S.route === 'register' && S.reg.step === 2) {
+    const ph = document.getElementById('phone');
+    if (ph) {
+      ph.onblur = () => { if (applyRegPhone(ph.value)) { S.reg.phone = normalizePhone(ph.value); ph.value = S.reg.phone; } };
+      if (!S.reg.phone && S.user && S.user.phone) { S.reg.phone = normalizePhone(S.user.phone) || S.user.phone; ph.value = S.reg.phone; }
+    }
+  }
   if (S.route === 'register' && S.reg.step === 3) {
     initMap('reg');
     const a = S.reg.address || {};
@@ -1967,20 +1989,21 @@ const ACT = {
     }
   },
   sharephone: () => {
-    const applyPhone = (raw) => {
-      const d = String(raw || '').replace(/\D/g, '');
-      const n = d.length > 9 && d.startsWith('998') ? d.slice(3) : d.slice(-9);
-      if (n.length === 9) {
-        S.reg.phone = `+998 ${n.slice(0, 2)} ${n.slice(2, 5)} ${n.slice(5, 7)} ${n.slice(7, 9)}`;
-        render(); toast('✓');
-        return true;
-      }
-      return false;
+    const manual = () => {
+      const el = document.getElementById('phone');
+      if (el) { try { el.focus(); el.select(); } catch (e) { } }
+      toast(t('phoneManual'), true);
     };
-    if (tg && tg.requestContact) {
-      try { tg.requestContact((sent) => { if (!sent) toast(t('phoneHint')); }); return; } catch (e) { }
+    if (applyRegPhone((S.user && S.user.phone) || '')) { render(); toast('✓'); return; }
+    if (tg && typeof tg.requestContact === 'function') {
+      try {
+        tg.requestContact((sent) => { if (sent === false) manual(); });
+        toast(t('phoneSent'));
+        setTimeout(() => { if (!S.reg.phone || normalizePhone(S.reg.phone) === '') manual(); }, 6000);
+        return;
+      } catch (e) { }
     }
-    if (!applyPhone((S.user && S.user.phone) || '')) toast(t('phoneHint'));
+    manual();
   },
   geolocate: () => {
     const which = S.route === 'register' ? 'reg' : 'checkout';
