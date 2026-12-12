@@ -12,7 +12,7 @@ function receiptSrc(o) {
   const TABS = [
     ['dash', 'dashboard', 'chart'], ['orders', 'orders', 'bag'], ['products', 'products', 'gift'],
     ['categories', 'categories', 'grid'], ['banners', 'banners', 'star'], ['promos', 'promos', 'gift'],
-    ['reviews', 'reviews', 'star'], ['customers', 'customers', 'user'], ['broadcast', 'broadcast', 'send'],
+    ['chat', 'chatInbox', 'chat'], ['reviews', 'reviews', 'star'], ['customers', 'customers', 'user'], ['broadcast', 'broadcast', 'send'],
     ['settings', 'settings', 'gear'],
   ];
 
@@ -304,6 +304,27 @@ function receiptSrc(o) {
     </div>`).join('');
   }
 
+  function chatInbox() {
+    if (A.chatTid) {
+      const rows = (A.thread || []).map((m) => `<div class="bubble ${m.from === 'shop' ? 'out' : 'me'}">${esc(m.text)}</div>`).join('');
+      return `<div class="ios-sec"><h2>${esc(String(A.chatTid))}</h2>
+        <div class="ios-group chat-thread">${rows || `<div class="bubble in">...</div>`}</div>
+        <div class="ios-group" style="margin-top:10px;padding:12px">
+          <textarea class="input" data-model="admin.ctext" style="min-height:88px" placeholder="${esc(t('writeUs'))}...">${esc(A.ctext || '')}</textarea>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn ghost" style="flex:0 0 auto;padding:0 14px" data-act="adchatback">${ic('back')}</button>
+          <button class="btn" data-act="adsendchat">${ic('send')}${esc(t('send'))}</button>
+        </div>
+      </div>`;
+    }
+    if (!A.threads) return loader();
+    if (!A.threads.length) return `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('chatInbox'))}: 0</b><span>${esc(t('supportHint'))}</span></div></div></div>`;
+    return `<div class="ios-group">${A.threads.map((c) => `<div class="ios-row has-ico" data-act="adchat" data-val="${c.tid}">
+      <div class="ios-ico blue" style="border-radius:50%;font-weight:600">${esc(String(c.name || 'M').slice(0, 1).toUpperCase())}</div>
+      <div class="t"><b>${esc(c.name || c.tid)}${c.unread ? ' · ' + c.unread : ''}</b><span>${esc(c.last || '')}</span></div>${ic('chev', 'chev')}</div>`).join('')}</div>`;
+  }
+
   function customers() {
     if (!A.customers) return loader();
     if (!A.customers.length) return `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('clients'))}: 0</b></div></div></div>`;
@@ -429,6 +450,7 @@ function receiptSrc(o) {
       else if (A.tab === 'banners') inner = banners();
       else if (A.tab === 'promos') inner = promos();
       else if (A.tab === 'reviews') inner = reviews();
+      else if (A.tab === 'chat') inner = chatInbox();
       else if (A.tab === 'customers') inner = customers();
       else if (A.tab === 'broadcast') inner = broadcast();
       else if (A.tab === 'settings') inner = settings();
@@ -452,6 +474,7 @@ function receiptSrc(o) {
     if (A.tab === 'banners') { const r = await api('bootstrap'); if (r.ok) A.banners = r.banners; }
     if (A.tab === 'promos') { const r = await api('adminPromos'); if (r.ok) A.promos = r.promos; }
     if (A.tab === 'reviews') { const r = await api('adminReviews'); if (r.ok) A.reviews = r.reviews; }
+    if (A.tab === 'chat') { const r = await apiChat('adminThreads'); if (r.ok) A.threads = r.threads; if (A.chatTid) { const t2 = await apiChat('adminThread', { tid: A.chatTid }); if (t2.ok) A.thread = t2.thread; } }
     if (A.tab === 'customers') { const r = await api('adminCustomers'); if (r.ok) A.customers = r.customers; }
     if (A.tab === 'broadcast') { const r = await api('adminBroadcasts'); if (r.ok) A.broadcasts = r.broadcasts; }
     if (A.tab === 'settings') { const r = await api('adminSettings'); if (r.ok) { A.settings = r.settings; S.settings = r.settings; try { A.dms = JSON.parse(r.settings.delivery_methods || '[]'); A.pms = JSON.parse(r.settings.payment_methods || '[]'); A.cfg = JSON.parse(r.settings.custom || '{}'); } catch { } } }
@@ -543,6 +566,19 @@ function receiptSrc(o) {
       await api('adminReviewModerate', { id, status });
       await load('reviews');
     },
+    adchat: async (v) => {
+      A.chatTid = Number(v); A.thread = null; A.ctext = ''; render();
+      const r = await apiChat('adminThread', { tid: A.chatTid });
+      if (r.ok) { A.thread = r.thread; render(); }
+    },
+    adchatback: () => { A.chatTid = null; A.thread = null; A.ctext = ''; load('chat'); },
+    adsendchat: async () => {
+      const text = String(A.ctext || '').trim();
+      if (!text) return toast(t('error'), true);
+      const r = await apiChat('adminReply', { tid: A.chatTid, text });
+      if (r && r.ok) { A.ctext = ''; A.thread = r.thread || A.thread; render(); toast('✓'); }
+      else toast(t('error'), true);
+    },
     adblock: async (v) => {
       const [tid, blocked] = v.split(':');
       await api('adminCustomerBlock', { telegram_id: Number(tid), blocked: blocked === '1' });
@@ -558,9 +594,9 @@ function receiptSrc(o) {
     },
     adtoggledm: (i) => { A.dms[i].enabled = !(A.dms[i].enabled !== false); render(); },
     adtoggledmX: () => { },
-    adsavedm: async () => { await api('adminSettingsSave', { settings: { delivery_methods: JSON.stringify(A.dms) } }); toast('✓ ' + t('saved')); },
+    adsavedm: async () => { await apiSettings('save', { settings: { delivery_methods: JSON.stringify(A.dms) } }); toast('✓ ' + t('saved')); },
     adtogglepm: (i) => { A.pms[i].enabled = !(A.pms[i].enabled !== false); render(); },
-    adsavepm: async () => { await api('adminSettingsSave', { settings: { payment_methods: JSON.stringify(A.pms) } }); toast('✓ ' + t('saved')); },
+    adsavepm: async () => { await apiSettings('save', { settings: { payment_methods: JSON.stringify(A.pms) } }); toast('✓ ' + t('saved')); },
     adsavesettings: async () => {
       const s = A.settings || {};
       const payload = {
@@ -569,7 +605,7 @@ function receiptSrc(o) {
         gift_wrap_price: s.gift_wrap_price, promo_title: s.promo_title, promo_end: s.promo_end,
         custom: JSON.stringify(A.cfg || {}),
       };
-      const r = await api('adminSettingsSave', { settings: payload });
+      const r = await apiSettings('save', { settings: payload });
       if (r.ok) { S.settings = r.settings; toast('✓ ' + t('saved')); }
       else toast(t('error'), true);
     },

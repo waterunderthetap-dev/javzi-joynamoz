@@ -1096,3 +1096,9 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
 /* locked row icon */
 .lockic{display:grid;place-items:center;width:20px;height:20px;color:var(--muted);opacity:.55}
 .lockic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* chat bubbles */
+.chat-thread{display:flex;flex-direction:column;gap:6px;padding:12px}
+.chat-thread .bubble{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.35;word-break:break-word}
+.chat-thread .bubble.me,.chat-thread .bubble.out{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:5px}
+.chat-thread .bubble.in,.chat-thread .bubble.shop{align-self:flex-start;background:var(--fill);color:var(--ink);border-bottom-left-radius:5px}

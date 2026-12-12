@@ -2,6 +2,8 @@
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
 const PROFILE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjProfile';
+const SETTINGS_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjSettings';
+const CHAT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjChat';
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
 const PREVIEW_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjPreview';
@@ -97,7 +99,7 @@ const T = {
     st_new: 'Yangi', st_confirmed: 'Tasdiqlangan', st_making: 'Tayyorlanmoqda', st_ready: 'Tayyor',
     st_delivering: 'Yetkazilmoqda', st_delivered: 'Yetkazilgan', st_cancelled: 'Bekor qilingan',
     pay_paid: 'To\'langan', pay_unpaid: 'To\'lanmagan', pay_pending: 'Tekshirilmoqda',
-    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', appearance: 'Ko\'rinish', auto: 'Avto', day: 'Kun', night: 'Tun', photo: 'Foto', nameStitch: 'Ism bitish', footerNote: 'O\'zbekiston bo\'ylab yetkazib berish · Naqd yoki karta · Buyurtma 24/7 qabul qilinadi', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
+    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', appearance: 'Ko\'rinish', auto: 'Avto', day: 'Kun', night: 'Tun', photo: 'Foto', nameStitch: 'Ism bitish', footerNote: 'O\'zbekiston bo\'ylab yetkazib berish · Naqd yoki karta · Buyurtma 24/7 qabul qilinadi', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', chatInbox: 'Chat', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
     about: 'Do\'kon haqida', admin: 'Admin panel', registered: 'Ro\'yxatdan o\'tgan', notRegistered: 'Ro\'yxatdan o\'tmagan',
     register: 'Ro\'yxatdan o\'tish', registerNow: 'Ro\'yxatdan o\'tish kerak', registerHint: 'Buyurtma berish uchun 3 qadamda ro\'yxatdan o\'ting',
     step1: 'Ma\'lumotlar', step2: 'Telefon', step3: 'Manzil', firstName: 'Ism', lastName: 'Familiya',
@@ -170,7 +172,7 @@ const T = {
     st_new: 'Новый', st_confirmed: 'Подтверждён', st_making: 'В изготовлении', st_ready: 'Готов',
     st_delivering: 'В доставке', st_delivered: 'Доставлен', st_cancelled: 'Отменён',
     pay_paid: 'Оплачен', pay_unpaid: 'Не оплачен', pay_pending: 'Проверяется',
-    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', appearance: 'Тема', auto: 'Авто', day: 'День', night: 'Ночь', photo: 'Фото', nameStitch: 'Вышивка имени', footerNote: 'Доставка по Узбекистану · Наличные или карта · Заказы принимаем 24/7', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
+    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', appearance: 'Тема', auto: 'Авто', day: 'День', night: 'Ночь', photo: 'Фото', nameStitch: 'Вышивка имени', footerNote: 'Доставка по Узбекистану · Наличные или карта · Заказы принимаем 24/7', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', chatInbox: 'Чат', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
     about: 'О магазине', admin: 'Админ панель', registered: 'Зарегистрирован', notRegistered: 'Не зарегистрирован',
     register: 'Регистрация', registerNow: 'Нужна регистрация', registerHint: 'Пройдите 3 шага, чтобы оформлять заказы',
     step1: 'Данные', step2: 'Телефон', step3: 'Адрес', firstName: 'Имя', lastName: 'Фамилия',
@@ -297,7 +299,7 @@ const S = {
   product: null, reviews: [], related: [], imgIndex: 0,
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
-  support: { text: '', sent: false, sending: false, faq: [] },
+  support: { text: '', sent: false, sending: false, faq: [], thread: [] },
   theme: (typeof localStorage !== 'undefined' && localStorage.getItem('jj_theme')) || 'auto',
   checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false, gift: false, giftText: '', pointsUsed: 0 },
   reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
@@ -342,6 +344,12 @@ async function apiOrder(payload) {
 }
 async function apiProfile(action, payload) {
   return post(PROFILE_URL, Object.assign({ action, initData: getInit() }, payload || {}));
+}
+async function apiSettings(action, payload) {
+  return post(SETTINGS_URL, Object.assign({ action, initData: getInit() }, payload || {}));
+}
+async function apiChat(action, payload) {
+  return post(CHAT_URL, Object.assign({ action, initData: getInit() }, payload || {}));
 }
 async function apiPreview(payload) {
   try { return await post(PREVIEW_URL, Object.assign({ initData: getInit() }, payload || {})); } catch (e) { return { ok: false }; }
@@ -1314,6 +1322,10 @@ views.support = () => {
       <div class="ios-group faq-group">${faq.map((f, i) => `<details class="faq"${i === 0 ? ' open' : ''}><summary>${esc(f.q)}${ic('chev', 'chev')}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
     </div>` : ''}
 
+    ${((S.support && S.support.thread) || []).length ? `<div class="ios-sec"><h2>${esc(t('chatTelegram'))}</h2>
+      <div class="ios-group chat-thread">${S.support.thread.map((m) => `<div class="bubble ${m.from === 'shop' ? 'in' : 'out'}">${esc(m.text)}</div>`).join('')}</div>
+    </div>` : ''}
+
     <div class="ios-sec"><h2>${esc(t('writeUs'))}</h2>
       <div class="ios-group"><div class="ios-row" style="align-items:flex-start;padding:12px 14px">
         <textarea class="ios-textarea" id="sftext" data-model="support.text" placeholder="${esc(t('writeUs'))}...">${esc((S.support && S.support.text) || '')}</textarea>
@@ -1765,13 +1777,24 @@ const ACT = {
     const text = String((S.support && S.support.text) || '').trim();
     if (text.length < 2) return toast(t('error'), true);
     S.support.sending = true; render();
-    const r = await liveApi('support', { text });
+    const r = await apiChat('send', { text });
     S.support.sending = false;
-    if (r && r.ok) { S.support.text = ''; S.support.sent = true; render(); toast('✓'); }
+    if (r && r.ok) {
+      S.support.text = ''; S.support.sent = true;
+      S.support.thread = (r.thread || []);
+      render(); toast('✓');
+    }
     else { render(); toast(t('error'), true); }
   },
   support: () => {
     go('support');
+    apiChat('list').then((r) => {
+      if (r && r.ok) { S.support.thread = r.thread || []; if (S.route === 'support') render(); }
+    }).catch(() => { });
+    setTimeout(() => {
+      if (S.route !== 'support') return;
+      apiChat('list').then((r) => { if (r && r.ok) { S.support.thread = r.thread || []; if (S.route === 'support') render(); } }).catch(() => { });
+    }, 15000);
   },
   call: () => { const p = String(S.settings.phone || '').replace(/[^\d+]/g, ''); location.href = 'tel:' + p; },
   share: async (id) => {
