@@ -50,6 +50,7 @@ const ICO = {
   chat: '<path d="M4 6.5A3 3 0 0 1 7 3.5h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-5l-4 3v-3H7a3 3 0 0 1-3-3z"/>',
   phone: '<path d="M6.5 3.5l2.4 3.4-1.8 2a12 12 0 0 0 5.9 5.9l2-1.8 3.4 2.4v2.4a1.8 1.8 0 0 1-2 1.8C10 19 5 14 4 7.5a1.8 1.8 0 0 1 1.8-2z"/>',
   box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  moon: '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
   mosque: '<path d="M12 3c3 2.6 4 5.2 4 7.4 0 2.3-1.7 3.8-4 3.8s-4-1.5-4-3.8C8 8.2 9 5.6 12 3z"/><path d="M6 12v9m12-9v9M4 21h16M10 21v-3a2 2 0 0 1 4 0v3"/>',
   logout: '<path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8"/><path d="M18 12H10m8 0l-3-3m3 3l-3 3"/>',
 };
@@ -90,7 +91,7 @@ const T = {
     st_new: 'Yangi', st_confirmed: 'Tasdiqlangan', st_making: 'Tayyorlanmoqda', st_ready: 'Tayyor',
     st_delivering: 'Yetkazilmoqda', st_delivered: 'Yetkazilgan', st_cancelled: 'Bekor qilingan',
     pay_paid: 'To\'langan', pay_unpaid: 'To\'lanmagan', pay_pending: 'Tekshirilmoqda',
-    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', photo: 'Foto', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
+    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', appearance: 'Ko\'rinish', auto: 'Avto', day: 'Kun', night: 'Tun', photo: 'Foto', footerNote: 'O\'zbekiston bo\'ylab yetkazib berish · Naqd yoki karta · Buyurtma 24/7 qabul qilinadi', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
     about: 'Do\'kon haqida', admin: 'Admin panel', registered: 'Ro\'yxatdan o\'tgan', notRegistered: 'Ro\'yxatdan o\'tmagan',
     register: 'Ro\'yxatdan o\'tish', registerNow: 'Ro\'yxatdan o\'tish kerak', registerHint: 'Buyurtma berish uchun 3 qadamda ro\'yxatdan o\'ting',
     step1: 'Ma\'lumotlar', step2: 'Telefon', step3: 'Manzil', firstName: 'Ism', lastName: 'Familiya',
@@ -161,7 +162,7 @@ const T = {
     st_new: 'Новый', st_confirmed: 'Подтверждён', st_making: 'В изготовлении', st_ready: 'Готов',
     st_delivering: 'В доставке', st_delivered: 'Доставлен', st_cancelled: 'Отменён',
     pay_paid: 'Оплачен', pay_unpaid: 'Не оплачен', pay_pending: 'Проверяется',
-    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', photo: 'Фото', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
+    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', appearance: 'Тема', auto: 'Авто', day: 'День', night: 'Ночь', photo: 'Фото', footerNote: 'Доставка по Узбекистану · Наличные или карта · Заказы принимаем 24/7', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
     about: 'О магазине', admin: 'Админ панель', registered: 'Зарегистрирован', notRegistered: 'Не зарегистрирован',
     register: 'Регистрация', registerNow: 'Нужна регистрация', registerHint: 'Пройдите 3 шага, чтобы оформлять заказы',
     step1: 'Данные', step2: 'Телефон', step3: 'Адрес', firstName: 'Имя', lastName: 'Фамилия',
@@ -273,6 +274,7 @@ const S = {
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
   support: { text: '', sent: false, sending: false, faq: [] },
+  theme: (typeof localStorage !== 'undefined' && localStorage.getItem('jj_theme')) || 'auto',
   checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false },
   reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
   admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
@@ -314,12 +316,27 @@ function toast(msg, isErr) {
   el._t = setTimeout(() => { el.className = ''; }, 2600);
 }
 
+/* ---------- theme (auto / light / dark) ---------- */
+function applyTheme(mode) {
+  const pref = mode || localStorage.getItem('jj_theme') || 'auto';
+  const dark = pref === 'dark' || (pref === 'auto' && (((tg && tg.colorScheme) === 'dark') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)));
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  try {
+    if (tg && tg.setHeaderColor) tg.setHeaderColor(dark ? '#0D1110' : '#F9F9F9');
+    if (tg && tg.setBackgroundColor) tg.setBackgroundColor(dark ? '#0B0F0E' : '#F2F2F7');
+  } catch (e) { }
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute('content', dark ? '#0B0F0E' : '#F2F2F7');
+  return dark;
+}
+
 /* ---------- boot ---------- */
 async function boot() {
   try { $('#app').innerHTML = skHome(); } catch (e) { }
   const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F9F9F9'); tg.setBackgroundColor('#F2F2F7'); } catch { } }
+    applyTheme();
+    if (tg) { tg.ready(); tg.expand(); if (tg.onEvent) { try { tg.onEvent('themeChanged', () => applyTheme()); } catch (e) { } } }
     const r = await api('bootstrap');
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
@@ -497,13 +514,23 @@ views.home = () => {
       <div class="ar">بسم الله الرحمن الرحيم</div>
       <h1>${t('heroTitle')}</h1>
       <p>${esc(t('heroSub'))}</p>
-      <button class="btn gold" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
+      <div class="hero-btns">
+        <button class="btn gold" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
+        <button class="btn glass" data-act="go" data-val="catalog">${esc(t('catalog'))}</button>
+      </div>
     </div>
 
     <div class="cat-row">
       <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
       ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
       <button class="cat" data-act="go" data-val="builder"><span class="ico">✒️</span><span class="nm">${esc(t('builder'))}</span></button>
+    </div>
+
+    <div class="qcards">
+      <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('truck')}</span><b>1 kun</b><span>${esc(t('stepDelivery'))}</span></div>
+      <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('card')}</span><b>Naqd · Karta</b><span>${esc(t('stepPayment'))}</span></div>
+      <div class="qcard" data-act="support"><span class="qi">${ic('chat')}</span><b>24/7</b><span>${esc(t('support'))}</span></div>
+      <div class="qcard" data-act="go" data-val="builder"><span class="qi">${ic('pen')}</span><b>${esc(t('free'))}</b><span>${esc(t('nameOnRugShort'))}</span></div>
     </div>
 
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
@@ -537,6 +564,7 @@ views.home = () => {
     <div class="center small muted" style="padding-bottom:6px">
       <div class="ar" style="font-size:15px;color:var(--gold);margin-bottom:5px">مرحباً بكم</div>
       ${esc(S.settings.shop_name || 'Javzi Joynamoz')} · ${esc(S.settings.working_hours || '')}
+      <div style="margin-top:5px;font-size:10.5px;line-height:1.5;opacity:.75">${esc(t('footerNote'))}</div>
     </div>
   </div>${nav()}`;
 };
@@ -986,6 +1014,11 @@ views.profile = () => {
           <div class="ios-ico blue">${ic('info')}</div>
           <div class="t"><b>${esc(t('language'))}</b></div>
           <div class="lang-switch"><button class="${S.lang === 'uz' ? 'on' : ''}" data-act="lang" data-val="uz">UZ</button><button class="${S.lang === 'ru' ? 'on' : ''}" data-act="lang" data-val="ru">RU</button></div>
+        </div>
+        <div class="ios-row">
+          <div class="ios-ico gray">${ic('moon')}</div>
+          <div class="t"><b>${esc(t('appearance'))}</b></div>
+          <div class="lang-switch"><button class="${S.theme === 'auto' ? 'on' : ''}" data-act="theme" data-val="auto">${esc(t('auto'))}</button><button class="${S.theme === 'light' ? 'on' : ''}" data-act="theme" data-val="light">${esc(t('day'))}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-val="dark">${esc(t('night'))}</button></div>
         </div>
       </div>
     </div>
@@ -1520,6 +1553,7 @@ const ACT = {
     else { try { await navigator.clipboard.writeText(url); toast('✓ ' + t('copied')); } catch { } }
   },
   lang: async (v) => { S.lang = v; localStorage.setItem('jj_lang', v); render(); api('setLanguage', { lang: v }); },
+  theme: (v) => { localStorage.setItem('jj_theme', v); applyTheme(v); render(); },
   reglang: (v) => { S.reg.lang = v; S.lang = v; localStorage.setItem('jj_lang', v); render(); },
   regstep: (d) => {
     const r = S.reg;
