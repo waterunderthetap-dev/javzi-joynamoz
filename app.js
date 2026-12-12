@@ -284,6 +284,7 @@ function toast(msg, isErr) {
 
 /* ---------- boot ---------- */
 async function boot() {
+  const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
     if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07130F'); tg.setBackgroundColor('#07130F'); } catch { } }
     const r = await api('bootstrap');
@@ -300,11 +301,10 @@ async function boot() {
     S.ready = true;
     render();
     try {
-      const h = (location.hash || '').replace(/^#\/?/, '');
-      if (h) {
-        const [r, id] = h.split('/');
-        if (r === 'product' && id) loadProduct(id);
-        else if (views[r]) go(r, {}, false);
+      if (initialHash) {
+        const [hr, hid] = initialHash.split('/');
+        if (hr === 'product' && hid) loadProduct(hid);
+        else if (views[hr]) go(hr, {}, false);
       }
     } catch (e) { }
     setTimeout(() => { const sp = $('#splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); } }, 220);
