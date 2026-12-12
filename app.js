@@ -299,6 +299,14 @@ async function boot() {
     S.lang = (S.user && S.user.language) || localStorage.getItem('jj_lang') || 'uz';
     S.ready = true;
     render();
+    try {
+      const h = (location.hash || '').replace(/^#\/?/, '');
+      if (h) {
+        const [r, id] = h.split('/');
+        if (r === 'product' && id) loadProduct(id);
+        else if (views[r]) go(r, {}, false);
+      }
+    } catch (e) { }
     setTimeout(() => { const sp = $('#splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); } }, 220);
   } catch (e) {
     $('#app').innerHTML = `<div class="screen"><div class="empty"><div class="ar">سبحان الله</div><h3>${esc(t('error'))}</h3><p>${esc(String(e.message || e))}</p><button class="btn" data-act="reboot">${esc(t('tryAgain'))}</button></div></div>`;
@@ -895,6 +903,10 @@ function render() {
   document.documentElement.lang = S.lang;
   const fn = views[S.route] || views.home;
   $('#app').innerHTML = fn();
+  try {
+    const h = '#' + S.route + (S.route === 'product' && S.params.id ? '/' + S.params.id : '');
+    if (location.hash !== h) history.replaceState(null, '', h);
+  } catch (e) { }
   afterRender();
 }
 
