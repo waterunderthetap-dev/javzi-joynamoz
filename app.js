@@ -574,6 +574,35 @@ function applyTheme(mode) {
   return dark;
 }
 
+/* ---------- intro splash (video) ---------- */
+(function () {
+  const t0 = Date.now(); let ready = false, gone = false;
+  const MIN = 2600, MAX = 10500;
+  function kill() {
+    if (gone) return; gone = true;
+    const sp = document.getElementById('splash'); if (!sp) return;
+    sp.style.opacity = '0'; sp.style.pointerEvents = 'none';
+    setTimeout(() => { try { const v = document.getElementById('introv'); if (v) v.pause(); sp.remove(); } catch (e) { } }, 520);
+  }
+  window.__hideIntro = function (force) {
+    if (force) return kill();
+    ready = true;
+    const wait = Math.max(0, MIN - (Date.now() - t0));
+    setTimeout(() => { const v = document.getElementById('introv'); if (!v || v.ended || v.paused || v.error) kill(); }, wait);
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const v = document.getElementById('introv'), sk = document.getElementById('introskip'), sp = document.getElementById('splash');
+    if (sk) sk.onclick = (e) => { e.stopPropagation(); kill(); };
+    if (sp) sp.addEventListener('click', () => { if (ready) kill(); });
+    if (v) {
+      v.addEventListener('ended', () => { if (ready) kill(); else { const iv = setInterval(() => { if (ready) { clearInterval(iv); kill(); } }, 100); } });
+      v.addEventListener('error', () => { if (ready) kill(); });
+      const p = v.play && v.play(); if (p && p.catch) p.catch(() => { setTimeout(() => ready && kill(), 600); });
+    }
+  });
+  setTimeout(kill, MAX);
+})();
+
 /* ---------- boot ---------- */
 async function boot() {
   try { $('#app').innerHTML = skHome(); } catch (e) { }
@@ -626,7 +655,7 @@ async function boot() {
         else if (views[hr]) go(hr, {}, false);
       }
     } catch (e) { }
-    setTimeout(() => { const sp = $('#splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); } }, 220);
+    window.__hideIntro && window.__hideIntro(false);
     startLive();
   } catch (e) {
     $('#app').innerHTML = `<div class="screen"><div class="empty"><div class="ar">سبحان الله</div><h3>${esc(t('error'))}</h3><p>${esc(String(e.message || e))}</p><button class="btn" data-act="reboot">${esc(t('tryAgain'))}</button></div></div>`;
