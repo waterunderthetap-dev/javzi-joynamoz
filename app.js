@@ -198,7 +198,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    codeTitle: 'Telegram ID bilan kirish', codeGet: 'Kod olish', codeEnter: 'Kodni kiriting', codeLogin: 'Kod bilan kirish', codeSent: 'Kod botga yuborildi — chatdan oling', codeBad: "Kod noto'g'ri", codeTitle: 'Вход по Telegram ID', codeGet: 'Получить код', codeEnter: 'Введите код', codeLogin: 'Войти по коду', codeSent: 'Код отправлен в бот — заберите из чата', codeBad: 'Неверный код', regFast: 'Telegram bilan to\'ldirish', phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    switchAcc: "Boshqa akkaunt bilan kirish", codeTitle: 'Telegram ID bilan kirish', codeGet: 'Kod olish', codeEnter: 'Kodni kiriting', codeLogin: 'Kod bilan kirish', codeSent: 'Kod botga yuborildi — chatdan oling', codeBad: "Kod noto'g'ri", switchAcc: 'Войти другим аккаунтом', codeTitle: 'Вход по Telegram ID', codeGet: 'Получить код', codeEnter: 'Введите код', codeLogin: 'Войти по коду', codeSent: 'Код отправлен в бот — заберите из чата', codeBad: 'Неверный код', regFast: 'Telegram bilan to\'ldirish', phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -1354,6 +1354,9 @@ views.profile = () => {
           <div class="t"><b>${esc(t('appearance'))}</b></div>
           <div class="lang-switch"><button class="${S.theme === 'auto' ? 'on' : ''}" data-act="theme" data-val="auto">${esc(t('auto'))}</button><button class="${S.theme === 'light' ? 'on' : ''}" data-act="theme" data-val="light">${esc(t('day'))}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-val="dark">${esc(t('night'))}</button></div>
         </div>
+        <div class="ios-row has-ico" data-act="logout">
+          <div class="ios-ico gray">${ic('back')}</div>
+          <div class="t"><b>${esc(t('switchAcc'))}</b><span>${esc(u.username ? '@' + u.username : (u.phone || ''))}</span></div>${ic('chev', 'chev')}</div>
       </div>
     </div>
 
@@ -1454,14 +1457,14 @@ views.register = () => {
       <div class="field"><label>${esc(t('firstName'))}</label><input class="input" data-model="reg.first_name" value="${esc(r.first_name || (S.user && S.user.first_name) || '')}"></div>
       <div class="field"><label>${esc(t('lastName'))}</label><input class="input" data-model="reg.last_name" value="${esc(r.last_name || (S.user && S.user.last_name) || '')}"></div>
       <div class="switch"><div class="lbl">${esc(t('language'))}</div><div class="lang-switch" style="width:130px"><button class="${r.lang === 'uz' ? 'on' : ''}" data-act="reglang" data-val="uz">UZ</button><button class="${r.lang === 'ru' ? 'on' : ''}" data-act="reglang" data-val="ru">RU</button></div></div>
-      <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.22)">
+      <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>`;
+  } else if (r.step === 2) {
+    body = `<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(128,128,128,.22)">
         <div class="small muted" style="margin-bottom:6px">${esc(t('codeTitle'))}</div>
         <div class="row" style="gap:8px"><input class="input" id="tgcode" inputmode="numeric" maxlength="6" placeholder="${esc(t('codeEnter'))}" style="flex:1"><button class="btn sm" data-act="codesend" style="flex:0 0 auto">${esc(t('codeGet'))}</button></div>
         <button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="codelogin">${esc(t('codeLogin'))}</button>
-      </div>`;
-  } else if (r.step === 2) {
-    body = `<div class="field"><label>${esc(t('phone'))}</label><input class="input" id="phone" inputmode="tel" data-model="reg.phone" value="${esc(r.phone)}" placeholder="+998 90 123 45 67"></div>
+      </div>
+      <div class="field"><label>${esc(t('phone'))}</label><input class="input" id="phone" inputmode="tel" data-model="reg.phone" value="${esc(r.phone)}" placeholder="+998 90 123 45 67"></div>
       <div class="small muted">${esc(t('phoneHint'))}</div>
       <button class="btn ghost" style="margin-top:14px" data-act="sharephone">${ic('send')}${esc(t('sharePhone'))}</button>`;
   } else {
@@ -1606,6 +1609,20 @@ function afterRender() {
     if (!S.reg.geoTried && !a.region && !a.city && !a.street) {
       S.reg.geoTried = true;
       setTimeout(() => { if (S.route === 'register' && S.reg.step === 3) ACT.geolocate(); }, 600);
+    }
+    if (!S.reg.autoTimer) {
+      let tries = 0;
+      S.reg.autoTimer = setInterval(() => {
+        tries++;
+        if (S.route !== 'register' || S.reg.step !== 3) { clearInterval(S.reg.autoTimer); S.reg.autoTimer = null; return; }
+        const ad = S.reg.address || {};
+        if (!S.reg.saving && ad.region && ad.city && ad.street) {
+          clearInterval(S.reg.autoTimer); S.reg.autoTimer = null;
+          S.reg.saving = true;
+          setTimeout(() => { if (S.route === 'register' && S.reg.step === 3) ACT.regfinish(); }, 900);
+        }
+        if (tries > 25) { clearInterval(S.reg.autoTimer); S.reg.autoTimer = null; }
+      }, 800);
     }
   }
   if (S.route === 'checkout' && $('#map')) initMap('checkout');
@@ -2066,6 +2083,12 @@ const ACT = {
             : ((res && res.message) || t('error'));
       toast(msg, true);
     }
+  },
+  logout: () => {
+    try { localStorage.removeItem('jj_sess'); } catch (e) { }
+    S.user = null; S.isAdmin = false;
+    toast(t('switchAcc'));
+    setTimeout(() => location.reload(), 250);
   },
   codesend: async () => {
     const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
