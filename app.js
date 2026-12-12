@@ -1,6 +1,7 @@
 /* ================= JAVZI JOYNAMOZ · Mini App ================= */
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
+const PROFILE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjProfile';
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
 const PREVIEW_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjPreview';
@@ -338,6 +339,9 @@ async function liveApi(action, payload) {
 async function apiOrder(payload) {
   return post(ORDER_URL, Object.assign({ initData: getInit() }, payload || {}));
 }
+async function apiProfile(action, payload) {
+  return post(PROFILE_URL, Object.assign({ action, initData: getInit() }, payload || {}));
+}
 async function apiPreview(payload) {
   try { return await post(PREVIEW_URL, Object.assign({ initData: getInit() }, payload || {})); } catch (e) { return { ok: false }; }
 }
@@ -419,6 +423,7 @@ async function boot() {
     S.lang = (S.user && S.user.language) || localStorage.getItem('jj_lang') || 'uz';
     S.ready = true;
     render();
+    captureRef();
     try {
       const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
       if (sp && String(sp).startsWith('p_')) loadProduct(String(sp).slice(2));
@@ -1477,6 +1482,21 @@ async function loadOrders() {
   S.ordersLoaded = true;
   if (r.ok) S.orders = r.orders || [];
 }
+function refStartParam() {
+  try {
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '';
+    const m = String(sp).match(/^ref_(\d+)$/);
+    return m ? m[1] : '';
+  } catch (e) { return ''; }
+}
+async function captureRef() {
+  const ref = refStartParam();
+  if (!ref) return;
+  try {
+    const r = await apiProfile('setRef', { ref });
+    if (r && r.ok && !r.skipped) toast("🎁 Do'stingiz sizni taklif qildi");
+  } catch (e) { /* noop */ }
+}
 async function loadMe() {
   const r = await api('me');
   if (r.ok) { S.user = r.user; S.isAdmin = !!r.isAdmin; S.addresses = r.addresses || []; S.orders = r.orders || []; S.cartCount = r.cartCount || 0; }
@@ -1685,12 +1705,12 @@ const ACT = {
   birthday: async () => {
     const v = prompt('TT.OO.YYYY', (S.user && S.user.birthday) || '');
     if (!v) return;
-    const r = await api('profileSave', { birthday: v });
+    const r = await apiProfile('save', { birthday: v });
     if (r.ok) { S.user = Object.assign({}, S.user, r.user || { birthday: v }); toast('✓ ' + t('birthdaySaved')); render(); }
     else toast(t('error'), true);
   },
   copyref: () => {
-    const link = 'https://t.me/' + BOT_USER + '?start=ref_' + ((S.user && S.user.telegram_id) || '');
+    const link = 'https://t.me/' + BOT_USER + '?startapp=ref_' + ((S.user && S.user.telegram_id) || '');
     try { navigator.clipboard.writeText(link); } catch (e) { /* noop */ }
     haptic('light'); toast('✓ ' + link);
   },
