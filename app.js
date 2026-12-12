@@ -902,6 +902,10 @@ let mapObj = null, markerObj = null;
 function afterRender() {
   if (S.route === 'register' && S.reg.step === 3) initMap('reg');
   if (S.route === 'checkout' && S.checkout.step === 1) initMap('checkout');
+  document.querySelectorAll('#app [data-act]').forEach((el) => {
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+  });
   const ri = $('#receipt-input');
   if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 1000, 0.72).then((d) => { S.checkout.receipt = d; render(); });
   if (window.Admin && S.route === 'admin') Admin.afterRender();
