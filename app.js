@@ -787,12 +787,7 @@ views.home = () => {
     ${(S.ordersCount === 0) ? `<button class="promostrip gold" data-act="applyfirst"><b>🎁 ${esc(t('firstOrder'))}</b><span class="cd">FIRST10</span></button>` : ''}
     ${(() => {
       const hb = (S.settings && S.settings.hero_bg) ? msrc(S.settings.hero_bg) : '';
-      const inner = `<svg class="hero-arch" viewBox="0 0 200 220" fill="none">
-        <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
-        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".22" stroke-width="1"/>
-        <circle cx="100" cy="60" r="4.5" fill="#F1D98A" fill-opacity=".65"/>
-      </svg>
-      <div class="ar">بسم الله الرحمن الرحيم</div>
+      const inner = `<div class="ar">بسم الله الرحمن الرحيم</div>
       <h1>${t('heroTitle')}</h1>
       <p>${esc(t('heroSub'))}</p>
       <div class="hero-btns">
@@ -800,7 +795,7 @@ views.home = () => {
         <button class="btn glass" data-act="go" data-val="catalog">${esc(t('catalog'))}</button>
       </div>`;
       return hb
-        ? `<div class="herophoto"><img src="${esc(hb)}" alt="Javzi Joynamoz"></div><div class="herotext">${inner}</div>`
+        ? `<div class="hero hasimg"><img class="heroimg" src="${esc(hb)}" alt="Javzi Joynamoz"><div class="heroinner">${inner}</div></div>`
         : `<div class="hero">${inner}</div>`;
     })()}
 

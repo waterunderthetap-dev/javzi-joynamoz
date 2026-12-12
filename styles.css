@@ -1155,3 +1155,9 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
 .herotext p{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0 0 14px;max-width:100%}
 .herotext .hero-btns{display:flex;gap:8px}
 .herotext .btn.glass{background:rgba(120,120,128,.12);color:var(--ink);border:1px solid rgba(120,120,128,.18)}
+
+/* v61: photo card like v59, whole photo, no arch, no seams */
+.hero.hasimg{border-radius:var(--r-xl)!important;overflow:hidden;box-shadow:none!important;background:#FBF6EA!important;padding:0!important}
+.hero.hasimg .heroimg{width:100%!important;height:auto!important;max-height:none!important;object-fit:fill!important;display:block;background:transparent!important;border:0!important;border-radius:0!important}
+.hero.hasimg .heroinner{padding:14px 18px 16px}
+.hero-arch{display:none!important}
