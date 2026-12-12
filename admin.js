@@ -349,7 +349,13 @@ function receiptSrc(o) {
     adostatus: (v) => { A.ostatus = v; render(); },
     adorder: async (id) => {
       const r = await api('orderGet', { id });
-      if (r.ok) { A.order = Object.assign({}, r.order, { items: r.items }); A.note = null; render(); }
+      if (r.ok) {
+        A.order = Object.assign({}, r.order, { items: r.items });
+        A.note = null;
+        A.tab = 'orders';
+        if (!A.orders) A.orders = [];
+        render();
+      } else toast(t('error'), true);
     },
     adstatus: async (v) => {
       const r = await api('adminOrderStatus', { id: A.order.id, status: v });
