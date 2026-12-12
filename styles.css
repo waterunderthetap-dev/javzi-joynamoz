@@ -75,6 +75,10 @@ a{color:var(--gold-2);text-decoration:none}
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .logo-ar{font-size:11px;color:var(--muted-2);letter-spacing:1px}
 
+/* rug art */
+.rug{display:block;width:100%;height:auto;aspect-ratio:300/340}
+#rug-preview .rug{border-radius:20px}
+
 /* hero */
 .hero{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:22px 18px 18px;
   background:linear-gradient(155deg,#0F2A22,#0A1B15 60%,#123028);

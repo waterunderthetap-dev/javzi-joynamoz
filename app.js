@@ -225,7 +225,7 @@ function rugArt(o) {
       nameEl = `<text x="150" y="${ty}" font-family="${font}" font-size="${fs}" font-weight="700" fill="#F6E2A6" text-anchor="middle" filter="url(#${id}g)" letter-spacing="1">${esc(name)}</text>`;
     }
   }
-  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img">
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" class="rug" preserveAspectRatio="xMidYMid meet" role="img">
   <defs>
     <linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.a}"/><stop offset="1" stop-color="${p.b}"/></linearGradient>
     <pattern id="${id}pt" width="36" height="36" patternUnits="userSpaceOnUse">
