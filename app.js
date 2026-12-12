@@ -999,7 +999,7 @@ async function loadProduct(id) {
   S.product = null; S.reviews = []; S.related = [];
   go('product', { id, sel: { qty: 1 } });
   const r = await api('product', { id });
-  if (r.ok) { S.product = r.product; S.reviews = r.reviews || []; S.related = r.related || []; S.imgIndex = 0; render(); }
+  if (r.ok) { S.product = r.product; S.reviews = r.reviews || []; S.related = (r.related || []).filter((x) => Number(x.price) > 0); S.imgIndex = 0; render(); }
   else toast(t('error'), true);
 }
 async function loadCart() {
