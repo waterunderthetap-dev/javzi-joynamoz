@@ -554,6 +554,6 @@ select.input{appearance:none;background-image:none}
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 
-/* image fade-in */
-.card .thumb img,.gallery .main img,.ci .im img,.thumb-mini img{opacity:0;transition:opacity .34s var(--ease)}
-.card .thumb img.ld,.gallery .main img.ld,.ci .im img.ld,.thumb-mini img.ld{opacity:1}
+/* image fade-in (only where data-fade is set) */
+img[data-fade]{opacity:0;transition:opacity .34s var(--ease)}
+img[data-fade].ld{opacity:1}

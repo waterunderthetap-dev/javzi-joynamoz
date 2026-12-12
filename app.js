@@ -392,7 +392,7 @@ function productCard(p) {
   const fav = S.favorites.includes(p.id);
   const first = (p.images && p.images[0]) || '';
   const img = first
-    ? `<img src="${esc(first)}" alt="${esc(p.title_uz || '')}" loading="lazy" decoding="async" onload="this.classList.add('ld')">`
+    ? `<img src="${esc(first)}" alt="${esc(p.title_uz || '')}" data-fade loading="lazy" decoding="async" onload="this.classList.add('ld')">`
     : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
   const price = Number(p.price) || 0;
   const old = Number(p.old_price) || 0;
@@ -566,7 +566,7 @@ views.product = () => {
   </div>${nav()}`;
   const imgs = (p.images && p.images.length) ? p.images : null;
   const idx = Math.min(S.imgIndex, (imgs ? imgs.length : 1) - 1);
-  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
+  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" data-fade onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
   const sel = S.params.sel || {};
   const sizes = p.sizes || [];
   const colors = p.colors || [];
