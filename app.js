@@ -1354,9 +1354,9 @@ views.profile = () => {
           <div class="t"><b>${esc(t('appearance'))}</b></div>
           <div class="lang-switch"><button class="${S.theme === 'auto' ? 'on' : ''}" data-act="theme" data-val="auto">${esc(t('auto'))}</button><button class="${S.theme === 'light' ? 'on' : ''}" data-act="theme" data-val="light">${esc(t('day'))}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-val="dark">${esc(t('night'))}</button></div>
         </div>
-        <div class="ios-row has-ico" data-act="logout">
+        ${S.isAdmin ? `<div class="ios-row has-ico" data-act="logout">
           <div class="ios-ico gray">${ic('back')}</div>
-          <div class="t"><b>${esc(t('switchAcc'))}</b><span>${esc(u.username ? '@' + u.username : (u.phone || ''))}</span></div>${ic('chev', 'chev')}</div>
+          <div class="t"><b>${esc(t('switchAcc'))}</b><span>${esc(u.username ? '@' + u.username : (u.phone || ''))}</span></div>${ic('chev', 'chev')}</div>` : ''}
       </div>
     </div>
 
