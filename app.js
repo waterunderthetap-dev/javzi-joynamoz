@@ -185,7 +185,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    regFast: 'Telegram bilan to\'ldirish', phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -258,7 +258,7 @@ const T = {
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
     receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', customerWish: 'Пожелание клиента', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
-    phoneSent: 'Запрос отправлен в Telegram — разрешите', phoneManual: 'Введите номер вручную: +998 XX XXX XX XX', errAuth: 'Откройте приложение заново через бота', errNetwork: 'Нет связи с сервером. Проверьте интернет', geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
+    regFast: 'Заполнить из Telegram', phoneSent: 'Запрос отправлен в Telegram — разрешите', phoneManual: 'Введите номер вручную: +998 XX XXX XX XX', errAuth: 'Откройте приложение заново через бота', errNetwork: 'Нет связи с сервером. Проверьте интернет', geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
@@ -1426,7 +1426,8 @@ views.register = () => {
   const steps = [t('step1'), t('step2'), t('step3')];
   let body = '';
   if (r.step === 1) {
-    body = `<div class="field"><label>${esc(t('firstName'))}</label><input class="input" data-model="reg.first_name" value="${esc(r.first_name || (S.user && S.user.first_name) || '')}"></div>
+    body = `<button class="btn ghost sm" style="width:100%;margin-bottom:12px" data-act="regfast">${ic('send')}${esc(t('regFast'))}</button>
+      <div class="field"><label>${esc(t('firstName'))}</label><input class="input" data-model="reg.first_name" value="${esc(r.first_name || (S.user && S.user.first_name) || '')}"></div>
       <div class="field"><label>${esc(t('lastName'))}</label><input class="input" data-model="reg.last_name" value="${esc(r.last_name || (S.user && S.user.last_name) || '')}"></div>
       <div class="switch"><div class="lbl">${esc(t('language'))}</div><div class="lang-switch" style="width:130px"><button class="${r.lang === 'uz' ? 'on' : ''}" data-act="reglang" data-val="uz">UZ</button><button class="${r.lang === 'ru' ? 'on' : ''}" data-act="reglang" data-val="ru">RU</button></div></div>
       <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>`;
@@ -2037,6 +2038,20 @@ const ACT = {
       toast(msg, true);
     }
   },
+  regfast: () => {
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const su = S.user || {};
+    const fn = su.first_name || u.first_name || '';
+    const ln = su.last_name || u.last_name || '';
+    const ph = normalizePhone(su.phone || '');
+    if (fn) S.reg.first_name = fn;
+    if (ln) S.reg.last_name = ln;
+    if (ph) S.reg.phone = ph;
+    if (!fn && !ph) { toast(t('errAuth'), true); return; }
+    S.reg.step = ph ? 3 : 2;
+    render();
+    if (!ph) prefillPhoneFromServer();
+  },
   sharephone: () => {
     const manual = () => {
       const el = document.getElementById('phone');
@@ -2211,6 +2226,11 @@ setTimeout(() => {
     document.body.appendChild(d);
   } catch (e) { }
 }, 1500);
+setTimeout(() => {
+  try {
+    post('https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjDiag', { initData: getInit(), src: INIT_SRC.v, ua: navigator.userAgent || '' });
+  } catch (e) { }
+}, 2200);
 window.addEventListener('popstate', () => back());
 
 boot();
