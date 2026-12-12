@@ -1,4 +1,5 @@
 /* ================= JAVZI JOYNAMOZ · Mini App ================= */
+const AUTH_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjAuth';
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
 const PROFILE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjProfile';
@@ -22,7 +23,19 @@ const dt = (iso) => { try { const d = new Date(iso); return `${String(d.getDate(
 const uid = () => 'ct' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch { } };
 const INIT_SRC = { v: '' };
+function sessInit() {
+  try {
+    const s = localStorage.getItem('jj_sess');
+    if (!s) return '';
+    const m = /(?:^|&)auth_date=(\d+)/.exec(s);
+    if (m && (Date.now() / 1000 - Number(m[1])) < 6 * 86400) return s;
+    localStorage.removeItem('jj_sess');
+  } catch (e) { }
+  return '';
+}
 function getInit() {
+  const ss = sessInit();
+  if (ss) { INIT_SRC.v = 'sess'; return ss; }
   try { if (tg && tg.initData) { INIT_SRC.v = 'tg'; return tg.initData; } } catch (e) { }
   try {
     const q = new URLSearchParams(location.search).get('initData');
@@ -185,7 +198,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    regFast: 'Telegram bilan to\'ldirish', phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    codeTitle: 'Telegram ID bilan kirish', codeGet: 'Kod olish', codeEnter: 'Kodni kiriting', codeLogin: 'Kod bilan kirish', codeSent: 'Kod botga yuborildi — chatdan oling', codeBad: "Kod noto'g'ri", codeTitle: 'Вход по Telegram ID', codeGet: 'Получить код', codeEnter: 'Введите код', codeLogin: 'Войти по коду', codeSent: 'Код отправлен в бот — заберите из чата', codeBad: 'Неверный код', regFast: 'Telegram bilan to\'ldirish', phoneSent: 'Telegram so\'rovi yuborildi — ruxsat bering', phoneManual: 'Raqamni qo\'lda kiriting: +998 XX XXX XX XX', errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -1441,7 +1454,12 @@ views.register = () => {
       <div class="field"><label>${esc(t('firstName'))}</label><input class="input" data-model="reg.first_name" value="${esc(r.first_name || (S.user && S.user.first_name) || '')}"></div>
       <div class="field"><label>${esc(t('lastName'))}</label><input class="input" data-model="reg.last_name" value="${esc(r.last_name || (S.user && S.user.last_name) || '')}"></div>
       <div class="switch"><div class="lbl">${esc(t('language'))}</div><div class="lang-switch" style="width:130px"><button class="${r.lang === 'uz' ? 'on' : ''}" data-act="reglang" data-val="uz">UZ</button><button class="${r.lang === 'ru' ? 'on' : ''}" data-act="reglang" data-val="ru">RU</button></div></div>
-      <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>`;
+      <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.22)">
+        <div class="small muted" style="margin-bottom:6px">${esc(t('codeTitle'))}</div>
+        <div class="row" style="gap:8px"><input class="input" id="tgcode" inputmode="numeric" maxlength="6" placeholder="${esc(t('codeEnter'))}" style="flex:1"><button class="btn sm" data-act="codesend" style="flex:0 0 auto">${esc(t('codeGet'))}</button></div>
+        <button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="codelogin">${esc(t('codeLogin'))}</button>
+      </div>`;
   } else if (r.step === 2) {
     body = `<div class="field"><label>${esc(t('phone'))}</label><input class="input" id="phone" inputmode="tel" data-model="reg.phone" value="${esc(r.phone)}" placeholder="+998 90 123 45 67"></div>
       <div class="small muted">${esc(t('phoneHint'))}</div>
@@ -2048,6 +2066,27 @@ const ACT = {
             : ((res && res.message) || t('error'));
       toast(msg, true);
     }
+  },
+  codesend: async () => {
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const tgId = u.id || (S.user && S.user.telegram_id) || 0;
+    if (!tgId) { toast(t('errAuth'), true); return; }
+    const r = await post(AUTH_URL, { action: 'send', tgId, firstName: u.first_name || '', username: u.username || '' });
+    if (r && r.ok) toast(t('codeSent')); else toast((r && r.message) || t('errNetwork'), true);
+  },
+  codelogin: async () => {
+    const el = document.getElementById('tgcode');
+    const code = (((el && el.value) || '') + '').replace(/\D/g, '');
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+    const tgId = u.id || (S.user && S.user.telegram_id) || 0;
+    if (!tgId) { toast(t('errAuth'), true); return; }
+    if (code.length < 4) { toast(t('codeEnter'), true); return; }
+    const r = await post(AUTH_URL, { action: 'verify', tgId, code, firstName: u.first_name || '', lastName: u.last_name || '', username: u.username || '', lang: S.lang || 'uz' });
+    if (r && r.ok && r.initData) {
+      try { localStorage.setItem('jj_sess', r.initData); } catch (e) { }
+      toast(t('codeSent'));
+      setTimeout(() => location.reload(), 400);
+    } else toast((r && r.message) || t('codeBad'), true);
   },
   regfast: () => {
     const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
