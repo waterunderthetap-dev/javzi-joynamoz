@@ -292,7 +292,7 @@ function rugArt(o) {
 const S = {
   ready: false, route: 'home', params: {}, stack: [], lang: 'uz',
   settings: {}, categories: [], products: [], banners: [], user: null, isAdmin: false,
-  favorites: [], cartCount: 0, cart: [], subtotal: 0, addresses: [], orders: [],
+  favorites: [], cartCount: 0, cart: [], subtotal: 0, addresses: [], orders: [], ordersCount: null, bonusPoints: null,
   product: null, reviews: [], related: [], imgIndex: 0,
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
@@ -424,6 +424,13 @@ async function boot() {
     S.ready = true;
     render();
     captureRef();
+    apiProfile('info').then((pr) => {
+      if (pr && pr.ok) {
+        S.ordersCount = Number(pr.orders || 0);
+        S.bonusPoints = Number(pr.bonus_points || 0);
+        render();
+      }
+    }).catch(() => { });
     try {
       const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
       if (sp && String(sp).startsWith('p_')) loadProduct(String(sp).slice(2));
@@ -591,7 +598,7 @@ views.home = () => {
       <span style="margin-left:auto;display:flex;gap:3px">${ic('filter')}</span></button>
 
     ${promoCountdown()}
-    ${(!S.orders || !S.orders.length) ? `<button class="promostrip gold" data-act="applyfirst"><b>🎁 ${esc(t('firstOrder'))}</b><span class="cd">FIRST10</span></button>` : ''}
+    ${(S.ordersCount === 0) ? `<button class="promostrip gold" data-act="applyfirst"><b>🎁 ${esc(t('firstOrder'))}</b><span class="cd">FIRST10</span></button>` : ''}
     <div class="hero">
       <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
         <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
@@ -912,7 +919,7 @@ views.checkout = () => {
   const disc = c.discount || 0;
   const bdisc = bundleDiscountOf(S.cart);
   const wrap = c.gift ? Number(S.settings.gift_wrap_price || 0) : 0;
-  const maxPoints = Math.min(Number((S.user && S.user.bonus_points) || 0), Math.round(Math.max(0, sub - disc - bdisc) * 0.2));
+  const maxPoints = Math.min(Number(S.bonusPoints != null ? S.bonusPoints : ((S.user && S.user.bonus_points) || 0)), Math.round(Math.max(0, sub - disc - bdisc) * 0.2));
   const ptsUsed = Math.min(Number(c.pointsUsed || 0), maxPoints);
   const total = Math.max(0, sub - disc - bdisc - ptsUsed) + Number(dm.price || 0) + wrap;
   const a = c.addr || {};
@@ -1168,7 +1175,7 @@ views.profile = () => {
       <h2>${esc(t('myPoints'))}</h2>
       <div class="ios-group">
         <div class="ios-row"><div class="ios-ico gold">${ic('star')}</div>
-          <div class="t"><b>${Number((S.user && S.user.bonus_points) || 0)} ${esc(t('ball'))}</b><span>${esc(t('pointsAvail'))} · 1 ${esc(t('ball'))} = 1 so'm</span></div></div>
+          <div class="t"><b>${Number(S.bonusPoints != null ? S.bonusPoints : ((S.user && S.user.bonus_points) || 0))} ${esc(t('ball'))}</b><span>${esc(t('pointsAvail'))} · 1 ${esc(t('ball'))} = 1 so'm</span></div></div>
         <div class="ios-row has-ico" data-act="birthday">
           <div class="ios-ico red">${ic('gift')}</div>
           <div class="t"><b>${esc(t('birthday'))}</b><span>${esc((S.user && S.user.birthday) || t('birthdayHint'))}</span></div>${ic('chev', 'chev')}</div>
