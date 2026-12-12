@@ -800,7 +800,7 @@ views.home = () => {
         <button class="btn glass" data-act="go" data-val="catalog">${esc(t('catalog'))}</button>
       </div>`;
       return hb
-        ? `<div class="hero hasimg"><img class="heroimg" src="${esc(hb)}" alt="Javzi Joynamoz"><div class="heroinner">${inner}</div></div>`
+        ? `<div class="herophoto"><img src="${esc(hb)}" alt="Javzi Joynamoz"></div><div class="herotext">${inner}</div>`
         : `<div class="hero">${inner}</div>`;
     })()}
 
@@ -818,7 +818,7 @@ views.home = () => {
     </div>
 
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
-      ${b.image && /\.(mp4|webm|mov)(\?|$)/i.test(b.image) ? `<video class="bg" src="${esc(msrc(b.image))}" autoplay muted loop playsinline preload="metadata"></video>` : b.image ? `<img class="bg" src="${esc(msrc(b.image))}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      ${b.image && /\.(mp4|webm|mov)(\?|$)/i.test(b.image) ? `<video class="bg" src="${esc(msrc(b.image))}" autoplay muted loop playsinline preload="metadata"></video>` : b.image ? `<img class="bg" src="${esc(msrc(b.image))}" alt="" loading="lazy">` : (S.settings && S.settings.hero_bg) ? `<img class="bg" src="${esc(msrc(S.settings.hero_bg))}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
       <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
 
     ${!S.user ? `<div class="panel" style="display:flex;gap:11px;align-items:center;margin:0 0 16px">
