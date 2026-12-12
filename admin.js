@@ -383,6 +383,14 @@ function receiptSrc(o) {
           <div class="t"><b>Bosh ekran foni</b><span>${s.hero_bg ? '✓ yuklangan' : 'standart'}</span></div>
           <label class="icon-btn" style="width:34px;height:34px;cursor:pointer">${ic('plus')}<input type="file" accept="image/*" id="heroimg" style="display:none"></label>
         </div>
+        <div class="ios-row" style="align-items:center">
+          <div class="t"><b>Kirish zastavkasi</b><span>${String(s.intro_on == null ? '1' : s.intro_on) !== '0' ? 'yoniq' : "o'chirilgan"}</span></div>
+          <button class="btn sm" id="introbtn" data-on="${String(s.intro_on == null ? '1' : s.intro_on) !== '0' ? 1 : 0}">${String(s.intro_on == null ? '1' : s.intro_on) !== '0' ? "O'chirish" : 'Yoqish'}</button>
+        </div>
+        <div class="ios-row" style="align-items:center">
+          <div class="t"><b>Zastavka videosi</b><span>${s.intro_video ? '✓ yuklangan' : 'standart'}</span></div>
+          <label class="icon-btn" style="width:34px;height:34px;cursor:pointer">${ic('plus')}<input type="file" accept="video/*" id="introvid" style="display:none"></label>
+        </div>
       </div>
     </div>
 
@@ -499,6 +507,25 @@ function receiptSrc(o) {
           load('banners');
         };
       });
+      const introBtn = document.getElementById('introbtn');
+      if (introBtn) introBtn.onclick = async () => {
+        const on = introBtn.getAttribute('data-on') === '1' ? '0' : '1';
+        await apiSettings('save', { settings: { intro_on: on } });
+        toast('✓ ' + t('saved'));
+        load('settings');
+      };
+      const introVid = document.getElementById('introvid');
+      if (introVid) introVid.onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 19 * 1024 * 1024) { toast('Video 19 MB dan katta. Qisqaroq video tanlang.', true); return; }
+        toast('⏳ video yuklanmoqda...');
+        const ref = await uploadMedia(f, 'video');
+        if (!ref) { toast(t('error'), true); return; }
+        await apiSettings('save', { settings: { intro_video: ref, intro_on: '1' } });
+        toast('✓ ' + t('saved'));
+        load('settings');
+      };
       const heroInp = document.getElementById('heroimg');
       if (heroInp) heroInp.onchange = async (e) => {
         const f = e.target.files[0];

@@ -584,6 +584,19 @@ function applyTheme(mode) {
     sp.style.opacity = '0'; sp.style.pointerEvents = 'none';
     setTimeout(() => { try { const v = document.getElementById('introv'); if (v) v.pause(); sp.remove(); } catch (e) { } }, 520);
   }
+  window.__applyIntro = function (s) {
+    try {
+      const v = document.getElementById('introv'); if (!v) return;
+      const on = String(s.intro_on == null ? '1' : s.intro_on) !== '0';
+      if (!on) { kill(); return; }
+      const ref = s.intro_video ? msrc(s.intro_video) : '';
+      if (ref && v.getAttribute('data-src') !== ref) {
+        v.setAttribute('data-src', ref);
+        v.src = ref;
+        try { v.play(); } catch (e) { }
+      }
+    } catch (e) { }
+  };
   window.__hideIntro = function (force) {
     if (force) return kill();
     ready = true;
@@ -618,6 +631,7 @@ async function boot() {
       }
     }
     const r = await api('bootstrap');
+    try { if (r && r.ok && r.settings && window.__applyIntro) window.__applyIntro(r.settings); } catch (e) { }
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
     S.categories = r.categories || [];
