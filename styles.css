@@ -557,3 +557,12 @@ select.input{appearance:none;background-image:none}
 /* image fade-in (only where data-fade is set) */
 img[data-fade]{opacity:0;transition:opacity .34s var(--ease)}
 img[data-fade].ld{opacity:1}
+
+/* product sheet over photo */
+.psheet{
+  position:relative;z-index:1;margin:-26px -16px 0;padding:18px 16px 4px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F7F7F8 42%,var(--bg) 100%);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  box-shadow:0 -12px 30px -18px rgba(11,15,14,.35);
+}
+.psheet h1{font-size:19px}

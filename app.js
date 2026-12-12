@@ -581,6 +581,7 @@ views.product = () => {
       <div class="main">${main}</div>
       ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
     </div>
+    <div class="psheet">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
       ${p.is_custom ? `<span class="pill gold">✒️ ${esc(t('nameOnRugShort'))}</span>` : ''}
       ${p.is_featured ? `<span class="pill">🔥 ${esc(t('featured'))}</span>` : ''}
@@ -613,7 +614,8 @@ views.product = () => {
         : `<div class="small muted">${esc(t('noReviews'))}</div>`}
       <button class="btn ghost sm wide" style="margin-top:12px" data-act="review" data-val="${esc(p.id)}">${ic('star')}${esc(t('leaveReview'))}</button>
     </div>
-    ${S.related.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('related'))}</h2></div><div class="grid">${S.related.map(productCard).join('')}</div></div>` : ''}
+    ${S.related.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('related'))}</h2></div>${gridOf(S.related)}</div>` : ''}
+    </div>
   </div>
   <div class="cta">
     <button class="btn ghost" data-act="share" data-val="${esc(p.id)}">${ic('send')}</button>
