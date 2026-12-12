@@ -50,6 +50,7 @@ const ICO = {
   chat: '<path d="M4 6.5A3 3 0 0 1 7 3.5h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-5l-4 3v-3H7a3 3 0 0 1-3-3z"/>',
   phone: '<path d="M6.5 3.5l2.4 3.4-1.8 2a12 12 0 0 0 5.9 5.9l2-1.8 3.4 2.4v2.4a1.8 1.8 0 0 1-2 1.8C10 19 5 14 4 7.5a1.8 1.8 0 0 1 1.8-2z"/>',
   box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  beads: '<circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="4.6" r="1.5"/><circle cx="12" cy="19.4" r="1.5"/><circle cx="4.6" cy="12" r="1.5"/><circle cx="19.4" cy="12" r="1.5"/><path d="M12 6.1v3.5M12 14.4v3.5M6.1 12h3.5M14.4 12h3.5"/>',
   moon: '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
   mosque: '<path d="M12 3c3 2.6 4 5.2 4 7.4 0 2.3-1.7 3.8-4 3.8s-4-1.5-4-3.8C8 8.2 9 5.6 12 3z"/><path d="M6 12v9m12-9v9M4 21h16M10 21v-3a2 2 0 0 1 4 0v3"/>',
   logout: '<path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8"/><path d="M18 12H10m8 0l-3-3m3 3l-3 3"/>',
@@ -91,7 +92,7 @@ const T = {
     st_new: 'Yangi', st_confirmed: 'Tasdiqlangan', st_making: 'Tayyorlanmoqda', st_ready: 'Tayyor',
     st_delivering: 'Yetkazilmoqda', st_delivered: 'Yetkazilgan', st_cancelled: 'Bekor qilingan',
     pay_paid: 'To\'langan', pay_unpaid: 'To\'lanmagan', pay_pending: 'Tekshirilmoqda',
-    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', appearance: 'Ko\'rinish', auto: 'Avto', day: 'Kun', night: 'Tun', photo: 'Foto', footerNote: 'O\'zbekiston bo\'ylab yetkazib berish · Naqd yoki karta · Buyurtma 24/7 qabul qilinadi', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
+    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', appearance: 'Ko\'rinish', auto: 'Avto', day: 'Kun', night: 'Tun', photo: 'Foto', nameStitch: 'Ism bitish', footerNote: 'O\'zbekiston bo\'ylab yetkazib berish · Naqd yoki karta · Buyurtma 24/7 qabul qilinadi', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
     about: 'Do\'kon haqida', admin: 'Admin panel', registered: 'Ro\'yxatdan o\'tgan', notRegistered: 'Ro\'yxatdan o\'tmagan',
     register: 'Ro\'yxatdan o\'tish', registerNow: 'Ro\'yxatdan o\'tish kerak', registerHint: 'Buyurtma berish uchun 3 qadamda ro\'yxatdan o\'ting',
     step1: 'Ma\'lumotlar', step2: 'Telefon', step3: 'Manzil', firstName: 'Ism', lastName: 'Familiya',
@@ -162,7 +163,7 @@ const T = {
     st_new: 'Новый', st_confirmed: 'Подтверждён', st_making: 'В изготовлении', st_ready: 'Готов',
     st_delivering: 'В доставке', st_delivered: 'Доставлен', st_cancelled: 'Отменён',
     pay_paid: 'Оплачен', pay_unpaid: 'Не оплачен', pay_pending: 'Проверяется',
-    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', appearance: 'Тема', auto: 'Авто', day: 'День', night: 'Ночь', photo: 'Фото', footerNote: 'Доставка по Узбекистану · Наличные или карта · Заказы принимаем 24/7', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
+    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', appearance: 'Тема', auto: 'Авто', day: 'День', night: 'Ночь', photo: 'Фото', nameStitch: 'Вышивка имени', footerNote: 'Доставка по Узбекистану · Наличные или карта · Заказы принимаем 24/7', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
     about: 'О магазине', admin: 'Админ панель', registered: 'Зарегистрирован', notRegistered: 'Не зарегистрирован',
     register: 'Регистрация', registerNow: 'Нужна регистрация', registerHint: 'Пройдите 3 шага, чтобы оформлять заказы',
     step1: 'Данные', step2: 'Телефон', step3: 'Адрес', firstName: 'Имя', lastName: 'Фамилия',
@@ -280,6 +281,14 @@ const S = {
   admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
 };
 const t_ = t;
+const CAT_ICONS = { '🕌': 'mosque', '🎁': 'gift', '📿': 'beads', '🧶': 'bag', '✒️': 'pen', '📦': 'box', '💎': 'star' };
+function catIco(c) {
+  const raw = String((c && c.icon) || '').trim();
+  const key = CAT_ICONS[raw];
+  if (key) return ic(key);
+  if (raw && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(raw)) return `<span>${esc(raw)}</span>`;
+  return ic('grid');
+}
 
 /* ---------- api ---------- */
 async function post(url, body) {
@@ -521,16 +530,16 @@ views.home = () => {
     </div>
 
     <div class="cat-row">
-      <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
-      ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
-      <button class="cat" data-act="go" data-val="builder"><span class="ico">✒️</span><span class="nm">${esc(t('builder'))}</span></button>
+      <button class="cat" data-act="go" data-val="catalog"><span class="ico">${ic('mosque')}</span><span class="nm">${esc(t('all'))}</span></button>
+      ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${catIco(c)}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
+      <button class="cat" data-act="go" data-val="builder"><span class="ico">${ic('pen')}</span><span class="nm">${esc(t('builder'))}</span></button>
     </div>
 
     <div class="qcards">
       <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('truck')}</span><b>1 kun</b><span>${esc(t('stepDelivery'))}</span></div>
       <div class="qcard" data-act="go" data-val="about"><span class="qi">${ic('card')}</span><b>Naqd · Karta</b><span>${esc(t('stepPayment'))}</span></div>
       <div class="qcard" data-act="support"><span class="qi">${ic('chat')}</span><b>24/7</b><span>${esc(t('support'))}</span></div>
-      <div class="qcard" data-act="go" data-val="builder"><span class="qi">${ic('pen')}</span><b>${esc(t('free'))}</b><span>${esc(t('nameOnRugShort'))}</span></div>
+      <div class="qcard" data-act="go" data-val="builder"><span class="qi">${ic('pen')}</span><b>${esc(t('free'))}</b><span>${esc(t('nameStitch'))}</span></div>
     </div>
 
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
@@ -598,7 +607,7 @@ views.catalog = () => {
     </div>
     <div class="tabs" style="margin-bottom:2px">
       <button class="tab ${!c.cat ? 'on' : ''}" data-act="catgo" data-val="">${esc(t('all'))}</button>
-      ${S.categories.map((x) => `<button class="tab ${c.cat === x.id ? 'on' : ''}" data-act="catgo" data-val="${esc(x.id)}">${esc(x.icon || '')} ${esc(x.name_uz || '')}</button>`).join('')}
+      ${S.categories.map((x) => `<button class="tab ${c.cat === x.id ? 'on' : ''}" data-act="catgo" data-val="${esc(x.id)}">${esc(x.name_uz || '')}</button>`).join('')}
     </div>
     <div class="tabs">
       ${sorts.map(([k, lbl]) => `<button class="tab ${c.sort === k ? 'on' : ''}" data-act="sort" data-val="${k}">${esc(t(lbl))}</button>`).join('')}

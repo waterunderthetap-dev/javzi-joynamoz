@@ -1065,3 +1065,7 @@ body,.hdr,.nav,.card,.ios-group,.panel,.qcard,.chip,.tab,.pill,.btn,.ios-row{tra
 .hero-btns{display:flex;gap:8px;align-items:center;position:relative;z-index:1;flex-wrap:wrap}
 .btn.glass{background:rgba(255,255,255,.13);color:#fff;border:.5px solid rgba(255,255,255,.24);box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .btn.glass:active{background:rgba(255,255,255,.2)}
+.cat .ico svg{width:26px;height:26px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cat .ico{color:var(--ink-2)}
+html[data-theme="dark"] .cat .ico{background:var(--card-2)}
+html[data-theme="dark"] .cat .ico svg{stroke:var(--gold-2)}
