@@ -301,7 +301,9 @@ async function boot() {
     S.ready = true;
     render();
     try {
-      if (initialHash) {
+      const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (sp && String(sp).startsWith('p_')) loadProduct(String(sp).slice(2));
+      else if (initialHash) {
         const [hr, hid] = initialHash.split('/');
         if (hr === 'product' && hid) loadProduct(hid);
         else if (views[hr]) go(hr, {}, false);
@@ -921,6 +923,8 @@ function afterRender() {
   const ri = $('#receipt-input');
   if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 1000, 0.72).then((d) => { S.checkout.receipt = d; render(); });
   if (window.Admin && S.route === 'admin') Admin.afterRender();
+  if (S.route === 'orders' && S.user && !S.ordersLoaded) loadOrders().then(render);
+  if (S.route === 'cart' && S.user && !S.cartLoaded) loadCart().then(render);
 }
 
 function initMap(which) {
@@ -1002,11 +1006,11 @@ async function loadProduct(id) {
 }
 async function loadCart() {
   const r = await api('cart');
-  if (r.ok) { S.cart = r.items || []; S.subtotal = r.subtotal || 0; }
+  if (r.ok) { S.cart = r.items || []; S.subtotal = r.subtotal || 0; S.cartLoaded = true; }
 }
 async function loadOrders() {
   const r = await api('orders');
-  if (r.ok) S.orders = r.orders || [];
+  if (r.ok) { S.orders = r.orders || []; S.ordersLoaded = true; }
 }
 async function loadMe() {
   const r = await api('me');
@@ -1096,7 +1100,7 @@ const ACT = {
     await loadCart(); render();
   },
   cremove: async (id) => { await api('cartRemove', { id }); await loadCart(); S.cartCount = S.cart.reduce((s, i) => s + i.quantity, 0); render(); },
-  clear: async () => { await api('cartClear'); await loadCart(); S.cartCount = 0; render(); },
+  clear: async () => { if (!confirm(t('emptyCart') + '?')) return; await api('cartClear'); await loadCart(); S.cartCount = 0; render(); },
   promo: async () => {
     const code = (S.checkout.promo || '').trim();
     if (!code) return;
