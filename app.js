@@ -926,7 +926,7 @@ views.product = () => {
   return `${header({ back: true, right: `<button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button><button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
   <div class="screen" style="padding-bottom:170px">
     <div class="gallery">
-      <div class="main">${main}</div>
+      <div class="main${S.videoOn && vid ? ' isvid' : ''}">${main}</div>
       ${vid ? `<button class="vid-btn ${S.videoOn ? 'on' : ''}" data-act="video" data-val="${esc(p.id)}">${S.videoOn ? '🖼' : '▶'} ${esc(S.videoOn ? t('photo') : t('video'))}</button>` : ''}
       ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
     </div>
