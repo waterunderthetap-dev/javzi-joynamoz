@@ -273,9 +273,12 @@ const t_ = t;
 /* ---------- api ---------- */
 async function api(action, payload) {
   const body = Object.assign({ action, initData: getInit() }, payload || {});
-  const res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({ ok: false, error: 'network' }));
-  return data;
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, error: 'network' };
+  }
 }
 async function apiOrder(payload) {
   try {
@@ -1048,19 +1051,28 @@ function compressImage(file, max, quality) {
 
 /* ---------- data loaders ---------- */
 async function loadProduct(id) {
-  S.product = null; S.reviews = []; S.related = [];
+  if (!S.product || S.product.id !== id) { S.product = null; S.reviews = []; S.related = []; }
   go('product', { id, sel: { qty: 1 } });
-  const r = await api('product', { id });
-  if (r.ok) { S.product = r.product; S.reviews = r.reviews || []; S.related = (r.related || []).filter((x) => Number(x.price) > 0); S.imgIndex = 0; render(); }
-  else toast(t('error'), true);
+  let r = await api('product', { id });
+  if (!r.ok) r = await api('product', { id });
+  if (r.ok) {
+    S.product = r.product; S.reviews = r.reviews || [];
+    S.related = (r.related || []).filter((x) => Number(x.price) > 0);
+    S.imgIndex = 0; render();
+  } else {
+    toast(t('error'), true);
+    back();
+  }
 }
 async function loadCart() {
   const r = await api('cart');
-  if (r.ok) { S.cart = r.items || []; S.subtotal = r.subtotal || 0; S.cartLoaded = true; }
+  S.cartLoaded = true;
+  if (r.ok) { S.cart = r.items || []; S.subtotal = r.subtotal || 0; }
 }
 async function loadOrders() {
   const r = await api('orders');
-  if (r.ok) { S.orders = r.orders || []; S.ordersLoaded = true; }
+  S.ordersLoaded = true;
+  if (r.ok) S.orders = r.orders || [];
 }
 async function loadMe() {
   const r = await api('me');
