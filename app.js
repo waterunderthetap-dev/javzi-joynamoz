@@ -2349,3 +2349,39 @@ setTimeout(() => {
 window.addEventListener('popstate', () => back());
 
 boot();
+
+/* ---------- instagram link ---------- */
+(function () {
+  const IG = 'https://www.instagram.com/javzi_joynamoz';
+  const url = function () { return ((window.S && S.settings && S.settings.instagram) ? S.settings.instagram : IG); };
+  const svg = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>';
+  function paint() {
+    document.querySelectorAll('[data-act="support"]').forEach(function (el) {
+      const host = el.parentElement; if (!host) return;
+      if (host.querySelector('.iglink')) return;
+      const a = document.createElement('a');
+      a.className = 'iglink';
+      a.href = url(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', 'Instagram');
+      a.innerHTML = svg + '<span>Instagram</span>';
+      a.style.cssText = 'display:inline-flex;align-items:center;gap:7px;padding:8px 13px;margin:8px 8px 0 0;border-radius:14px;background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF);color:#fff;font-size:13px;font-weight:700;text-decoration:none';
+      host.appendChild(a);
+    });
+    const pf = document.querySelector('[data-act="go"][data-val="admin"]');
+    if (pf && pf.parentElement && !pf.parentElement.querySelector('.iglink')) {
+      const a = document.createElement('a');
+      a.className = 'iglink';
+      a.href = url(); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.innerHTML = svg + '<span>Instagram</span>';
+      a.style.cssText = 'display:flex;align-items:center;gap:9px;padding:14px 16px;color:inherit;text-decoration:none;font-size:15px';
+      pf.parentElement.appendChild(a);
+    }
+  }
+  let tm = 0;
+  const obs = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(paint, 120); });
+  document.addEventListener('DOMContentLoaded', function () {
+    paint();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  setTimeout(paint, 1200);
+})();
