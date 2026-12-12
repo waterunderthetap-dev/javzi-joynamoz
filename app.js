@@ -366,9 +366,16 @@ async function post(url, body) {
       const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       clearTimeout(to);
       if (res.status >= 500 && i < 2) { await new Promise((r) => setTimeout(r, 500 + i * 700)); continue; }
-      return await res.json();
+      try {
+        const data = await res.json();
+        if (data && typeof data === 'object') return data;
+        return { ok: res.ok, data };
+      } catch (e) {
+        last = { ok: false, error: 'server', message: 'Server xatosi (' + res.status + ')' };
+        if (i < 2) await new Promise((r) => setTimeout(r, 500 + i * 700));
+      }
     } catch (e) {
-      last = { ok: false, error: 'network' };
+      last = { ok: false, error: 'network', message: "Server bilan aloqa yo'q. Internetni tekshiring" };
       if (i < 2) await new Promise((r) => setTimeout(r, 500 + i * 700));
     }
   }
@@ -1924,20 +1931,36 @@ const ACT = {
     render();
   },
   regfinish: async () => {
+    if (S.reg.saving) return;
     const r = S.reg;
     const phone = String(r.phone || '').replace(/[^\d+]/g, '');
     if (phone.replace(/\D/g, '').length < 9) { toast(t('phone'), true); S.reg.step = 2; render(); return; }
-    const res = await api('register', {
+    S.reg.saving = true;
+    const btn = document.querySelector('[data-act="regfinish"]');
+    if (btn) btn.disabled = true;
+    let res = await api('register', {
       first_name: r.first_name || (S.user && S.user.first_name) || '',
       last_name: r.last_name || (S.user && S.user.last_name) || '',
       phone, lang: r.lang || S.lang, address: r.address,
     });
-    if (res.ok) {
+    if (!res || !res.ok) {
+      // the server may have saved it anyway (timeout / retry) — check before showing an error
+      try {
+        const me = await api('me');
+        if (me && me.ok && me.user && me.user.is_registered) res = { ok: true };
+      } catch (e) { }
+    }
+    S.reg.saving = false;
+    if (res && res.ok) {
       await loadMe();
       S.reg.step = 1;
       toast('🎉 ' + t('welcome'));
       go('home', {}, false);
-    } else toast(t('error'), true);
+    } else {
+      if (btn) btn.disabled = false;
+      const msg = (res && (res.message || res.error)) || t('error');
+      toast(msg === 'auth' ? t('openViaTelegram') || t('error') : msg, true);
+    }
   },
   sharephone: () => {
     const applyPhone = (raw) => {
