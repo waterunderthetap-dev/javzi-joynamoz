@@ -84,6 +84,8 @@ const T = {
     myLocation: 'Mening joylashuvim', searchAddress: 'Manzilni qidirish', mapHint: 'Xaritada belgini suring',
     comment: 'Izoh', phone: 'Telefon raqam', copyCard: 'Karta raqamini nusxalash', copied: 'Nusxalandi',
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
+    receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', receiptRequired: 'Avval to\'lov chekini yuklang',
+    checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
     commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
@@ -155,6 +157,8 @@ const T = {
     myLocation: 'Моя геолокация', searchAddress: 'Поиск адреса', mapHint: 'Перетащите метку на карте',
     comment: 'Комментарий', phone: 'Телефон', copyCard: 'Скопировать номер карты', copied: 'Скопировано',
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
+    receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', receiptRequired: 'Сначала загрузите чек об оплате',
+    checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
     commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
@@ -883,11 +887,16 @@ views.checkout = () => {
         <div class="ios-row"><div class="t"><b style="letter-spacing:.5px;font-variant-numeric:tabular-nums">${esc(S.settings.bank_card || '')}</b></div></div>
         <label class="ios-row" style="cursor:pointer">
           <div class="ios-ico ${c.receipt ? 'green' : 'gray'}">${ic(c.receipt ? 'check' : 'photo')}</div>
-          <div class="t"><b>${esc(c.receipt ? t('receiptDone') : t('receipt'))}</b><span>${esc(t('optional'))}</span></div>
+          <div class="t"><b>${esc(c.receipt ? t('receiptDone') : t('receipt'))}</b><span>${esc(t('receiptNote'))}</span></div>
           ${ic('chev', 'chev')}
           <input type="file" accept="image/*" id="receipt-input" style="display:none">
         </label>
         ${c.receipt ? `<div style="padding:0 14px 14px"><img src="${esc(c.receipt)}" style="border-radius:12px;max-height:180px;margin:0 auto"></div>` : ''}
+        <div class="note" style="margin:0 12px 12px;display:flex;gap:9px;align-items:flex-start">
+          <div style="width:17px;height:17px;flex:0 0 auto;margin-top:1px;color:var(--gold)">${ic('info')}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;line-height:1.4">${esc(t('receiptNote'))}</div>
+          <button class="btn sm ghost" style="margin-top:8px" data-act="go" data-val="support">${ic('chat')}${esc(t('support'))}</button></div>
+        </div>
       </div>` : ''}
     </div>
 
@@ -921,7 +930,8 @@ views.success = () => {
     <div class="ring"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg></div>
     <div class="ar">تم الطلب بنجاح</div>
     <h1 style="margin:0 0 6px;font-size:21px">${esc(t('orderSuccess'))}</h1>
-    <p class="muted" style="margin:0 0 18px;font-size:13.5px">${esc(t('orderSuccessSub'))}</p>
+    <p class="muted" style="margin:0 0 12px;font-size:13.5px">${esc(t('orderSuccessSub'))}</p>
+    ${o.payment_method === 'card' ? `<div class="note" style="text-align:left;margin:0 0 16px"><div style="font-size:12.5px;font-weight:600">${esc(t('checkHint'))}</div><div class="small muted" style="margin-top:3px">${esc(t('supportAsk'))}</div></div>` : ''}
     <div class="panel" style="text-align:left;margin-bottom:16px">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('orderNo'))}</span><b>${esc(o.order_number || '')}</b></div>
       <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('total'))}</span><b style="color:var(--gold-2)">${money(o.total)}</b></div>
@@ -980,6 +990,11 @@ views.order = () => {
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('phone'))}</span><span>${esc(o.phone || '')}</span></div>
       <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('stepPayment'))}</span><span>${esc(o.payment_method || '')} · ${esc(payName(o.payment_status))}</span></div>
       ${o.comment ? `<div class="divider"></div><div class="small muted">${esc(t('comment'))}</div><div style="font-size:13px">${esc(o.comment)}</div>` : ''}
+      ${o.payment_method === 'card' && o.payment_status !== 'paid' && o.status !== 'cancelled' ? `<div class="note" style="margin-top:10px;display:flex;gap:9px;align-items:flex-start">
+        <div style="width:17px;height:17px;flex:0 0 auto;margin-top:1px;color:var(--gold)">${ic('info')}</div>
+        <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600">${esc(t('checkHint'))}</div>
+        <button class="btn sm ghost" style="margin-top:7px" data-act="go" data-val="support">${ic('chat')}${esc(t('support'))}</button></div>
+      </div>` : ''}
     </div>
     <div class="panel" style="margin-bottom:12px">
       <div class="sec-head"><h2 style="font-size:14px">${esc(t('timeline'))}</h2></div>
@@ -1497,6 +1512,7 @@ const ACT = {
     if (!c.address && !(addr.street || addr.city)) { toast(t('addrRequired'), true); return; }
     const phone = String(c.phone || (S.user && S.user.phone) || '').replace(/[^\d+]/g, '');
     if (!/^\+?\d{9,15}$/.test(phone)) { toast(t('phoneRequired'), true); return; }
+    if (c.payment === 'card' && !c.receipt) { toast(t('receiptRequired'), true); S.checkout.step = 3; render(); return; }
     S.checkout.placing = true; render(); haptic('medium');
     if (!S.checkout.token) S.checkout.token = uid();
     const r = await apiOrder({

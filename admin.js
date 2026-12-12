@@ -131,6 +131,7 @@ function receiptSrc(o) {
         <button class="btn sm ${o.payment_status === 'paid' ? 'ghost' : ''}" data-act="adpaid" data-val="${esc(o.id)}">${o.payment_status === 'paid' ? '↩︎' : '✓'} ${esc(t('pay_paid'))}</button>
       </div>
       ${o.receipt_file ? `<div class="small muted" style="margin-bottom:6px">${esc(t('receipt'))}</div><a href="${receiptSrc(o)}" target="_blank" rel="noopener"><img src="${receiptSrc(o)}" style="border-radius:12px;max-height:260px;margin:0 auto;display:block;width:auto" alt="chek"></a>` : ''}
+      ${o.payment_method === 'card' && o.payment_status !== 'paid' && o.status !== 'cancelled' ? `<div class="note" style="margin-top:9px;font-size:12px;font-weight:600">${esc(t('checkHint'))}</div>` : ''}
     </div>
     <div class="panel" style="margin-bottom:12px">
       <div class="small muted" style="margin-bottom:8px">${esc(t('status'))}</div>
