@@ -273,7 +273,7 @@ function receiptSrc(o) {
     <div class="ios-group">
       ${A.banners.map((b) => `<div class="ios-row has-ico">
         <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px">${b.image ? `<img src="${esc(msrc(b.image))}">` : rugArt({})}</div>
-        <label class="icon-btn" style="width:30px;height:30px;cursor:pointer">${ic('plus')}<input type="file" accept="image/*" data-bimg="${esc(b.id)}" style="display:none"></label>
+        <label class="icon-btn" style="width:30px;height:30px;cursor:pointer">${ic('plus')}<input type="file" accept="image/*,video/*" data-bimg="${esc(b.id)}" style="display:none"></label>
         <div class="t" data-act="adbanner" data-val="${esc(b.id)}"><b>${esc(b.title_uz || '')}</b><span>${esc(b.subtitle_uz || '')}</span></div>
         <button class="icon-btn" data-act="adbanner" data-val="${esc(b.id)}" style="width:30px;height:30px">${ic('pen')}</button>
         <button class="icon-btn" data-act="addelbanner" data-val="${esc(b.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
@@ -487,7 +487,8 @@ function receiptSrc(o) {
           const f = e.target.files[0];
           if (!f) return;
           toast('⏳ ...');
-          const ref = await uploadMedia(f, 'photo');
+          const bkind = String(f.type || '').startsWith('video') ? 'video' : 'photo';
+          const ref = await uploadMedia(f, bkind);
           if (!ref) { toast(t('error'), true); return; }
           const b = (A.banners || []).find((x) => x.id === inp.getAttribute('data-bimg')) || {};
           await api('adminBannerSave', { banner: Object.assign({}, b, { image: ref }) });
