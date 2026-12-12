@@ -1,5 +1,6 @@
 /* ================= JAVZI JOYNAMOZ · Mini App ================= */
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
+const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
 const BOT_USER = 'joynamoz_app';
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 
@@ -73,6 +74,7 @@ const T = {
     myLocation: 'Mening joylashuvim', searchAddress: 'Manzilni qidirish', mapHint: 'Xaritada belgini suring',
     comment: 'Izoh', phone: 'Telefon raqam', copyCard: 'Karta raqamini nusxalash', copied: 'Nusxalandi',
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
+    commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -143,6 +145,7 @@ const T = {
     myLocation: 'Моя геолокация', searchAddress: 'Поиск адреса', mapHint: 'Перетащите метку на карте',
     comment: 'Комментарий', phone: 'Телефон', copyCard: 'Скопировать номер карты', copied: 'Скопировано',
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
+    commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
@@ -261,7 +264,7 @@ const S = {
   product: null, reviews: [], related: [], imgIndex: 0,
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
-  checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false },
+  checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false },
   reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
   admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
 };
@@ -273,6 +276,13 @@ async function api(action, payload) {
   const res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({ ok: false, error: 'network' }));
   return data;
+}
+async function apiOrder(payload) {
+  try {
+    const body = Object.assign({ initData: getInit() }, payload || {});
+    const res = await fetch(ORDER_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return await res.json();
+  } catch (e) { return { ok: false, error: 'network' }; }
 }
 function toast(msg, isErr) {
   const el = $('#toast');
@@ -286,7 +296,7 @@ function toast(msg, isErr) {
 async function boot() {
   const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07130F'); tg.setBackgroundColor('#07130F'); } catch { } }
+    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F4F2EC'); tg.setBackgroundColor('#F4F2EC'); } catch { } }
     const r = await api('bootstrap');
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
@@ -335,11 +345,10 @@ const cartBadge = () => S.cartCount ? `<i class="badge">${S.cartCount}</i>` : ''
 function header(opts) {
   opts = opts || {};
   const left = opts.back
-    ? `<button class="icon-btn" data-act="back">${ic('back')}</button>`
-    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.4"><path d="M17 6.5a6.5 6.5 0 1 0 0 11 7.5 7.5 0 1 1 0-11z"/><circle cx="19.5" cy="8" r=".9" fill="#F1D98A"/></svg></div>
+    ? `<button class="icon-btn" data-act="back">${ic('back')}</button><div class="logo-name" style="font-size:14px">${esc(opts.title || 'Javzi Joynamoz')}</div>`
+    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.5"><path d="M17 6.5a6.5 6.5 0 1 0 0 11 7.5 7.5 0 1 1 0-11z"/><circle cx="19.5" cy="8" r=".9" fill="#F1D98A"/></svg></div>
         <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`;
   const right = opts.right != null ? opts.right : `
-    <button class="icon-btn" data-act="go" data-val="search">${ic('search')}</button>
     <button class="icon-btn" data-act="go" data-val="favorites">${ic('heart')}</button>
     <button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>`;
   return `<div class="hdr">${left}<div class="spacer"></div>${right}</div>`;
@@ -361,14 +370,23 @@ function priceBlock(p) {
 
 function productCard(p) {
   const fav = S.favorites.includes(p.id);
-  const img = (p.images && p.images[0]) ? `<img src="${esc(p.images[0])}" alt="${esc(p.title_uz || '')}" loading="lazy">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald' });
-  const tag = (Number(p.old_price) || 0) > (Number(p.price) || 0) ? `<span class="tag sale">-${Math.round(100 - (Number(p.price) / Number(p.old_price)) * 100)}%</span>`
-    : p.is_new ? `<span class="tag new">${esc(t('isNew'))}</span>`
-      : p.is_custom ? `<span class="tag">${esc(t('nameOnRugShort'))}</span>` : '';
+  const img = (p.images && p.images[0])
+    ? `<img src="${esc(p.images[0])}" alt="${esc(p.title_uz || '')}" loading="lazy">`
+    : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
+  const tag = (Number(p.old_price) || 0) > (Number(p.price) || 0)
+    ? `<span class="tag sale">-${Math.round(100 - (Number(p.price) / Number(p.old_price)) * 100)}%</span>`
+    : p.is_new ? `<span class="tag new">${esc(t('new'))}</span>` : '';
+  const price = Number(p.price) || 0;
+  const old = Number(p.old_price) || 0;
   return `<div class="card" data-act="product" data-val="${esc(p.id)}">
     <div class="thumb">${img}${tag}<button class="fav ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button></div>
-    <div class="body"><div class="nm">${esc(p.title_uz || p.title_ru || '')}</div>${priceBlock(p)}
+    <div class="body">
+      <div class="nm">${esc(p.title_uz || p.title_ru || '')}</div>
       <div class="rate">${ic('star', 'star-ico')}${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'}${p.rating_count ? ` · ${p.rating_count}` : ''}</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:6px">
+        <div class="price" style="font-size:14px">${price ? money(price) : `<span class="muted small">${esc(t('price'))}</span>`}${old > price ? `<span class="old">${money(old)}</span>` : ''}</div>
+        <button class="add" data-act="quickadd" data-val="${esc(p.id)}" aria-label="${esc(t('addCart'))}">${ic('plus')}</button>
+      </div>
     </div></div>`;
 }
 
@@ -392,50 +410,53 @@ function closeSheet() { const b = $('.sheet-bg'); const s = $('#sheet'); if (b) 
 const views = {};
 
 views.home = () => {
-  const hits = S.products.filter((p) => p.is_featured && Number(p.price) > 0).slice(0, 4);
-  const news = S.products.filter((p) => p.is_new && Number(p.price) > 0).slice(0, 4);
-  const sales = S.products.filter((p) => Number(p.old_price) > Number(p.price) && Number(p.price) > 0).slice(0, 4);
-  const banners = S.banners.length ? S.banners : [];
-  return `${header()}<div class="screen">
+  const paid = (p) => Number(p.price) > 0;
+  const hits = S.products.filter((p) => p.is_featured && paid(p)).slice(0, 6);
+  const news = S.products.filter((p) => p.is_new && paid(p)).slice(0, 4);
+  const sales = S.products.filter((p) => Number(p.old_price) > Number(p.price) && paid(p)).slice(0, 4);
+  const banners = S.banners || [];
+  return `${header()}
+  <div class="screen">
+    <button class="searchbar" data-act="go" data-val="catalog">${ic('search')}<span>${esc(t('search'))}</span></button>
     <div class="hero">
       <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
-        <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".45" stroke-width="1.5"/>
-        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".22" stroke-width="1"/>
-        <circle cx="100" cy="60" r="6" fill="#F1D98A" fill-opacity=".5"/>
+        <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
+        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".24" stroke-width="1"/>
+        <circle cx="100" cy="60" r="5" fill="#F1D98A" fill-opacity=".6"/>
       </svg>
-      <div class="ar ar-big">بسم الله الرحمن الرحيم</div>
+      <div class="ar">بسم الله الرحمن الرحيم</div>
       <h1>${t('heroTitle')}</h1>
       <p>${esc(t('heroSub'))}</p>
-      <div class="row" style="margin-top:16px">
-        <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
-      </div>
+      <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
     </div>
-    ${!S.user ? `<div class="panel" style="margin-bottom:16px;display:flex;gap:12px;align-items:center">
-      <div style="font-size:22px">🔐</div>
-      <div style="flex:1"><b style="font-size:13.5px">${esc(t('registerNow'))}</b><div class="small muted">${esc(t('registerHint'))}</div></div>
-      <button class="btn sm" data-act="go" data-val="register">${esc(t('register'))}</button></div>` : ''}
+    <div class="cat-row">
+      <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
+      ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
+    </div>
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
-      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#143A2E"/><stop offset="1" stop-color="#0A1D17"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
       <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
+    ${!S.user ? `<div class="panel" style="display:flex;gap:10px;align-items:center;margin:14px 0 0">
+      <div style="font-size:20px">🔐</div>
+      <div style="flex:1;min-width:0"><b style="font-size:12.5px">${esc(t('registerNow'))}</b><div class="small muted">${esc(t('registerHint'))}</div></div>
+      <button class="btn sm" data-act="go" data-val="register">${esc(t('register'))}</button></div>` : ''}
+    ${hits.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('hits'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${hits.map(productCard).join('')}</div></div>` : ''}
     <div class="sec">
-      <div class="sec-head"><h2>${esc(t('catalog'))}</h2><span class="ar">صلاة</span></div>
-      <div class="cat-row">
-        <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
-        ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
+      <div class="panel" style="position:relative;overflow:hidden;background:linear-gradient(150deg,#12483A,#082A21);border:0;color:#F6EFDC;padding:16px">
+        <div style="position:relative;z-index:1">
+          <div class="ar" style="font-size:14px;color:#E9CE8C">اطلب الآن</div>
+          <h3 style="font-size:15px;margin:6px 0 4px">${esc(t('makeCustom'))}</h3>
+          <p class="small" style="color:rgba(246,239,220,.72);margin:0 0 12px">${esc(t('makeCustomSub'))}</p>
+          <button class="btn" style="height:36px;font-size:12.5px" data-act="go" data-val="builder">${ic('pen')}${esc(t('builder'))}</button>
+        </div>
+        <svg viewBox="0 0 120 120" style="position:absolute;right:-16px;bottom:-16px;width:130px;opacity:.28" fill="none" stroke="#C9A24B"><path d="M60 6l54 54-54 54L6 60z"/><path d="M60 26l34 34-34 34-34-34z"/><circle cx="60" cy="60" r="7"/></svg>
       </div>
     </div>
-    ${hits.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('hits'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))} →</button></div><div class="grid">${hits.map(productCard).join('')}</div></div>` : ''}
-    <div class="sec"><div class="panel" style="text-align:center;background:linear-gradient(160deg,#143A2E,#0A1D17);border-color:var(--line)">
-      <div class="ar" style="font-size:22px;color:var(--gold-2);margin-bottom:6px">اطلب الآن</div>
-      <h3 style="margin:0 0 6px;font-size:16px">${esc(t('makeCustom'))}</h3>
-      <p class="small muted" style="margin:0 0 14px">${esc(t('makeCustomSub'))}</p>
-      <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('builder'))}</button>
-    </div></div>
-    ${news.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('new'))}</h2></div><div class="grid">${news.map(productCard).join('')}</div></div>` : ''}
-    ${sales.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('sale'))}</h2></div><div class="grid">${sales.map(productCard).join('')}</div></div>` : ''}
+    ${news.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('new'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${news.map(productCard).join('')}</div></div>` : ''}
+    ${sales.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('sale'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${sales.map(productCard).join('')}</div></div>` : ''}
     <div class="gold-line"></div>
-    <div class="center small muted" style="padding-bottom:8px">
-      <div class="ar" style="font-size:15px;color:var(--gold-3);margin-bottom:6px">مرحباً بكم</div>
+    <div class="center small muted" style="padding-bottom:4px">
+      <div class="ar" style="font-size:15px;color:var(--gold-3);margin-bottom:5px">مرحباً بكم</div>
       ${esc(S.settings.shop_name || 'Javzi Joynamoz')} · ${esc(S.settings.working_hours || '')}
     </div>
   </div>${nav()}`;
@@ -445,8 +466,7 @@ views.search = () => views.catalog();
 
 views.catalog = () => {
   const c = S.catalog;
-  let list = S.products.filter((p) => Number(p.price) > 0 || p.is_custom);
-  list = list.filter((p) => Number(p.price) > 0);
+  let list = S.products.filter((p) => Number(p.price) > 0);
   if (c.cat) list = list.filter((p) => p.category_id === c.cat);
   if (c.q) { const q = c.q.toLowerCase(); list = list.filter((p) => `${p.title_uz} ${p.title_ru} ${p.desc_uz || ''}`.toLowerCase().includes(q)); }
   if (c.min) list = list.filter((p) => Number(p.price) >= Number(c.min));
@@ -462,32 +482,32 @@ views.catalog = () => {
   };
   list = list.slice().sort(sorters[c.sort] || sorters.popular);
   const sorts = [['popular', 'sortPopular'], ['cheap', 'sortCheap'], ['exp', 'sortExp'], ['new', 'sortNew'], ['rating', 'sortRating']];
-  return `${header({ right: `<button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
+  return `${header({ right: `<button class="icon-btn" data-act="go" data-val="favorites">${ic('heart')}</button><button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
   <div class="screen">
-    <div class="field" style="margin-bottom:10px"><div style="position:relative">
-      <input class="input" id="q" data-model="catalog.q" value="${esc(c.q)}" placeholder="${esc(t('search'))}" style="padding-left:44px" autocomplete="off">
-      <div style="position:absolute;left:14px;top:15px;opacity:.55;width:20px;height:20px">${ic('search')}</div>
-    </div></div>
-    <div class="cat-row" style="margin-bottom:6px">
-      <button class="cat ${!c.cat ? 'on' : ''}" data-act="catgo" data-val=""><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
-      ${S.categories.map((x) => `<button class="cat ${c.cat === x.id ? 'on' : ''}" data-act="catgo" data-val="${esc(x.id)}"><span class="ico">${esc(x.icon || '🕌')}</span><span class="nm">${esc(x.name_uz || '')}</span></button>`).join('')}
+    <div style="position:relative;margin-bottom:10px">
+      <input class="input" id="q" data-model="catalog.q" value="${esc(c.q)}" placeholder="${esc(t('search'))}" style="padding-left:38px" autocomplete="off">
+      <div style="position:absolute;left:12px;top:13px;width:17px;height:17px">${ic('search')}</div>
+    </div>
+    <div class="tabs" style="margin-bottom:2px">
+      <button class="tab ${!c.cat ? 'on' : ''}" data-act="catgo" data-val="">${esc(t('all'))}</button>
+      ${S.categories.map((x) => `<button class="tab ${c.cat === x.id ? 'on' : ''}" data-act="catgo" data-val="${esc(x.id)}">${esc(x.icon || '')} ${esc(x.name_uz || '')}</button>`).join('')}
     </div>
     <div class="tabs">
       ${sorts.map(([k, lbl]) => `<button class="tab ${c.sort === k ? 'on' : ''}" data-act="sort" data-val="${k}">${esc(t(lbl))}</button>`).join('')}
       <button class="tab ${c.showFilters ? 'on' : ''}" data-act="togglefilters">${ic('filter')} ${esc(t('filters'))}</button>
     </div>
-    ${c.showFilters ? `<div class="panel" style="margin-bottom:14px">
-      <div class="row" style="margin-bottom:10px">
+    ${c.showFilters ? `<div class="panel" style="margin-bottom:12px">
+      <div class="row" style="margin-bottom:8px">
         <div><label class="small muted">${esc(t('priceFrom'))}</label><input class="input" type="number" inputmode="numeric" data-model="catalog.min" value="${esc(c.min)}" placeholder="0"></div>
         <div><label class="small muted">${esc(t('priceTo'))}</label><input class="input" type="number" inputmode="numeric" data-model="catalog.max" value="${esc(c.max)}" placeholder="999999"></div>
       </div>
-      <div class="chips" style="margin-bottom:12px">
+      <div class="chips" style="margin-bottom:10px">
         <button class="chip ${c.onlyCustom ? 'on' : ''}" data-act="togflag" data-val="onlyCustom">✒️ ${esc(t('onlyCustom'))}</button>
         <button class="chip ${c.inStock ? 'on' : ''}" data-act="togflag" data-val="inStock">📦 ${esc(t('inStock'))}</button>
       </div>
-      <button class="btn ghost sm" data-act="resetfilters" style="width:100%">${esc(t('reset'))}</button>
+      <button class="btn ghost sm wide" data-act="resetfilters">${esc(t('reset'))}</button>
     </div>` : ''}
-    <div class="small muted" style="margin-bottom:10px">${list.length} ${esc(t('found'))}</div>
+    <div class="small muted" style="margin:0 0 9px">${list.length} ${esc(t('found'))}</div>
     ${list.length ? `<div class="grid">${list.map(productCard).join('')}</div>`
       : emptyState('لا يوجد', t('nothingFound'), t('nothingFoundSub'), t('reset'), 'catalog')}
   </div>${nav()}`;
@@ -508,47 +528,47 @@ views.product = () => {
   const fav = S.favorites.includes(p.id);
   const canBuy = Number(p.stock || 0) > 0 || p.stock == null;
   return `${header({ back: true, right: `<button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button><button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
-  <div class="screen" style="padding-bottom:180px">
+  <div class="screen" style="padding-bottom:170px">
     <div class="gallery">
       <div class="main">${main}</div>
       ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
       ${p.is_custom ? `<span class="pill gold">✒️ ${esc(t('nameOnRugShort'))}</span>` : ''}
       ${p.is_featured ? `<span class="pill">🔥 ${esc(t('featured'))}</span>` : ''}
       ${Number(p.old_price) > Number(p.price) ? `<span class="pill">${esc(t('sale'))}</span>` : ''}
     </div>
-    <h1 style="font-size:21px;line-height:1.28;margin:0 0 8px">${esc(p.title_uz || '')}</h1>
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+    <h1 style="font-size:18px;line-height:1.3;margin:0 0 7px">${esc(p.title_uz || '')}</h1>
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
       <div class="price-big">${Number(p.price) ? money(p.price) : t('price')}</div>
-      ${Number(p.old_price) > Number(p.price) ? `<div class="muted" style="text-decoration:line-through">${money(p.old_price)}</div>` : ''}
+      ${Number(p.old_price) > Number(p.price) ? `<div class="old" style="font-size:13px">${money(p.old_price)}</div>` : ''}
+      <div class="pill" style="margin-left:auto">⭐ ${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'} · ${Number(p.rating_count || 0)}</div>
     </div>
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
-      <div class="pill">⭐ ${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'} · ${Number(p.rating_count || 0)} ${esc(t('reviews'))}</div>
-      ${p.production_days ? `<div class="pill">${ic('clock')} ${p.production_days} ${esc(t('daysUnit'))}</div>` : ''}
-      ${Number(p.stock || 0) > 0 ? `<div class="pill">📦 ${p.stock} ${esc(t('pcs'))}</div>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      ${p.production_days ? `<span class="pill">${ic('clock')} ${p.production_days} ${esc(t('daysUnit'))}</span>` : ''}
+      ${Number(p.stock || 0) > 0 ? `<span class="pill">📦 ${p.stock} ${esc(t('pcs'))}</span>` : ''}
     </div>
     <div class="note"><span class="i">✒️</span><div>${esc(t('solderNote'))}</div></div>
-    ${sizes.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:14px">${esc(t('size'))}</h2></div><div class="chips">${sizes.map((s) => `<button class="chip ${size === s ? 'on' : ''}" data-act="sel" data-val="size:${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : ''}
-    ${colors.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:14px">${esc(t('color'))}</h2></div><div class="chips">${colors.map((s) => `<button class="chip ${color === s ? 'on' : ''}" data-act="sel" data-val="color:${esc(s)}" style="display:flex;align-items:center;gap:7px"><span style="width:13px;height:13px;border-radius:50%;background:${palOf(s).a};border:1px solid ${palOf(s).trim}"></span>${esc(colorLabel(s))}</button>`).join('')}</div></div>` : ''}
-    <div class="sec" style="display:flex;align-items:center;gap:14px">
-      <div class="sec-head" style="margin:0"><h2 style="font-size:14px">${esc(t('qty'))}</h2></div>
+    ${sizes.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:13px">${esc(t('size'))}</h2></div><div class="chips">${sizes.map((s) => `<button class="chip ${size === s ? 'on' : ''}" data-act="sel" data-val="size:${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : ''}
+    ${colors.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:13px">${esc(t('color'))}</h2></div><div class="chips">${colors.map((s) => `<button class="chip ${color === s ? 'on' : ''}" data-act="sel" data-val="color:${esc(s)}"><span style="width:12px;height:12px;border-radius:50%;background:${palOf(s).a};border:1px solid ${palOf(s).trim}"></span>${esc(colorLabel(s))}</button>`).join('')}</div></div>` : ''}
+    <div class="sec" style="display:flex;align-items:center;gap:12px">
+      <h2 style="font-size:13px">${esc(t('qty'))}</h2>
       <div class="qty" style="margin-left:auto"><button data-act="qty" data-val="-1">−</button><span>${qty}</span><button data-act="qty" data-val="1">+</button></div>
     </div>
-    ${p.desc_uz ? `<div class="sec"><div class="sec-head"><h2>${esc(t('desc'))}</h2></div><p class="muted" style="font-size:13.5px;line-height:1.6;margin:0">${esc(p.desc_uz)}</p></div>` : ''}
-    ${p.material ? `<div class="sec"><div class="pill">${esc(t('material'))}: ${esc(p.material)}</div></div>` : ''}
-    ${p.is_custom ? `<div class="sec"><button class="btn dark" data-act="go" data-val="builder">${ic('pen')}${esc(t('makeCustom'))}</button></div>` : ''}
-    <div class="sec"><div class="sec-head"><h2>${esc(t('reviews'))}</h2></div>
+    ${p.desc_uz ? `<div class="sec"><div class="sec-head"><h2>${esc(t('desc'))}</h2></div><p class="muted" style="font-size:12.5px;line-height:1.6">${esc(p.desc_uz)}</p></div>` : ''}
+    ${p.material ? `<div class="sec"><span class="pill">${esc(t('material'))}: ${esc(p.material)}</span></div>` : ''}
+    ${p.is_custom ? `<div class="sec"><button class="btn dark wide" data-act="go" data-val="builder">${ic('pen')}${esc(t('makeCustom'))}</button></div>` : ''}
+    <div class="sec"><div class="sec-head"><h2>${esc(t('reviews'))}</h2><span class="small muted">${Number(p.rating_count || 0)}</span></div>
       ${S.reviews.length ? S.reviews.map((r) => `<div class="rev"><div class="av">${esc((r.user_name || 'M').slice(0, 1).toUpperCase())}</div>
-        <div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:13px">${esc(r.user_name || 'Mijoz')}</b><span class="stars">${'★'.repeat(r.rating || 5)}${'☆'.repeat(5 - (r.rating || 5))}</span></div>
-        <div class="small muted" style="margin-top:3px">${esc(r.text || '')}</div><div class="small" style="color:var(--muted-2);margin-top:4px">${dt(r.created_date)}</div></div></div>`).join('')
+        <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:12px">${esc(r.user_name || 'Mijoz')}</b><span class="stars">${'★'.repeat(r.rating || 5)}${'☆'.repeat(5 - (r.rating || 5))}</span></div>
+        <div class="small muted" style="margin-top:2px">${esc(r.text || '')}</div></div></div>`).join('')
         : `<div class="small muted">${esc(t('noReviews'))}</div>`}
-      <button class="btn ghost sm" style="width:100%;margin-top:14px" data-act="review" data-val="${esc(p.id)}">${ic('star')}${esc(t('leaveReview'))}</button>
+      <button class="btn ghost sm wide" style="margin-top:12px" data-act="review" data-val="${esc(p.id)}">${ic('star')}${esc(t('leaveReview'))}</button>
     </div>
     ${S.related.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('related'))}</h2></div><div class="grid">${S.related.map(productCard).join('')}</div></div>` : ''}
   </div>
   <div class="cta">
-    <button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="share" data-val="${esc(p.id)}">${ic('send')}</button>
+    <button class="btn ghost" data-act="share" data-val="${esc(p.id)}">${ic('send')}</button>
     <button class="btn" data-act="addcart" data-val="${esc(p.id)}" ${canBuy ? '' : 'disabled'}>${ic('cart')}${canBuy ? esc(t('addCart')) : esc(t('outStock'))}</button>
   </div>${nav()}`;
 };
@@ -599,44 +619,42 @@ views.cart = () => {
   const c = S.checkout;
   const sub = S.subtotal;
   const disc = c.discount || 0;
-  return `${header({ back: true, right: `<button class="icon-btn" data-act="clear">${ic('trash')}</button>` })}
-  <div class="screen" style="padding-bottom:180px">
-    <div class="sec-head"><h2>${esc(t('cart'))}</h2><span class="ar">سلة</span></div>
+  return `${header({ back: true, title: t('cart'), right: `<button class="icon-btn" data-act="clear">${ic('trash')}</button><button class="icon-btn" data-act="go" data-val="catalog">${ic('grid')}</button>` })}
+  <div class="screen" style="padding-bottom:170px">
     ${!items.length ? emptyState('سلّة', t('emptyCart'), t('emptyCartSub'), t('catalog'), 'catalog') : `
     ${items.map((it) => {
       const p = it.product || {};
       const im = (p.images && p.images[0]) ? `<img src="${esc(p.images[0])}" alt="">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: it.custom_name || '', font: "'Amiri', serif", template: it.custom_template || 'center' });
       return `<div class="ci"><div class="im">${im}</div><div style="flex:1;min-width:0">
         <div class="nm">${esc(p.title_uz || it.custom_name || 'Joynamoz')}</div>
-        <div class="meta">${[it.size, it.color ? colorLabel(it.color) : '', it.custom_name ? `${t('nameOnRugShort')}: ${esc(it.custom_name)}` : ''].filter(Boolean).join(' · ')}</div>
-        <div style="display:flex;align-items:center;gap:10px">
+        <div class="meta">${[it.size, it.color ? colorLabel(it.color) : '', it.custom_name ? `${t('nameOnRugShort')}: ${esc(it.custom_name)}` : ''].filter(Boolean).join(' · ') || '—'}</div>
+        <div style="display:flex;align-items:center;gap:8px">
           <div class="qty"><button data-act="cqty" data-val="${esc(it.id)}:-1">−</button><span>${it.quantity}</span><button data-act="cqty" data-val="${esc(it.id)}:1">+</button></div>
-          <b style="margin-left:auto;font-size:14px;color:var(--gold-2)">${money((it.unit_price || 0) * (it.quantity || 1))}</b>
+          <b style="margin-left:auto;font-size:13px">${money((it.unit_price || 0) * (it.quantity || 1))}</b>
         </div>
-        <button class="trash" data-act="cremove" data-val="${esc(it.id)}" style="margin-top:8px">${esc(t('delete'))}</button>
+        <button class="trash" data-act="cremove" data-val="${esc(it.id)}" style="margin-top:6px">${ic('trash')}${esc(t('delete'))}</button>
       </div></div>`;
     }).join('')}
-    <div class="panel" style="margin-top:14px">
-      <div class="field" style="margin:0"><label>${esc(t('promo'))}</label>
-        <div class="row"><input class="input" id="promo" data-model="checkout.promo" value="${esc(c.promo)}" placeholder="WELCOME10" style="text-transform:uppercase">
-        <button class="btn sm" data-act="promo" style="flex:0 0 auto;min-width:96px">${esc(t('apply'))}</button></div>
+    <div class="panel" style="margin-top:4px">
+      <label class="small muted" style="font-weight:700">${esc(t('promo'))}</label>
+      <div class="row" style="margin-top:5px">
+        <input class="input" id="promo" data-model="checkout.promo" value="${esc(c.promo)}" placeholder="WELCOME10" style="text-transform:uppercase">
+        <button class="btn sm" data-act="promo" style="flex:0 0 auto">${esc(t('apply'))}</button>
       </div>
-      ${c.promoApplied ? `<div class="small" style="color:var(--ok);margin-top:8px">✓ ${esc(t('promoOk'))}: −${money(disc)}</div>` : ''}
+      ${c.promoApplied ? `<div class="small" style="color:var(--ok);margin-top:7px">✓ ${esc(t('promoOk'))}: −${money(disc)}</div>` : ''}
     </div>
-    <div class="panel" style="margin-top:12px">
-      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
-      ${disc ? `<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
-      <div class="divider" style="margin:10px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:21px">${money(Math.max(0, sub - disc))}</b></div>
-    </div>
-    <div style="height:96px"></div>`}
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
+      ${disc ? `<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
+      <div class="divider" style="margin:9px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(Math.max(0, sub - disc))}</b></div>
+    </div>`}
   </div>
-  ${items.length ? `<div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))}</button></div>` : ''}${nav()}`;
+  ${items.length ? `<div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))} · ${money(Math.max(0, sub - disc))}</button></div>` : ''}${nav()}`;
 };
 
 views.checkout = () => {
   const c = S.checkout;
-  const steps = [t('stepAddress'), t('stepDelivery'), t('stepPayment'), t('stepConfirm')];
   const dms = (() => { try { return JSON.parse(S.settings.delivery_methods || '[]'); } catch { return []; } })().filter((d) => d.enabled !== false);
   const pms = (() => { try { return JSON.parse(S.settings.payment_methods || '[]'); } catch { return []; } })().filter((d) => d.enabled !== false);
   const dm = dms.find((d) => d.id === c.delivery) || dms[0] || {};
@@ -644,86 +662,66 @@ views.checkout = () => {
   const sub = S.subtotal;
   const disc = c.discount || 0;
   const total = Math.max(0, sub - disc) + Number(dm.price || 0);
-
-  let body = '';
-  if (c.step === 1) {
-    body = `<div class="sec-head"><h2>${esc(t('stepAddress'))}</h2></div>
-      ${S.addresses.length ? `<div class="alist">${S.addresses.map((a) => `<div class="ar-row" data-act="pickaddr" data-val="${esc(a.id)}" style="border-color:${c.address && c.address.id === a.id ? 'var(--line)' : 'var(--line-soft)'}">
-        <div style="font-size:18px">📍</div><div class="t"><b>${esc(a.title || 'Uy')}</b><span>${esc([a.region, a.city, a.street].filter(Boolean).join(', '))}</span></div>
-        ${c.address && c.address.id === a.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}</div>` : `<div class="small muted" style="margin-bottom:12px">${esc(t('noAddresses'))}</div>`}
-      <div class="panel" style="margin-top:12px">
-        <div class="sec-head"><h2 style="font-size:14px">${esc(t('newAddress'))}</h2></div>
-        <div id="map"></div>
-        <div class="row" style="margin-bottom:10px">
-          <input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}">
-          <button class="btn sm" data-act="geolocate" style="flex:0 0 auto;min-width:52px;padding:0">${ic('pin')}</button>
-        </div>
-        <div class="field"><label>${esc(t('region'))}</label><input class="input" data-model="checkout.addr.region" value="${esc((c.addr || {}).region || '')}"></div>
-        <div class="field"><label>${esc(t('city'))}</label><input class="input" data-model="checkout.addr.city" value="${esc((c.addr || {}).city || '')}"></div>
-        <div class="field"><label>${esc(t('district'))}</label><input class="input" data-model="checkout.addr.district" value="${esc((c.addr || {}).district || '')}"></div>
-        <div class="field"><label>${esc(t('street'))}</label><input class="input" data-model="checkout.addr.street" value="${esc((c.addr || {}).street || '')}"></div>
-        <div class="field"><label>${esc(t('landmark'))} <span class="muted">(${esc(t('optional'))})</span></label><input class="input" data-model="checkout.addr.landmark" value="${esc((c.addr || {}).landmark || '')}"></div>
-        <button class="btn ghost sm" data-act="saveaddr" style="width:100%">${ic('pin')}${esc(t('save'))}</button>
-      </div>`;
-  } else if (c.step === 2) {
-    body = `<div class="sec-head"><h2>${esc(t('stepDelivery'))}</h2></div>
-      ${dms.map((d) => `<div class="switch" data-act="setdelivery" data-val="${esc(d.id)}" style="border-color:${d.id === dm.id ? 'var(--line)' : 'var(--line-soft)'};background:${d.id === dm.id ? 'rgba(201,162,75,.1)' : ''}">
-        <div><div class="lbl">${ic('truck')} ${esc(d.name_uz)}</div><div class="small muted">${esc(d.days_uz || '')} · ${Number(d.price) ? money(d.price) : t('free')}</div></div>
-        ${d.id === dm.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}`;
-  } else if (c.step === 3) {
-    body = `<div class="sec-head"><h2>${esc(t('stepPayment'))}</h2></div>
-      ${pms.map((d) => `<div class="switch" data-act="setpayment" data-val="${esc(d.id)}" style="border-color:${d.id === pm.id ? 'var(--line)' : 'var(--line-soft)'};background:${d.id === pm.id ? 'rgba(201,162,75,.1)' : ''}">
-        <div><div class="lbl">${d.id === 'cash' ? ic('cash') : ic('card')} ${esc(d.name_uz)}</div></div>
-        ${d.id === pm.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}
-      ${pm.id === 'card' ? `<div class="panel" style="margin-top:12px">
+  const a = c.addr || {};
+  const showForm = c.showNew || !S.addresses.length;
+  return `${header({ back: true, title: t('checkout') })}
+  <div class="screen" style="padding-bottom:190px">
+    <div class="panel">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">📍 ${esc(t('stepAddress'))}</h2>
+        ${S.addresses.length ? `<button class="more" data-act="tognew">${showForm ? esc(t('back')) : '+ ' + esc(t('newAddress'))}</button>` : ''}</div>
+      ${S.addresses.length && !showForm ? `<div class="alist">${S.addresses.map((x) => `<div class="ar-row" data-act="pickaddr" data-val="${esc(x.id)}" style="border-color:${c.address && c.address.id === x.id ? 'var(--gold)' : 'var(--line-soft)'}">
+        <div style="font-size:16px">${c.address && c.address.id === x.id ? '✅' : '📍'}</div>
+        <div class="t"><b>${esc(x.title || 'Uy')}</b><span>${esc([x.region, x.city, x.street, x.district].filter(Boolean).join(', '))}</span></div></div>`).join('')}</div>` : `
+      <div id="map" style="height:150px;border-radius:12px;overflow:hidden;margin-bottom:8px;background:#EDEAE1"></div>
+      <div class="row" style="margin-bottom:8px">
+        <input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}">
+        <button class="btn ghost sm" data-act="geolocate" style="flex:0 0 auto;width:44px;padding:0">${ic('pin')}</button>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <input class="input" data-model="checkout.addr.region" value="${esc(a.region || '')}" placeholder="${esc(t('region'))}">
+        <input class="input" data-model="checkout.addr.city" value="${esc(a.city || '')}" placeholder="${esc(t('city'))}">
+      </div>
+      <input class="input" data-model="checkout.addr.street" value="${esc(a.street || '')}" placeholder="${esc(t('street'))}" style="margin-bottom:8px">
+      <input class="input" data-model="checkout.addr.landmark" value="${esc(a.landmark || '')}" placeholder="${esc(t('landmark'))}" style="margin-bottom:8px">
+      <button class="btn ghost sm wide" data-act="saveaddr">${ic('pin')}${esc(t('save'))}</button>`}
+    </div>
+    <div class="panel">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">🚚 ${esc(t('stepDelivery'))}</h2></div>
+      <div class="chips">${dms.map((d) => `<button class="chip ${d.id === dm.id ? 'on' : ''}" data-act="setdelivery" data-val="${esc(d.id)}">${esc(d.name_uz)}${Number(d.price) ? ` · ${money(d.price)}` : ` · ${t('free')}`}</button>`).join('')}</div>
+      ${dm.days_uz ? `<div class="small muted" style="margin-top:7px">${esc(dm.days_uz)}</div>` : ''}
+    </div>
+    <div class="panel">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">💳 ${esc(t('stepPayment'))}</h2></div>
+      <div class="chips">${pms.map((d) => `<button class="chip ${d.id === pm.id ? 'on' : ''}" data-act="setpayment" data-val="${esc(d.id)}">${esc(d.name_uz)}</button>`).join('')}</div>
+      ${pm.id === 'card' ? `<div style="margin-top:10px">
         <div class="small muted">${esc(t('payRequisites'))}</div>
-        <div style="display:flex;align-items:center;gap:10px;margin:8px 0">
-          <b style="font-size:16px;letter-spacing:1px">${esc(S.settings.bank_card || '')}</b>
-          <button class="icon-btn" data-act="copycard" style="width:34px;height:34px">${ic('copy')}</button>
+        <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+          <b style="font-size:15px;letter-spacing:.5px">${esc(S.settings.bank_card || '')}</b>
+          <button class="icon-btn" data-act="copycard" style="width:30px;height:30px">${ic('copy')}</button>
         </div>
-        <div class="small muted">${esc(S.settings.card_holder || '')}</div>
-        <div class="divider"></div>
-        <label class="small muted">${esc(t('receipt'))}</label>
-        <label class="upload" style="display:block;margin-top:8px">
-          ${c.receipt ? `<img src="${esc(c.receipt)}" style="max-height:140px;margin:0 auto 8px;border-radius:10px">` : ''}
+        <div class="small muted" style="margin-bottom:8px">${esc(S.settings.card_holder || '')}</div>
+        <label class="upload" style="display:block">
+          ${c.receipt ? `<img src="${esc(c.receipt)}">` : ''}
           <div>${c.receipt ? '✓ ' + esc(t('receiptDone')) : '📷 ' + esc(t('receipt'))}</div>
           <input type="file" accept="image/*" id="receipt-input" style="display:none">
         </label>
-      </div>` : ''}`;
-  } else {
-    const addr = c.address || {};
-    body = `<div class="sec-head"><h2>${esc(t('stepConfirm'))}</h2></div>
-      <div class="panel" style="margin-bottom:12px">
-        <div class="small muted">${esc(t('stepAddress'))}</div>
-        <div style="font-size:13.5px;margin:4px 0 10px">${esc([addr.region, addr.city, addr.district, addr.street, addr.landmark].filter(Boolean).join(', ') || t('noAddresses'))}</div>
-        <div class="small muted">${esc(t('stepDelivery'))}</div>
-        <div style="font-size:13.5px;margin:4px 0 10px">${esc(dm.name_uz || '')} · ${Number(dm.price) ? money(dm.price) : t('free')}</div>
-        <div class="small muted">${esc(t('stepPayment'))}</div>
-        <div style="font-size:13.5px;margin:4px 0 0">${esc(pm.name_uz || '')}</div>
-      </div>
-      <div class="field"><label>${esc(t('phone'))}</label><input class="input" data-model="checkout.phone" value="${esc(c.phone || (S.user && S.user.phone) || '')}" placeholder="+998 __ ___ __ __"></div>
-      <div class="field"><label>${esc(t('comment'))} <span class="muted">(${esc(t('optional'))})</span></label><textarea class="input" data-model="checkout.comment" placeholder="...">${esc(c.comment)}</textarea></div>
-      <div class="panel">
-        ${S.cart.map((it) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc((it.product || {}).title_uz || '')}${it.custom_name ? ` · <b style="color:var(--gold-2)">${esc(it.custom_name)}</b>` : ''} ×${it.quantity}</span><span>${money((it.unit_price || 0) * (it.quantity || 1))}</span></div>`).join('')}
-        <div class="divider" style="margin:10px 0"></div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
-        ${disc ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
-        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
-        <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:20px">${money(total)}</b></div>
-      </div>`;
-  }
-  const canNext = c.step === 1 ? !!c.address : true;
-  return `${header({ back: true, right: `<div class="small muted">${esc(t('step'))} ${c.step}/4</div>` })}
-  <div class="screen" style="padding-bottom:180px">
-    <div class="steps">${[1, 2, 3, 4].map((i) => `<div class="s ${i <= c.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
-    <div class="tabs">${steps.map((s, i) => `<div class="tab ${i + 1 === c.step ? 'on' : ''}">${i + 1}. ${esc(s)}</div>`).join('')}</div>
-    ${body}
+      </div>` : ''}
+    </div>
+    <div class="panel">
+      <div class="field" style="margin-bottom:8px"><label>${esc(t('phone'))}</label><input class="input" type="tel" data-model="checkout.phone" value="${esc(c.phone || (S.user && S.user.phone) || '')}" placeholder="+998 __ ___ __ __"></div>
+      <div class="field" style="margin:0"><label>${esc(t('comment'))}</label><textarea class="input" data-model="checkout.comment" placeholder="${esc(t('commentPh'))}">${esc(c.comment || '')}</textarea></div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('orderItems'))}</span><span>${S.cartCount} ${esc(t('pcs'))}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
+      ${disc ? `<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
+      <div class="divider" style="margin:9px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(total)}</b></div>
+    </div>
+    <div class="note" style="margin-top:10px"><span class="i">ℹ️</span><div>${esc(t('checkName'))}</div></div>
   </div>
-  <div class="cta">
-    ${c.step > 1 ? `<button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="cstep" data-val="-1">${ic('back')}</button>` : ''}
-    <button class="btn" data-act="${c.step === 4 ? 'placeorder' : 'cstep'}" data-val="1" ${(c.step === 4 ? c.placing : !canNext) ? 'disabled' : ''}>
-      ${c.step === 4 ? esc(t('placeOrder')) : esc(t('next'))} ${c.step === 4 ? money(total) : ''}</button>
-  </div>${nav()}`;
+  <div class="cta"><button class="btn" data-act="placeorder" ${c.placing ? 'disabled' : ''}>${esc(t('placeOrder'))} · ${money(total)}</button></div>${nav()}`;
 };
 
 views.success = () => {
@@ -744,17 +742,17 @@ views.success = () => {
 
 views.orders = () => {
   if (!S.user) return `${header()}<div class="screen">${emptyState('طلب', t('loginNeeded'), t('registerHint'), t('goReg'), 'register')}</div>${nav()}`;
-  return `${header()}<div class="screen">
+  return `${header({ title: t('myOrders') })}<div class="screen">
     <div class="sec-head"><h2>${esc(t('myOrders'))}</h2><span class="ar">طلباتي</span></div>
     ${!S.orders.length ? emptyState('طلب', t('emptyOrders'), t('emptyOrdersSub'), t('catalog'), 'catalog') : S.orders.map((o) => `
-      <div class="panel" style="margin-bottom:10px" data-act="order" data-val="${esc(o.id)}">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <b style="font-size:14px">${esc(o.order_number)}</b>${stPill(o.status)}
+      <div class="panel" style="margin-bottom:9px;padding:12px" data-act="order" data-val="${esc(o.id)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <b style="font-size:13px">${esc(o.order_number)}</b>${stPill(o.status)}
         </div>
         <div class="small muted" style="margin-bottom:8px">${dt(o.created_date)} · ${o.items_count || 1} ${esc(t('pcs'))}</div>
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div style="display:flex;gap:4px">${(o.items || []).slice(0, 3).map((it) => `<div class="thumb-mini">${it.image ? `<img src="${esc(it.image)}">` : rugArt({ pal: 'emerald' })}</div>`).join('')}</div>
-          <b style="color:var(--gold-2)">${money(o.total)}</b>
+          <b style="font-size:13.5px">${money(o.total)}</b>
         </div>
       </div>`).join('')}
   </div>${nav()}`;
@@ -915,13 +913,13 @@ function render() {
 let mapObj = null, markerObj = null;
 function afterRender() {
   if (S.route === 'register' && S.reg.step === 3) initMap('reg');
-  if (S.route === 'checkout' && S.checkout.step === 1) initMap('checkout');
+  if (S.route === 'checkout' && $('#map')) initMap('checkout');
   document.querySelectorAll('#app [data-act]').forEach((el) => {
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
   });
   const ri = $('#receipt-input');
-  if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 1000, 0.72).then((d) => { S.checkout.receipt = d; render(); });
+  if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 900, 0.6).then((d) => { S.checkout.receipt = d; render(); });
   if (window.Admin && S.route === 'admin') Admin.afterRender();
   if (S.route === 'orders' && S.user && !S.ordersLoaded) loadOrders().then(render);
   if (S.route === 'cart' && S.user && !S.cartLoaded) loadCart().then(render);
@@ -1116,10 +1114,11 @@ const ACT = {
     render();
   },
   checkout: async () => {
-    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    if (!S.user) { openRegisterSheet(); return; }
     await loadMe();
     S.checkout.step = 1;
     S.checkout.token = uid();
+    if (!S.checkout.phone && S.user.phone) S.checkout.phone = S.user.phone;
     if (!S.checkout.delivery) {
       try { const d = JSON.parse(S.settings.delivery_methods || '[]')[0]; S.checkout.delivery = d ? d.id : 'courier'; } catch { }
       try { const p = JSON.parse(S.settings.payment_methods || '[]').filter((x) => x.enabled !== false)[0]; S.checkout.payment = p ? p.id : 'cash'; } catch { }
@@ -1138,6 +1137,15 @@ const ACT = {
     S.checkout.step = Math.max(1, Math.min(4, S.checkout.step + n));
     render();
   },
+  quickadd: async (id) => {
+    const p = S.products.find((x) => x.id === id);
+    if (!S.user) { openRegisterSheet(); return; }
+    if (p && p.is_custom) { go('product', { id }); return; }
+    if (!S.user.is_registered) { openRegisterSheet(); return; }
+    const r = await api('cartAdd', { product_id: id, quantity: 1 });
+    if (r.ok) { S.cartCount = r.cartCount || (S.cartCount + 1); haptic('light'); toast('✓ ' + t('added')); render(); }
+    else toast(t('error'), true);
+  },
   pickaddr: (id) => { S.checkout.address = S.addresses.find((a) => a.id === id) || null; render(); },
   setdelivery: (v) => { S.checkout.delivery = v; render(); },
   setpayment: (v) => { S.checkout.payment = v; render(); },
@@ -1145,10 +1153,11 @@ const ACT = {
     const a = S.checkout.addr || {};
     if (!a.street && !a.city) { toast(t('region'), true); return; }
     const r = await api('addressSave', { address: Object.assign({ is_default: true }, a) });
-    if (r.ok) { await loadMe(); S.checkout.address = r.address; S.checkout.addr = {}; toast('✓ ' + t('saved')); render(); }
+    if (r.ok) { await loadMe(); S.checkout.address = r.address; S.checkout.addr = {}; S.checkout.showNew = false; toast('✓ ' + t('saved')); render(); }
     else toast(t('error'), true);
   },
-  newaddr: () => { go('checkout', {}); S.checkout.step = 1; render(); },
+  newaddr: () => { S.checkout.showNew = true; go('checkout', {}); },
+  tognew: () => { S.checkout.showNew = !S.checkout.showNew; render(); },
   deladdr: async (id) => { await api('addressDelete', { id }); await loadMe(); render(); },
   copycard: async () => {
     try { await navigator.clipboard.writeText(String(S.settings.bank_card || '').replace(/\s/g, '')); toast('✓ ' + t('copiedCard')); }
@@ -1156,22 +1165,30 @@ const ACT = {
   },
   placeorder: async () => {
     if (S.checkout.placing) return;
-    S.checkout.placing = true; render();
     const c = S.checkout;
-    const r = await api('orderCreate', {
-      address: c.address || c.addr || {}, delivery_method: c.delivery, payment_method: c.payment,
-      promo_code: c.promoApplied ? c.promo : '', comment: c.comment, phone: c.phone || (S.user && S.user.phone) || '',
-      receipt_file: c.receipt || '', client_token: c.token, customer_name: [S.user && S.user.first_name, S.user && S.user.last_name].filter(Boolean).join(' '),
+    const addr = c.address || c.addr || {};
+    if (!c.address && !(addr.street || addr.city)) { toast(t('addrRequired'), true); return; }
+    const phone = String(c.phone || (S.user && S.user.phone) || '').replace(/[^\d+]/g, '');
+    if (!/^\+?\d{9,15}$/.test(phone)) { toast(t('phoneRequired'), true); return; }
+    S.checkout.placing = true; render(); haptic('medium');
+    if (!S.checkout.token) S.checkout.token = uid();
+    const r = await apiOrder({
+      address: addr, delivery_method: c.delivery, payment_method: c.payment,
+      promo_code: c.promoApplied ? c.promo : '', comment: c.comment, phone,
+      receipt_file: c.receipt || '', client_token: c.token,
+      customer_name: [S.user && S.user.first_name, S.user && S.user.last_name].filter(Boolean).join(' '),
     });
     S.checkout.placing = false;
     if (r.ok) {
-      S.cart = []; S.cartCount = 0; S.subtotal = 0;
-      S.checkout = { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false };
+      S.cart = []; S.cartCount = 0; S.subtotal = 0; S.cartLoaded = false;
+      S.checkout = { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false };
       haptic('heavy');
       go('success', { order: r.order }, false);
       loadOrders();
     } else {
-      toast(r.error === 'phone' ? t('phone') : (r.error === 'empty_cart' ? t('emptyCart') : t('error')), true);
+      const map = { empty_cart: t('emptyCart'), phone: t('phoneRequired'), register_required: t('registerFirst'), min_order: t('minOrder') + ' ' + money(r.min) };
+      toast(map[r.error] || t('error'), true);
+      if (r.error === 'register_required') openRegisterSheet();
       render();
     }
   },
