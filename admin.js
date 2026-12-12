@@ -1,3 +1,10 @@
+function receiptSrc(o) {
+  const raw = String(o.receipt_file || '');
+  if (!raw) return '';
+  if (raw.startsWith('http')) return raw;
+  return `${RECEIPT_URL}?id=${encodeURIComponent(o.id)}&initData=${encodeURIComponent(getInit())}`;
+}
+
 /* ================= JAVZI JOYNAMOZ · Admin panel ================= */
 (function () {
   const A = S.admin;
@@ -102,7 +109,7 @@
         <div><div class="small muted">${esc(t('stepPayment'))}</div><div style="font-size:13px">${esc(o.payment_method || '')} · ${esc(payName(o.payment_status))}</div></div>
         <button class="btn sm ${o.payment_status === 'paid' ? 'ghost' : ''}" data-act="adpaid" data-val="${esc(o.id)}">${o.payment_status === 'paid' ? '↩︎' : '✓'} ${esc(t('pay_paid'))}</button>
       </div>
-      ${o.receipt_file ? `<div class="small muted" style="margin-bottom:6px">${esc(t('receipt'))}</div><img src="${esc(o.receipt_file)}" style="border-radius:12px;max-height:220px;margin:0 auto">` : ''}
+      ${o.receipt_file ? `<div class="small muted" style="margin-bottom:6px">${esc(t('receipt'))}</div><a href="${receiptSrc(o)}" target="_blank" rel="noopener"><img src="${receiptSrc(o)}" style="border-radius:12px;max-height:260px;margin:0 auto;display:block;width:auto" alt="chek"></a>` : ''}
     </div>
     <div class="panel" style="margin-bottom:12px">
       <div class="small muted" style="margin-bottom:8px">${esc(t('status'))}</div>

@@ -1,6 +1,7 @@
 /* ================= JAVZI JOYNAMOZ · Mini App ================= */
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
+const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const BOT_USER = 'joynamoz_app';
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 
