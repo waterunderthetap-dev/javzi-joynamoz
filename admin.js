@@ -17,13 +17,14 @@ function receiptSrc(o) {
   ];
 
   function tabbar() {
-    return `<div class="tabs" style="margin-top:4px">${TABS.map(([k, lbl, i]) => `<button class="tab ${A.tab === k ? 'on' : ''}" data-act="adtab" data-val="${k}">${lbl ? t(lbl) : k}</button>`).join('')}</div>`;
+    return `<div class="tabs tabs-sticky">${TABS.map(([k, lbl, i]) => `<button class="tab ${A.tab === k ? 'on' : ''}" data-act="adtab" data-val="${k}">${esc(lbl ? t(lbl) : k)}</button>`).join('')}</div>`;
   }
 
   function shell(inner) {
-    return `${header({ back: true, right: `<button class="pill gold" data-act="go" data-val="home">${esc(t('toShop'))}</button>` })}
+    const shop = (S.settings && S.settings.shop_name) || 'Javzi Joynamoz';
+    return `${header({ back: true, title: t('adminPanel'), backLabel: t('profile'), right: `<button class="pill gold" data-act="go" data-val="home">${esc(t('toShop'))}</button>` })}
     <div class="screen">
-      <div class="sec-head"><h2>${esc(t('adminPanel'))}</h2><span class="ar">لوحة</span></div>
+      <div class="page-head"><div><h1>${esc(shop)}</h1><p>${esc(t('adminPanel'))}</p></div><span class="ar">لوحة</span></div>
       ${tabbar()}
       ${inner}
     </div>${nav()}`;
@@ -36,23 +37,31 @@ function receiptSrc(o) {
     const st = A.stats;
     if (!st) return loader();
     const maxRev = Math.max(1, ...st.days.map((d) => d.revenue));
-    return `<div class="tiles" style="margin-bottom:12px">
-      <div class="tile"><div class="k">${esc(t('revenueToday'))}</div><div class="v">${shortMoney(st.revenueToday)}</div></div>
-      <div class="tile"><div class="k">${esc(t('ordersToday'))}</div><div class="v">${st.todayOrders}</div></div>
-      <div class="tile"><div class="k">${esc(t('newOrders'))}</div><div class="v">${st.newOrders}</div></div>
-      <div class="tile"><div class="k">${esc(t('clients'))}</div><div class="v">${st.clients}</div></div>
-      <div class="tile"><div class="k">${esc(t('revenueWeek'))}</div><div class="v">${shortMoney(st.revenueWeek)}</div></div>
-      <div class="tile"><div class="k">${esc(t('revenueMonth'))}</div><div class="v">${shortMoney(st.revenueMonth)}</div></div>
+    const tile = (k, v) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
+    return `<div class="ios-sec">
+      <h2>${esc(t('dashboard'))}</h2>
+      <div class="tiles">
+        ${tile(t('revenueToday'), shortMoney(st.revenueToday))}
+        ${tile(t('ordersToday'), st.todayOrders)}
+        ${tile(t('newOrders'), st.newOrders)}
+        ${tile(t('clients'), st.clients)}
+        ${tile(t('revenueWeek'), shortMoney(st.revenueWeek))}
+        ${tile(t('revenueMonth'), shortMoney(st.revenueMonth))}
+      </div>
     </div>
-    <div class="panel" style="margin-bottom:12px">
-      <div class="small muted" style="margin-bottom:6px">${esc(t('revenueWeek'))}</div>
-      <div class="bars">${st.days.map((d) => `<div class="b"><i style="height:${Math.max(4, Math.round((d.revenue / maxRev) * 100))}%"></i><span>${d.date.slice(8)}</span></div>`).join('')}</div>
+    <div class="ios-sec">
+      <h2>${esc(t('revenueWeek'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="bars">${st.days.map((d) => `<div class="b"><i style="height:${Math.max(4, Math.round((d.revenue / maxRev) * 100))}%"></i><span>${d.date.slice(8)}</span></div>`).join('')}</div>
+      </div>
     </div>
-    ${st.top && st.top.length ? `<div class="panel" style="margin-bottom:12px"><div class="small muted" style="margin-bottom:8px">${esc(t('topProducts'))}</div>
-      ${st.top.map((x, i) => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0"><span>${i + 1}. ${esc(x.title)}</span><b style="color:var(--gold-2)">${x.qty}</b></div>`).join('')}</div>` : ''}
-    <div class="sec-head"><h2 style="font-size:14px">${esc(t('lastOrders'))}</h2></div>
-    ${(st.recent || []).map((o) => `<div class="alist"><div class="ar-row" data-act="adorder" data-val="${esc(o.id)}">
-      <div class="t"><b>${esc(o.order_number)} · ${esc(o.customer_name || '')}</b><span>${dt(o.created_date)} · ${money(o.total)}</span></div>${stPill(o.status)}</div></div>`).join('') || `<div class="small muted">${esc(t('emptyOrders'))}</div>`}`;
+    ${st.top && st.top.length ? `<div class="ios-sec"><h2>${esc(t('topProducts'))}</h2><div class="ios-group">
+      ${st.top.map((x, i) => `<div class="ios-row"><div class="t"><b>${i + 1}. ${esc(x.title)}</b></div><span class="val">${x.qty}</span></div>`).join('')}</div></div>` : ''}
+    <div class="ios-sec">
+      <h2>${esc(t('lastOrders'))}</h2>
+      ${(st.recent || []).length ? `<div class="ios-group">${(st.recent || []).map((o) => `<div class="ios-row" data-act="adorder" data-val="${esc(o.id)}">
+        <div class="t"><b>${esc(o.order_number)} · ${esc(o.customer_name || '')}</b><span>${dt(o.created_date)} · ${money(o.total)}</span></div>${stPill(o.status)}${ic('chev', 'chev')}</div>`).join('')}</div>` : `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('emptyOrders'))}</b></div></div></div>`}
+    </div>`;
   }
 
   /* ---------------- orders ---------------- */
@@ -64,12 +73,14 @@ function receiptSrc(o) {
     if (st) list = list.filter((o) => o.status === st);
     if (q) list = list.filter((o) => `${o.order_number} ${o.customer_name} ${o.phone}`.toLowerCase().includes(q));
     const statuses = ['', 'new', 'confirmed', 'making', 'ready', 'delivering', 'delivered', 'cancelled'];
-    return `<div class="field" style="margin-bottom:10px"><input class="input" data-model="admin.q" value="${esc(A.q || '')}" placeholder="${esc(t('search'))}"></div>
+    return `<div class="searchbar" style="margin-bottom:12px;padding:0 12px">
+      ${ic('search')}<input class="input" data-model="admin.q" value="${esc(A.q || '')}" placeholder="${esc(t('search'))}" style="background:none;border:0;height:38px;padding:0;flex:1;font-size:16px">
+    </div>
     <div class="tabs">${statuses.map((s) => `<button class="tab ${st === s ? 'on' : ''}" data-act="adostatus" data-val="${s}">${s ? esc(statusName(s)) : esc(t('all'))}</button>`).join('')}</div>
-    <div class="row" style="margin-bottom:12px"><button class="btn ghost sm" data-act="adexport">${esc(t('save'))} CSV</button><button class="btn ghost sm" data-act="adprint">🖨</button></div>
-    ${list.length ? list.map((o) => `<div class="alist"><div class="ar-row" data-act="adorder" data-val="${esc(o.id)}">
-      <div class="t"><b>${esc(o.order_number)} · ${esc(o.customer_name || '')}</b><span>${dt(o.created_date)} · ${money(o.total)} · ${esc(o.phone || '')}</span></div>
-      ${stPill(o.status)}</div></div>`).join('') : `<div class="small muted">${esc(t('nothingFound'))}</div>`}`;
+    ${list.length ? `<div class="ios-group">${list.map((o) => `<div class="ios-row" data-act="adorder" data-val="${esc(o.id)}">
+      <div class="t"><b>${esc(o.order_number)} · ${esc(o.customer_name || '')}</b><span>${dt(o.created_date)} · ${money(o.total)}</span></div>
+      ${stPill(o.status)}${ic('chev', 'chev')}</div>`).join('')}</div>` : `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('nothingFound'))}</b></div></div></div>`}
+    <div class="row" style="margin-top:16px"><button class="btn ghost sm" data-act="adexport">${esc(t('save'))} CSV</button><button class="btn ghost sm" data-act="adprint">${ic('copy')}${esc(t('save'))} PDF</button></div>`;
   }
 
   function orderCard() {
@@ -82,13 +93,23 @@ function receiptSrc(o) {
       <div class="small muted">${dt(o.created_date)}</div>
       <div class="divider"></div>
       <div style="font-size:13.5px"><b>${esc(o.customer_name || '')}</b></div>
-      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <a class="pill gold" href="tel:${esc(o.phone)}">📞 ${esc(o.phone || '')}</a>
-        ${o.user_telegram_id ? `<a class="pill" href="tg://user?id=${esc(o.user_telegram_id)}">💬 Telegram</a>` : ''}
-        ${o.lat && o.lng ? `<a class="pill" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank">🗺 ${esc(t('myLocation'))}</a>` : ''}
-      </div>
-      <div class="small muted" style="margin-top:10px">${esc(t('stepAddress'))}</div>
-      <div style="font-size:13px">${esc(o.address_text || '')}</div>
+    </div>
+    <div class="ios-group" style="margin-bottom:14px">
+      <a class="ios-row has-ico" href="tel:${esc(o.phone)}">
+        <div class="ios-ico green">${ic('phone')}</div>
+        <div class="t"><b>${esc(o.phone || '')}</b><span>${esc(t('callUs'))}</span></div>${ic('chev', 'chev')}
+      </a>
+      ${o.user_telegram_id ? `<a class="ios-row has-ico" href="tg://user?id=${esc(o.user_telegram_id)}">
+        <div class="ios-ico blue">${ic('chat')}</div>
+        <div class="t"><b>Telegram</b><span>${esc(o.customer_name || '')}</span></div>${ic('chev', 'chev')}
+      </a>` : ''}
+      ${o.lat && o.lng ? `<a class="ios-row has-ico" href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank">
+        <div class="ios-ico orange">${ic('pin')}</div>
+        <div class="t"><b>${esc(t('myLocation'))}</b><span>${esc(o.address_text || '')}</span></div>${ic('chev', 'chev')}
+      </a>` : `<div class="ios-row has-ico">
+        <div class="ios-ico gray">${ic('pin')}</div>
+        <div class="t"><b>${esc(t('stepAddress'))}</b><span>${esc(o.address_text || '')}</span></div>
+      </div>`}
     </div>
     <div class="panel" style="margin-bottom:12px">
       <div class="small muted" style="margin-bottom:8px">${esc(t('orderItems'))}</div>
@@ -125,86 +146,136 @@ function receiptSrc(o) {
     if (!A.products) return loader();
     const list = A.products.filter((p) => !(p.is_custom && Number(p.price) === 0));
     const hidden = A.products.filter((p) => p.is_custom && Number(p.price) === 0);
-    return `<button class="btn" style="margin-bottom:14px" data-act="adnewproduct">${ic('plus')}${esc(t('addProduct'))}</button>
-    ${list.map((p) => `<div class="alist"><div class="ar-row">
-      <div class="thumb-mini">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}">` : rugArt({ pal: (p.colors || [])[0] || 'emerald' })}</div>
-      <div class="t" data-act="adproduct" data-val="${esc(p.id)}"><b>${esc(p.title_uz || '')}</b><span>${Number(p.price) ? money(p.price) : '⚠️ narx kiritilmagan'} · ${esc(t('stockLeft'))}: ${p.stock || 0}</span></div>
-      <button class="icon-btn" data-act="adproduct" data-val="${esc(p.id)}" style="width:34px;height:34px">${ic('pen')}</button>
-      <button class="icon-btn" data-act="addelproduct" data-val="${esc(p.id)}" style="width:34px;height:34px">${ic('trash')}</button>
-    </div></div>`).join('')}
-    ${hidden.length ? `<div class="small muted" style="margin-top:10px">${esc(t('hidden'))}: ${hidden.map((p) => esc(p.title_uz)).join(', ')}</div>` : ''}`;
+    return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewproduct">${ic('plus')}${esc(t('addProduct'))}</button>
+    <div class="ios-group">
+      ${list.map((p) => `<div class="ios-row has-ico" style="gap:12px">
+        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto" data-act="adproduct" data-val="${esc(p.id)}">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}">` : rugArt({ pal: (p.colors || [])[0] || 'emerald' })}</div>
+        <div class="t" data-act="adproduct" data-val="${esc(p.id)}"><b>${esc(p.title_uz || '')}</b><span>${Number(p.price) ? money(p.price) : '⚠️ ' + esc(t('price'))} · ${esc(t('stockLeft'))}: ${p.stock || 0}</span></div>
+        <button class="icon-btn" data-act="adproduct" data-val="${esc(p.id)}" style="width:30px;height:30px">${ic('pen')}</button>
+        <button class="icon-btn" data-act="addelproduct" data-val="${esc(p.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
+      </div>`).join('')}
+    </div>
+    ${hidden.length ? `<div class="small muted" style="margin-top:12px">${esc(t('hidden'))}: ${hidden.map((p) => esc(p.title_uz)).join(', ')}</div>` : ''}`;
   }
 
   function productForm() {
     const p = A.editing || {};
     const cats = A.categories || [];
-    return `<div class="panel">
-      <div class="field"><label>${esc(t('titleUz'))}</label><input class="input" data-model="admin.editing.title_uz" value="${esc(p.title_uz || '')}"></div>
-      <div class="field"><label>${esc(t('titleRu'))}</label><input class="input" data-model="admin.editing.title_ru" value="${esc(p.title_ru || '')}"></div>
-      <div class="field"><label>${esc(t('category'))}</label><select class="input" data-model="admin.editing.category_id">
-        ${cats.map((c) => `<option value="${esc(c.id)}" ${p.category_id === c.id ? 'selected' : ''}>${esc(c.name_uz)}</option>`).join('')}</select></div>
-      <div class="row">
-        <div class="field"><label>${esc(t('price'))} (so'm)</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.price" value="${esc(p.price || '')}" placeholder="0"></div>
-        <div class="field"><label>${esc(t('oldPrice'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.old_price" value="${esc(p.old_price || '')}" placeholder="0"></div>
+    return `<div class="ios-sec">
+      <h2>${esc(t('editProduct'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="field"><label>${esc(t('titleUz'))}</label><input class="input" data-model="admin.editing.title_uz" value="${esc(p.title_uz || '')}"></div>
+        <div class="field"><label>${esc(t('titleRu'))}</label><input class="input" data-model="admin.editing.title_ru" value="${esc(p.title_ru || '')}"></div>
+        <div class="field" style="margin-bottom:0"><label>${esc(t('category'))}</label><select class="input" data-model="admin.editing.category_id">
+          ${cats.map((c) => `<option value="${esc(c.id)}" ${p.category_id === c.id ? 'selected' : ''}>${esc(c.name_uz)}</option>`).join('')}</select></div>
       </div>
-      <div class="field"><label>${esc(t('descUz'))}</label><textarea class="input" data-model="admin.editing.desc_uz">${esc(p.desc_uz || '')}</textarea></div>
-      <div class="field"><label>${esc(t('descRu'))}</label><textarea class="input" data-model="admin.editing.desc_ru">${esc(p.desc_ru || '')}</textarea></div>
-      <div class="row">
-        <div class="field"><label>${esc(t('sizes'))} (A,B)</label><input class="input" id="psizes" value="${esc((p.sizes || []).join(', '))}" placeholder="60x100, 70x120"></div>
-        <div class="field"><label>${esc(t('colors'))} (A,B)</label><input class="input" id="pcolors" value="${esc((p.colors || []).join(', '))}" placeholder="emerald, maroon"></div>
-      </div>
-      <div class="row">
-        <div class="field"><label>${esc(t('stockLeft'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.stock" value="${esc(p.stock || 0)}"></div>
-        <div class="field"><label>${esc(t('days'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.production_days" value="${esc(p.production_days || 3)}"></div>
-      </div>
-      <div class="field"><label>${esc(t('material'))}</label><input class="input" data-model="admin.editing.material" value="${esc(p.material || '')}"></div>
-      <div class="field"><label>${esc(t('images'))}</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          ${(p.images || []).map((im, i) => `<div style="position:relative;width:70px;height:70px;border-radius:12px;overflow:hidden;border:1px solid var(--line)"><img src="${esc(im)}" style="width:100%;height:100%;object-fit:cover"><button data-act="adimgdel" data-val="${i}" style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);border-radius:50%;width:20px;height:20px;font-size:11px">✕</button></div>`).join('')}
-          <label class="upload" style="width:70px;height:70px;display:grid;place-items:center;padding:0;font-size:20px">＋<input type="file" accept="image/*" id="pimg" style="display:none"></label>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('price'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="row">
+          <div class="field" style="flex:1"><label>${esc(t('price'))} (so'm)</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.price" value="${esc(p.price || '')}" placeholder="0"></div>
+          <div class="field" style="flex:1"><label>${esc(t('oldPrice'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.old_price" value="${esc(p.old_price || '')}" placeholder="0"></div>
+        </div>
+        <div class="row" style="margin-bottom:0">
+          <div class="field" style="flex:1;margin-bottom:0"><label>${esc(t('stockLeft'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.stock" value="${esc(p.stock || 0)}"></div>
+          <div class="field" style="flex:1;margin-bottom:0"><label>${esc(t('days'))}</label><input class="input" type="number" inputmode="numeric" data-model="admin.editing.production_days" value="${esc(p.production_days || 3)}"></div>
         </div>
       </div>
-      <div class="switch"><div class="lbl">${esc(t('active'))}</div><button class="tgl ${p.is_active !== false ? 'on' : ''}" data-act="adtoggle" data-val="is_active"></button></div>
-      <div class="switch"><div class="lbl">${esc(t('featured'))}</div><button class="tgl ${p.is_featured ? 'on' : ''}" data-act="adtoggle" data-val="is_featured"></button></div>
-      <div class="switch"><div class="lbl">${esc(t('isNew'))}</div><button class="tgl ${p.is_new ? 'on' : ''}" data-act="adtoggle" data-val="is_new"></button></div>
-      <div class="switch"><div class="lbl">${esc(t('isCustom'))}</div><button class="tgl ${p.is_custom ? 'on' : ''}" data-act="adtoggle" data-val="is_custom"></button></div>
-      <div class="row" style="margin-top:14px"><button class="btn" data-act="adsaveproduct">${esc(t('save'))}</button>
-      <button class="btn ghost" data-act="adbacktab">${esc(t('back'))}</button></div>
-    </div>`;
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('desc'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="field"><label>${esc(t('descUz'))}</label><textarea class="input" data-model="admin.editing.desc_uz">${esc(p.desc_uz || '')}</textarea></div>
+        <div class="field" style="margin-bottom:0"><label>${esc(t('descRu'))}</label><textarea class="input" data-model="admin.editing.desc_ru">${esc(p.desc_ru || '')}</textarea></div>
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('size'))} · ${esc(t('color'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="row">
+          <div class="field" style="flex:1"><label>${esc(t('sizes'))} (A,B)</label><input class="input" id="psizes" value="${esc((p.sizes || []).join(', '))}" placeholder="60x100, 70x120"></div>
+          <div class="field" style="flex:1"><label>${esc(t('colors'))} (A,B)</label><input class="input" id="pcolors" value="${esc((p.colors || []).join(', '))}" placeholder="emerald, maroon"></div>
+        </div>
+        <div class="field" style="margin-bottom:0"><label>${esc(t('material'))}</label><input class="input" data-model="admin.editing.material" value="${esc(p.material || '')}"></div>
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('images'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          ${(p.images || []).map((im, i) => `<div style="position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:#EFEDE8"><img src="${esc(im)}" style="width:100%;height:100%;object-fit:cover"><button data-act="adimgdel" data-val="${i}" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:grid;place-items:center">✕</button></div>`).join('')}
+          <label class="upload" style="width:72px;height:72px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:24px;color:var(--tint);background:rgba(118,118,128,.08);border:0">${ic('plus')}<input type="file" accept="image/*" id="pimg" style="display:none"></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>🎬 ${esc(t('video'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="field" style="margin-bottom:0"><label>MP4 / WebM URL</label><input class="input" data-model="admin.editing.video_url" value="${esc(p.video_url || '')}" placeholder="https://.../video.mp4"></div>
+        <div class="small muted" style="margin-top:8px">${esc(t('videoHint'))}</div>
+        ${p.video_url ? `<video src="${esc(p.video_url)}" controls playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>` : ''}
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('status'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row"><div class="t"><b>${esc(t('active'))}</b></div><button class="tgl ${p.is_active !== false ? 'on' : ''}" data-act="adtoggle" data-val="is_active"></button></div>
+        <div class="ios-row"><div class="t"><b>${esc(t('featured'))}</b></div><button class="tgl ${p.is_featured ? 'on' : ''}" data-act="adtoggle" data-val="is_featured"></button></div>
+        <div class="ios-row"><div class="t"><b>${esc(t('isNew'))}</b></div><button class="tgl ${p.is_new ? 'on' : ''}" data-act="adtoggle" data-val="is_new"></button></div>
+        <div class="ios-row"><div class="t"><b>${esc(t('isCustom'))}</b></div><button class="tgl ${p.is_custom ? 'on' : ''}" data-act="adtoggle" data-val="is_custom"></button></div>
+      </div>
+    </div>
+
+    <button class="btn wide" data-act="adsaveproduct">${esc(t('save'))}</button>
+    <button class="btn ghost wide" style="margin-top:10px" data-act="adbacktab">${esc(t('back'))}</button>
+    <div style="height:20px"></div>`;
   }
 
   /* ---------------- categories / banners / promos ---------------- */
   function categories() {
     if (!A.categories) return loader();
-    return `<button class="btn" style="margin-bottom:14px" data-act="adnewcat">${ic('plus')}${esc(t('categories'))}</button>
-    ${A.categories.map((c) => `<div class="alist"><div class="ar-row">
-      <div style="font-size:20px">${esc(c.icon || '🕌')}</div>
-      <div class="t" data-act="adcat" data-val="${esc(c.id)}"><b>${esc(c.name_uz)}</b><span>${esc(c.name_ru || '')} · ${c.is_active !== false ? '✓' : '✕'}</span></div>
-      <button class="icon-btn" data-act="adcat" data-val="${esc(c.id)}" style="width:34px;height:34px">${ic('pen')}</button>
-      <button class="icon-btn" data-act="addelcat" data-val="${esc(c.id)}" style="width:34px;height:34px">${ic('trash')}</button>
-    </div></div>`).join('')}`;
+    return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewcat">${ic('plus')}${esc(t('categories'))}</button>
+    <div class="ios-group">
+      ${A.categories.map((c) => `<div class="ios-row has-ico">
+        <div class="ios-ico gray" style="font-size:16px">${esc(c.icon || '🕌')}</div>
+        <div class="t" data-act="adcat" data-val="${esc(c.id)}"><b>${esc(c.name_uz)}</b><span>${esc(c.name_ru || '')} · ${c.is_active !== false ? '✓' : '✕'}</span></div>
+        <button class="icon-btn" data-act="adcat" data-val="${esc(c.id)}" style="width:30px;height:30px">${ic('pen')}</button>
+        <button class="icon-btn" data-act="addelcat" data-val="${esc(c.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
+      </div>`).join('')}
+    </div>`;
   }
 
   function banners() {
     if (!A.banners) return loader();
-    return `<button class="btn" style="margin-bottom:14px" data-act="adnewbanner">${ic('plus')}${esc(t('banners'))}</button>
-    ${A.banners.map((b) => `<div class="alist"><div class="ar-row">
-      <div class="thumb-mini">${b.image ? `<img src="${esc(b.image)}">` : rugArt({})}</div>
-      <div class="t" data-act="adbanner" data-val="${esc(b.id)}"><b>${esc(b.title_uz || '')}</b><span>${esc(b.subtitle_uz || '')}</span></div>
-      <button class="icon-btn" data-act="adbanner" data-val="${esc(b.id)}" style="width:34px;height:34px">${ic('pen')}</button>
-      <button class="icon-btn" data-act="addelbanner" data-val="${esc(b.id)}" style="width:34px;height:34px">${ic('trash')}</button>
-    </div></div>`).join('')}`;
+    return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewbanner">${ic('plus')}${esc(t('banners'))}</button>
+    <div class="ios-group">
+      ${A.banners.map((b) => `<div class="ios-row has-ico">
+        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px">${b.image ? `<img src="${esc(b.image)}">` : rugArt({})}</div>
+        <div class="t" data-act="adbanner" data-val="${esc(b.id)}"><b>${esc(b.title_uz || '')}</b><span>${esc(b.subtitle_uz || '')}</span></div>
+        <button class="icon-btn" data-act="adbanner" data-val="${esc(b.id)}" style="width:30px;height:30px">${ic('pen')}</button>
+        <button class="icon-btn" data-act="addelbanner" data-val="${esc(b.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
+      </div>`).join('')}
+    </div>`;
   }
 
   function promos() {
     if (!A.promos) return loader();
-    return `<button class="btn" style="margin-bottom:14px" data-act="adnewpromo">${ic('plus')}${esc(t('promos'))}</button>
-    ${A.promos.map((p) => `<div class="alist"><div class="ar-row">
-      <div style="font-size:18px">🎟</div>
-      <div class="t" data-act="adpromo" data-val="${esc(p.id)}"><b>${esc(p.code)}</b><span>${p.discount_type === 'percent' ? p.value + '%' : money(p.value)} · ${esc(p.is_active !== false ? '✓' : '✕')}</span></div>
-      <button class="icon-btn" data-act="adpromo" data-val="${esc(p.id)}" style="width:34px;height:34px">${ic('pen')}</button>
-      <button class="icon-btn" data-act="addelpromo" data-val="${esc(p.id)}" style="width:34px;height:34px">${ic('trash')}</button>
-    </div></div>`).join('')}`;
+    return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewpromo">${ic('plus')}${esc(t('promos'))}</button>
+    <div class="ios-group">
+      ${A.promos.map((p) => `<div class="ios-row has-ico">
+        <div class="ios-ico orange">${ic('tag')}</div>
+        <div class="t" data-act="adpromo" data-val="${esc(p.id)}"><b>${esc(p.code)}</b><span>${p.discount_type === 'percent' ? p.value + '%' : money(p.value)} · ${esc(p.is_active !== false ? '✓' : '✕')}</span></div>
+        <button class="icon-btn" data-act="adpromo" data-val="${esc(p.id)}" style="width:30px;height:30px">${ic('pen')}</button>
+        <button class="icon-btn" data-act="addelpromo" data-val="${esc(p.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
+      </div>`).join('')}
+    </div>`;
   }
 
   /* ---------------- reviews / customers ---------------- */
@@ -222,77 +293,107 @@ function receiptSrc(o) {
 
   function customers() {
     if (!A.customers) return loader();
-    if (!A.customers.length) return `<div class="small muted">${esc(t('clients'))}: 0</div>`;
-    return A.customers.map((c) => `<div class="alist"><div class="ar-row">
-      <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#123029;border:1px solid var(--line);color:var(--gold-2);font-weight:800">${esc((c.first_name || 'M').slice(0, 1).toUpperCase())}</div>
-      <div class="t"><b>${esc([c.first_name, c.last_name].filter(Boolean).join(' ') || c.telegram_id)}${c.is_blocked ? ' 🚫' : ''}</b>
+    if (!A.customers.length) return `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('clients'))}: 0</b></div></div></div>`;
+    return `<div class="ios-group">${A.customers.map((c) => `<div class="ios-row has-ico">
+      <div class="ios-ico" style="border-radius:50%;font-weight:600">${esc((c.first_name || 'M').slice(0, 1).toUpperCase())}</div>
+      <div class="t"><b>${esc([c.first_name, c.last_name].filter(Boolean).join(' ') || c.telegram_id)}${c.is_blocked ? ' · ⛔' : ''}</b>
       <span>${esc(c.phone || '')} · ${c.orders_count} ${esc(t('ordersCount'))} · ${money(c.total_spent)}</span></div>
       <button class="btn sm ghost" data-act="adblock" data-val="${esc(c.telegram_id)}:${c.is_blocked ? 0 : 1}" style="min-width:auto;padding:0 10px">${esc(c.is_blocked ? t('unblock') : t('block'))}</button>
-    </div></div>`).join('');
+    </div>`).join('')}</div>`;
   }
 
-  /* ---------------- broadcast ---------------- */
   function broadcast() {
     const seg = A.segment || 'all';
-    return `<div class="panel">
-      <div class="field"><label>${esc(t('broadcastText'))}</label><textarea class="input" data-model="admin.btext" style="min-height:130px" placeholder="Assalomu alaykum! ...">${esc(A.btext || '')}</textarea></div>
-      <div class="field"><label>${esc(t('segment'))}</label>
-        <div class="chips">${[['all', 'segAll'], ['with_orders', 'segWith'], ['no_orders', 'segNo']].map(([k, l]) => `<button class="chip ${seg === k ? 'on' : ''}" data-act="adseg" data-val="${k}">${esc(t(l))}</button>`).join('')}</div></div>
-      <button class="btn" data-act="adsend">${ic('send')}${esc(t('send'))}</button>
+    return `<div class="ios-sec">
+      <h2>${esc(t('broadcastText'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <textarea class="input" data-model="admin.btext" style="min-height:140px" placeholder="Assalomu alaykum! ...">${esc(A.btext || '')}</textarea>
+      </div>
     </div>
-    ${(A.broadcasts || []).length ? `<div class="sec-head" style="margin-top:16px"><h2 style="font-size:14px">${esc(t('broadcast'))}</h2></div>
-      ${A.broadcasts.map((b) => `<div class="panel" style="margin-bottom:8px"><div style="font-size:12.5px">${esc((b.text || '').slice(0, 120))}</div>
-      <div class="small muted" style="margin-top:6px">${dt(b.created_date)} · ${esc(t('sent'))}: ${b.sent}/${b.total} · ${esc(t('failed'))}: ${b.failed}</div></div>`).join('')}` : ''}`;
+    <div class="ios-sec">
+      <h2>${esc(t('segment'))}</h2>
+      <div class="ios-group" style="padding:12px 14px">
+        <div class="chips">${[['all', 'segAll'], ['with_orders', 'segWith'], ['no_orders', 'segNo']].map(([k, l]) => `<button class="chip ${seg === k ? 'on' : ''}" data-act="adseg" data-val="${k}">${esc(t(l))}</button>`).join('')}</div>
+      </div>
+    </div>
+    <button class="btn wide" data-act="adsend">${ic('send')}${esc(t('send'))}</button>
+    ${(A.broadcasts || []).length ? `<div class="ios-sec" style="margin-top:22px"><h2>${esc(t('broadcast'))}</h2>
+      <div class="ios-group">${A.broadcasts.map((b) => `<div class="ios-row"><div class="t"><b>${esc((b.text || '').slice(0, 80))}</b><span>${dt(b.created_date)} · ${esc(t('sent'))}: ${b.sent}/${b.total} · ${esc(t('failed'))}: ${b.failed}</span></div></div>`).join('')}</div></div>` : ''}`;
   }
 
   /* ---------------- settings ---------------- */
   function settings() {
     const s = A.settings || S.settings || {};
     let cfg = {}; try { cfg = JSON.parse(s.custom || '{}'); } catch { }
+    if (A.cfg && Object.keys(A.cfg).length) cfg = A.cfg;
     let dms = []; try { dms = JSON.parse(s.delivery_methods || '[]'); } catch { }
     let pms = []; try { pms = JSON.parse(s.payment_methods || '[]'); } catch { }
-    return `<div class="panel" style="margin-bottom:12px">
-      <div class="sec-head"><h2 style="font-size:14px">${esc(t('settings'))}</h2></div>
-      <div class="field"><label>${esc(t('shopName'))}</label><input class="input" data-model="admin.settings.shop_name" value="${esc(s.shop_name || '')}"></div>
-      <div class="field"><label>${esc(t('phone'))}</label><input class="input" data-model="admin.settings.phone" value="${esc(s.phone || '')}"></div>
-      <div class="field"><label>${esc(t('supportUsername'))}</label><input class="input" data-model="admin.settings.support_username" value="${esc(s.support_username || '')}"></div>
-      <div class="field"><label>${esc(t('workingHours'))}</label><input class="input" data-model="admin.settings.working_hours" value="${esc(s.working_hours || '')}"></div>
-      <div class="row">
-        <div class="field"><label>${esc(t('bankCard'))}</label><input class="input" data-model="admin.settings.bank_card" value="${esc(s.bank_card || '')}"></div>
-        <div class="field"><label>${esc(t('cardHolder'))}</label><input class="input" data-model="admin.settings.card_holder" value="${esc(s.card_holder || '')}"></div>
+    if (A.dms && A.dms.length) dms = A.dms;
+    if (A.pms && A.pms.length) pms = A.pms;
+    const fieldRow = (label, key, val, type) => `<div class="ios-row" style="align-items:center;gap:10px">
+      <div class="t"><b style="font-size:16px">${esc(label)}</b></div>
+      <input class="input" type="${type || 'text'}" ${type === 'number' ? 'inputmode="numeric"' : ''} data-model="${key}" value="${esc(val)}"
+        style="flex:0 0 52%;width:52%;height:38px;text-align:right;font-size:16px;background:rgba(118,118,128,.08)">
+    </div>`;
+    return `<div class="ios-sec">
+      <h2>${esc(t('settings'))}</h2>
+      <div class="ios-group">
+        ${fieldRow(t('shopName'), 'admin.settings.shop_name', s.shop_name || '')}
+        ${fieldRow(t('phone'), 'admin.settings.phone', s.phone || '', 'tel')}
+        ${fieldRow(t('supportUsername'), 'admin.settings.support_username', s.support_username || '')}
+        ${fieldRow(t('workingHours'), 'admin.settings.working_hours', s.working_hours || '')}
       </div>
-      <div class="field"><label>${esc(t('minOrder'))}</label><input class="input" type="number" data-model="admin.settings.min_order" value="${esc(s.min_order || 0)}"></div>
-      <div class="field"><label>${esc(t('admins'))} (ID, vergul bilan)</label><input class="input" data-model="admin.settings.admin_ids" value="${esc(s.admin_ids || '')}"></div>
     </div>
-    <div class="panel" style="margin-bottom:12px">
-      <div class="sec-head"><h2 style="font-size:14px">${esc(t('basePriceField'))}</h2></div>
-      <div class="row">
-        <div class="field"><label>${esc(t('basePrice'))}</label><input class="input" type="number" data-model="admin.cfg.base_price" value="${esc(cfg.base_price || 0)}"></div>
-        <div class="field"><label>${esc(t('perCharField'))}</label><input class="input" type="number" data-model="admin.cfg.price_per_char" value="${esc(cfg.price_per_char || 0)}"></div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('stepPayment'))}</h2>
+      <div class="ios-group">
+        ${fieldRow(t('bankCard'), 'admin.settings.bank_card', s.bank_card || '')}
+        ${fieldRow(t('cardHolder'), 'admin.settings.card_holder', s.card_holder || '')}
+        ${fieldRow(t('minOrder'), 'admin.settings.min_order', s.min_order || 0, 'number')}
       </div>
-      <div class="row">
-        <div class="field"><label>${esc(t('arabicField'))}</label><input class="input" type="number" data-model="admin.cfg.arabic_extra" value="${esc(cfg.arabic_extra || 0)}"></div>
-        <div class="field"><label>${esc(t('maxLen'))}</label><input class="input" type="number" data-model="admin.cfg.max_len" value="${esc(cfg.max_len || 16)}"></div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('basePriceField'))}</h2>
+      <div class="ios-group">
+        ${fieldRow(t('basePrice'), 'admin.cfg.base_price', cfg.base_price || 0, 'number')}
+        ${fieldRow(t('perCharField'), 'admin.cfg.price_per_char', cfg.price_per_char || 0, 'number')}
+        ${fieldRow(t('arabicField'), 'admin.cfg.arabic_extra', cfg.arabic_extra || 0, 'number')}
+        ${fieldRow(t('maxLen'), 'admin.cfg.max_len', cfg.max_len || 16, 'number')}
+        <div class="ios-row"><div class="t"><b style="font-size:16px">${esc(t('fonts'))}</b><span>${esc((cfg.fonts || []).map((f) => f.name).join(', '))}</span></div></div>
       </div>
-      <div class="small muted">${esc(t('fonts'))}: ${(cfg.fonts || []).map((f) => f.name).join(', ')}</div>
     </div>
-    <div class="panel" style="margin-bottom:12px">
-      <div class="sec-head"><h2 style="font-size:14px">${esc(t('deliveryMethods'))}</h2></div>
-      ${dms.map((d, i) => `<div class="switch" style="flex-wrap:wrap">
-        <div style="flex:1"><input class="input" data-model="admin.dms.${i}.name_uz" value="${esc(d.name_uz)}" style="min-height:40px;margin-bottom:6px">
-        <input class="input" type="number" data-model="admin.dms.${i}.price" value="${esc(d.price)}" style="min-height:40px"></div>
-        <button class="tgl ${d.enabled !== false ? 'on' : ''}" data-act="adtoggledm" data-val="${i}"></button>
-      </div>`).join('')}
-      <button class="btn ghost sm" data-act="adsavedm" style="width:100%;margin-top:8px">${esc(t('save'))}</button>
+
+    <div class="ios-sec">
+      <h2>${esc(t('deliveryMethods'))}</h2>
+      <div class="ios-group">
+        ${dms.map((d, i) => `<div class="ios-row" style="gap:10px;flex-wrap:wrap">
+          <input class="input" data-model="admin.dms.${i}.name_uz" value="${esc(d.name_uz)}" style="flex:1;min-width:120px;height:38px;font-size:16px">
+          <input class="input" type="number" inputmode="numeric" data-model="admin.dms.${i}.price" value="${esc(d.price)}" style="width:96px;flex:0 0 96px;height:38px;font-size:16px;text-align:right">
+          <button class="tgl ${d.enabled !== false ? 'on' : ''}" data-act="adtoggledm" data-val="${i}" aria-label="${esc(d.name_uz || '')}"></button>
+        </div>`).join('')}
+      </div>
+      <button class="btn ghost sm wide" style="margin-top:10px" data-act="adsavedm">${esc(t('save'))}</button>
     </div>
-    <div class="panel" style="margin-bottom:12px">
-      <div class="sec-head"><h2 style="font-size:14px">${esc(t('paymentMethods'))}</h2></div>
-      ${pms.map((p, i) => `<div class="switch"><div class="lbl">${esc(p.name_uz)}</div>
-        <button class="tgl ${p.enabled !== false ? 'on' : ''}" data-act="adtogglepm" data-val="${i}"></button></div>`).join('')}
-      <button class="btn ghost sm" data-act="adsavepm" style="width:100%;margin-top:8px">${esc(t('save'))}</button>
+
+    <div class="ios-sec">
+      <h2>${esc(t('paymentMethods'))}</h2>
+      <div class="ios-group">
+        ${pms.map((p, i) => `<div class="ios-row"><div class="t"><b style="font-size:16px">${esc(p.name_uz)}</b></div>
+          <button class="tgl ${p.enabled !== false ? 'on' : ''}" data-act="adtogglepm" data-val="${i}" aria-label="${esc(p.name_uz || '')}"></button></div>`).join('')}
+      </div>
+      <button class="btn ghost sm wide" style="margin-top:10px" data-act="adsavepm">${esc(t('save'))}</button>
     </div>
-    <button class="btn" data-act="adsavesettings">${esc(t('save'))}</button>
-    <div style="height:16px"></div>`;
+
+    <div class="ios-sec">
+      <h2>${esc(t('admins'))}</h2>
+      <div class="ios-group">
+        ${fieldRow(t('admins'), 'admin.settings.admin_ids', s.admin_ids || '')}
+      </div>
+    </div>
+
+    <button class="btn wide" data-act="adsavesettings" style="margin-bottom:20px">${esc(t('save'))}</button>`;
   }
 
   /* ---------------- public ---------------- */

@@ -2,6 +2,7 @@
 const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
+const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
 const BOT_USER = 'joynamoz_app';
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 
@@ -44,6 +45,12 @@ const ICO = {
   card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>',
   cash: '<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.4"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8.2v.4"/>',
+  tag: '<path d="M20 12.5l-7.5 7.5a2 2 0 0 1-2.8 0L4 14.3V4h10.3l5.7 5.7a2 2 0 0 1 0 2.8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
+  photo: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 4 4 3-3L20 18"/>',
+  chat: '<path d="M4 6.5A3 3 0 0 1 7 3.5h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-5l-4 3v-3H7a3 3 0 0 1-3-3z"/>',
+  phone: '<path d="M6.5 3.5l2.4 3.4-1.8 2a12 12 0 0 0 5.9 5.9l2-1.8 3.4 2.4v2.4a1.8 1.8 0 0 1-2 1.8C10 19 5 14 4 7.5a1.8 1.8 0 0 1 1.8-2z"/>',
+  box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  mosque: '<path d="M12 3c3 2.6 4 5.2 4 7.4 0 2.3-1.7 3.8-4 3.8s-4-1.5-4-3.8C8 8.2 9 5.6 12 3z"/><path d="M6 12v9m12-9v9M4 21h16M10 21v-3a2 2 0 0 1 4 0v3"/>',
   logout: '<path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8"/><path d="M18 12H10m8 0l-3-3m3 3l-3 3"/>',
 };
 const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}">${ICO[n] || ''}</svg>`;
@@ -77,13 +84,13 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
-    myOrders: 'Buyurtmalarim', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
+    myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
     send: 'Yuborish', contactShop: 'Do\'kon bilan bog\'lanish', timeline: 'Buyurtma tarixi',
     st_new: 'Yangi', st_confirmed: 'Tasdiqlangan', st_making: 'Tayyorlanmoqda', st_ready: 'Tayyor',
     st_delivering: 'Yetkazilmoqda', st_delivered: 'Yetkazilgan', st_cancelled: 'Bekor qilingan',
     pay_paid: 'To\'langan', pay_unpaid: 'To\'lanmagan', pay_pending: 'Tekshirilmoqda',
-    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam',
+    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam', photo: 'Foto', videoHint: 'MP4 havola. Video mahsulot kartochkasida pleer bo\'lib chiqadi.', faqTitle: 'Ko\'p so\'raladigan savollar', writeUs: 'Xabar yozish', supportHint: 'Javob bir necha daqiqada Telegramda keladi', online: 'Onlayn 24/7', newOrder: 'Yangi buyurtma', video: 'Video', chatTelegram: 'Telegramda yozish', callNow: 'Qo\'ng\'iroq qilish',
     about: 'Do\'kon haqida', admin: 'Admin panel', registered: 'Ro\'yxatdan o\'tgan', notRegistered: 'Ro\'yxatdan o\'tmagan',
     register: 'Ro\'yxatdan o\'tish', registerNow: 'Ro\'yxatdan o\'tish kerak', registerHint: 'Buyurtma berish uchun 3 qadamda ro\'yxatdan o\'ting',
     step1: 'Ma\'lumotlar', step2: 'Telefon', step3: 'Manzil', firstName: 'Ism', lastName: 'Familiya',
@@ -148,13 +155,13 @@ const T = {
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
     commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
-    myOrders: 'Мои заказы', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
+    myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
     send: 'Отправить', contactShop: 'Связаться с магазином', timeline: 'История заказа',
     st_new: 'Новый', st_confirmed: 'Подтверждён', st_making: 'В изготовлении', st_ready: 'Готов',
     st_delivering: 'В доставке', st_delivered: 'Доставлен', st_cancelled: 'Отменён',
     pay_paid: 'Оплачен', pay_unpaid: 'Не оплачен', pay_pending: 'Проверяется',
-    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка',
+    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка', photo: 'Фото', videoHint: 'Ссылка на MP4. Видео появится плеером в карточке товара.', faqTitle: 'Частые вопросы', writeUs: 'Написать нам', supportHint: 'Ответим в Telegram в течение нескольких минут', online: 'Онлайн 24/7', newOrder: 'Новый заказ', video: 'Видео', chatTelegram: 'Написать в Telegram', callNow: 'Позвонить',
     about: 'О магазине', admin: 'Админ панель', registered: 'Зарегистрирован', notRegistered: 'Не зарегистрирован',
     register: 'Регистрация', registerNow: 'Нужна регистрация', registerHint: 'Пройдите 3 шага, чтобы оформлять заказы',
     step1: 'Данные', step2: 'Телефон', step3: 'Адрес', firstName: 'Имя', lastName: 'Фамилия',
@@ -265,6 +272,7 @@ const S = {
   product: null, reviews: [], related: [], imgIndex: 0,
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
+  support: { text: '', sent: false, sending: false, faq: [] },
   checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false },
   reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
   admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
@@ -272,21 +280,31 @@ const S = {
 const t_ = t;
 
 /* ---------- api ---------- */
-async function api(action, payload) {
-  const body = Object.assign({ action, initData: getInit() }, payload || {});
-  try {
-    const res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    return await res.json();
-  } catch (e) {
-    return { ok: false, error: 'network' };
+async function post(url, body) {
+  let last = { ok: false, error: 'network' };
+  for (let i = 0; i < 3; i++) {
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 16000);
+      const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+      clearTimeout(to);
+      if (res.status >= 500 && i < 2) { await new Promise((r) => setTimeout(r, 500 + i * 700)); continue; }
+      return await res.json();
+    } catch (e) {
+      last = { ok: false, error: 'network' };
+      if (i < 2) await new Promise((r) => setTimeout(r, 500 + i * 700));
+    }
   }
+  return last;
+}
+async function api(action, payload) {
+  return post(API_URL, Object.assign({ action, initData: getInit() }, payload || {}));
+}
+async function liveApi(action, payload) {
+  return post(LIVE_URL, Object.assign({ action, initData: getInit() }, payload || {}));
 }
 async function apiOrder(payload) {
-  try {
-    const body = Object.assign({ initData: getInit() }, payload || {});
-    const res = await fetch(ORDER_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    return await res.json();
-  } catch (e) { return { ok: false, error: 'network' }; }
+  return post(ORDER_URL, Object.assign({ initData: getInit() }, payload || {}));
 }
 function toast(msg, isErr) {
   const el = $('#toast');
@@ -301,7 +319,7 @@ async function boot() {
   try { $('#app').innerHTML = skHome(); } catch (e) { }
   const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F4F4F6'); tg.setBackgroundColor('#F4F4F6'); } catch { } }
+    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F9F9F9'); tg.setBackgroundColor('#F2F2F7'); } catch { } }
     const r = await api('bootstrap');
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
@@ -325,6 +343,7 @@ async function boot() {
       }
     } catch (e) { }
     setTimeout(() => { const sp = $('#splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); } }, 220);
+    startLive();
   } catch (e) {
     $('#app').innerHTML = `<div class="screen"><div class="empty"><div class="ar">سبحان الله</div><h3>${esc(t('error'))}</h3><p>${esc(String(e.message || e))}</p><button class="btn" data-act="reboot">${esc(t('tryAgain'))}</button></div></div>`;
   }
@@ -337,6 +356,9 @@ function go(route, params, push = true) {
   S.params = params || {};
   window.scrollTo({ top: 0, behavior: 'instant' });
   render();
+  if (route === 'support' && !(S.support && S.support.faq && S.support.faq.length)) {
+    liveApi('faq').then((r) => { if (r && r.ok) { S.support.faq = r.faq || []; if (S.route === 'support') render(); } });
+  }
 }
 function back() {
   const prev = S.stack.pop();
@@ -368,14 +390,24 @@ const cartBadge = () => S.cartCount ? `<i class="badge">${S.cartCount}</i>` : ''
 
 function header(opts) {
   opts = opts || {};
-  const left = opts.back
-    ? `<button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${ic('back')}</button><div class="logo-name" style="font-size:16px">${esc(opts.title || 'Javzi Joynamoz')}</div>`
-    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.6" stroke-linecap="round"><path d="M17.5 6.6a6.4 6.4 0 1 0 0 10.8 7.6 7.6 0 1 1 0-10.8z"/><circle cx="19.6" cy="8.2" r=".95" fill="#F1D98A" stroke="none"/></svg></div>
-        <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`;
+  if (opts.back) {
+    return `<div class="hdr">
+      <button class="nav-back" data-act="back" aria-label="${esc(t('back'))}">${ic('back')}<span>${esc(opts.backLabel || t('back'))}</span></button>
+      <div class="nav-title">${esc(opts.title || '')}</div>
+      <div class="hdr-actions">${opts.right != null ? opts.right : ''}</div>
+    </div>`;
+  }
   const right = opts.right != null ? opts.right : `
     <button class="icon-btn" data-act="go" data-val="favorites" aria-label="${esc(t('favorites'))}">${ic('heart')}</button>
     <button class="icon-btn" data-act="go" data-val="cart" aria-label="${esc(t('cart'))}">${ic('cart')}${cartBadge()}</button>`;
-  return `<div class="hdr">${left}<div class="spacer"></div>${right}</div>`;
+  const brand = S.route === 'home'
+    ? `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.6" stroke-linecap="round"><path d="M17.5 6.6a6.4 6.4 0 1 0 0 10.8 7.6 7.6 0 1 1 0-10.8z"/><circle cx="19.6" cy="8.2" r=".95" fill="#F1D98A" stroke="none"/></svg></div>
+      <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`
+    : `<div class="hdr-blank"></div>`;
+  return `<div class="hdr">
+    ${brand}
+    <div class="hdr-actions">${right}</div>
+  </div>`;
 }
 
 function nav() {
@@ -474,7 +506,7 @@ views.home = () => {
     </div>
 
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
-      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      ${b.image && /\.(mp4|webm|mov)(\?|$)/i.test(b.image) ? `<video class="bg" src="${esc(b.image)}" autoplay muted loop playsinline preload="metadata"></video>` : b.image ? `<img class="bg" src="${esc(b.image)}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
       <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
 
     ${!S.user ? `<div class="panel" style="display:flex;gap:11px;align-items:center;margin:0 0 16px">
@@ -570,7 +602,10 @@ views.product = () => {
   </div>${nav()}`;
   const imgs = (p.images && p.images.length) ? p.images : null;
   const idx = Math.min(S.imgIndex, (imgs ? imgs.length : 1) - 1);
-  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" data-fade onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
+  const vid = p.video_url && String(p.video_url).trim();
+  const main = (S.videoOn && vid)
+    ? `<video class="pvid" src="${esc(vid)}" ${imgs ? `poster="${esc(imgs[0])}"` : ''} controls autoplay playsinline preload="metadata"></video>`
+    : (imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" data-fade onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' }));
   const sel = S.params.sel || {};
   const sizes = p.sizes || [];
   const colors = p.colors || [];
@@ -583,6 +618,7 @@ views.product = () => {
   <div class="screen" style="padding-bottom:170px">
     <div class="gallery">
       <div class="main">${main}</div>
+      ${vid ? `<button class="vid-btn ${S.videoOn ? 'on' : ''}" data-act="video" data-val="${esc(p.id)}">${S.videoOn ? '🖼' : '▶'} ${esc(S.videoOn ? t('photo') : t('video'))}</button>` : ''}
       ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
     </div>
     <div class="psheet">
@@ -636,34 +672,74 @@ views.builder = () => {
   const len = [...b.name].length;
   const price = Number(cfg.base_price || 0) + len * Number(cfg.price_per_char || 0) + (b.arabic ? Number(cfg.arabic_extra || 0) : 0);
   return `${header({ right: `<button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
-  <div class="screen" style="padding-bottom:180px">
-    <div class="sec-head"><h2>${esc(t('builderTitle'))}</h2><span class="ar">اطلب الآن</span></div>
-    <div id="rug-preview" style="border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px">
+  <div class="screen" style="padding-bottom:190px">
+    <div class="page-head"><div><h1>${esc(t('builder'))}</h1><p>${esc(t('makeCustomSub'))}</p></div><span class="ar">اطلب الآن</span></div>
+
+    <div id="rug-preview" style="border-radius:18px;overflow:hidden;height:340px;box-shadow:0 0 0 .5px rgba(60,60,67,.12),0 18px 40px -26px rgba(0,0,0,.5);margin-bottom:22px;background:#0A241C">
       ${rugArt({ pal: b.pal, name: b.name || '', font: font.family, template: b.template, arabic: b.arabic ? 'بسم الله الرحمن الرحيم' : '' })}
     </div>
-    <div class="field"><label>${esc(t('nameOnRug'))}</label>
-      <input class="input" id="bname" data-model="builder.name" maxlength="${Number(cfg.max_len || 16)}" value="${esc(b.name)}" placeholder="${esc(t('nameEmpty'))}" autocomplete="off" style="text-align:center;font-size:18px;letter-spacing:1px">
-      <div class="small muted" style="margin-top:6px">${len}/${Number(cfg.max_len || 16)}</div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('nameOnRug'))}</h2>
+      <div class="ios-group">
+        <div style="padding:12px 14px">
+          <input class="input" id="bname" data-model="builder.name" maxlength="${Number(cfg.max_len || 16)}" value="${esc(b.name)}" placeholder="${esc(t('nameEmpty'))}" autocomplete="off" style="text-align:center;font-size:19px;letter-spacing:.5px;height:46px;background:rgba(118,118,128,.08)">
+          <div class="row" style="justify-content:space-between;margin-top:8px;padding:0 2px">
+            <span class="small muted">${esc(t('nameOnRug'))}</span>
+            <span class="small muted" style="font-variant-numeric:tabular-nums">${len}/${Number(cfg.max_len || 16)}</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="field"><label>${esc(t('font'))}</label>
-      <div class="chips">${fonts.map((f) => `<button class="chip ${b.font === f.id ? 'on' : ''}" data-act="bfont" data-val="${esc(f.id)}" style="font-family:${esc(f.family)};font-size:15px">${esc(b.name || f.name)}</button>`).join('')}</div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('font'))}</h2>
+      <div class="ios-group">
+        <div style="padding:12px 14px">
+          <div class="chips">${fonts.map((f) => `<button class="chip ${b.font === f.id ? 'on' : ''}" data-act="bfont" data-val="${esc(f.id)}" style="font-family:${esc(f.family)};font-size:15px">${esc(b.name || f.name)}</button>`).join('')}</div>
+        </div>
+      </div>
     </div>
-    <div class="field"><label>${esc(t('template'))}</label>
-      <div class="chips">${templates.map((x) => `<button class="chip ${b.template === x.id ? 'on' : ''}" data-act="btpl" data-val="${esc(x.id)}">${esc(x.name_uz || '')}</button>`).join('')}</div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('template'))}</h2>
+      <div class="ios-group">
+        <div style="padding:12px 14px">
+          <div class="chips">${templates.map((x) => `<button class="chip ${b.template === x.id ? 'on' : ''}" data-act="btpl" data-val="${esc(x.id)}">${esc(x.name_uz || '')}</button>`).join('')}</div>
+        </div>
+      </div>
     </div>
-    <div class="field"><label>${esc(t('rugColor'))}</label>
-      <div class="chips">${Object.keys(PAL).map((k) => `<button class="chip ${b.pal === k ? 'on' : ''}" data-act="bpal" data-val="${k}" style="display:flex;align-items:center;gap:7px"><span style="width:13px;height:13px;border-radius:50%;background:${PAL[k].a};border:1px solid ${PAL[k].trim}"></span>${esc(colorLabel(k))}</button>`).join('')}</div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('rugColor'))}</h2>
+      <div class="ios-group">
+        <div style="padding:12px 14px">
+          <div class="chips">${Object.keys(PAL).map((k) => `<button class="chip ${b.pal === k ? 'on' : ''}" data-act="bpal" data-val="${k}" style="display:inline-flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:50%;background:${PAL[k].a};box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)"></span>${esc(colorLabel(k))}</button>`).join('')}</div>
+        </div>
+      </div>
     </div>
-    <div class="switch"><div><div class="lbl">${esc(t('arabicPhrase'))}</div><div class="small muted ar" style="font-size:15px">بسم الله الرحمن الرحيم</div></div>
-      <button class="tgl ${b.arabic ? 'on' : ''}" data-act="barabic"></button></div>
-    <div class="panel" style="margin-top:14px">
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('basePrice'))}</span><span>${money(cfg.base_price || 0)}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('perChar'))} × ${len}</span><span>${money(len * Number(cfg.price_per_char || 0))}</span></div>
-      ${b.arabic ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('arabicExtra'))}</span><span>${money(cfg.arabic_extra || 0)}</span></div>` : ''}
-      <div class="divider" style="margin:10px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b id="bprice" class="price-big" style="font-size:20px">${money(price)}</b></div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('arabicPhrase'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="t"><b>${esc(t('arabicPhrase'))}</b><span class="ar" style="font-size:14px">بسم الله الرحمن الرحيم</span></div>
+          <button class="tgl ${b.arabic ? 'on' : ''}" data-act="barabic" aria-label="${esc(t('arabicPhrase'))}"></button>
+        </div>
+      </div>
     </div>
-    <div class="note" style="margin-top:14px"><span class="i">⚠️</span><div>${esc(t('checkName'))}</div></div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('total'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row"><div class="t"><b>${esc(t('basePrice'))}</b></div><span class="val">${money(cfg.base_price || 0)}</span></div>
+        <div class="ios-row"><div class="t"><b>${esc(t('perChar'))} × ${len}</b></div><span class="val">${money(len * Number(cfg.price_per_char || 0))}</span></div>
+        ${b.arabic ? `<div class="ios-row"><div class="t"><b>${esc(t('arabicExtra'))}</b></div><span class="val">${money(cfg.arabic_extra || 0)}</span></div>` : ''}
+        <div class="ios-row"><div class="t"><b style="font-weight:600">${esc(t('total'))}</b></div><b id="bprice" class="val" style="color:var(--ink);font-size:19px;font-weight:700">${money(price)}</b></div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:4px"><span class="i">⚠️</span><div>${esc(t('checkName'))}</div></div>
   </div>
   <div class="cta"><button class="btn" data-act="builderadd" ${b.name ? '' : 'disabled'}>${ic('cart')}${esc(t('addCart'))}</button></div>${nav()}`;
 };
@@ -721,60 +797,82 @@ views.checkout = () => {
   const showForm = c.showNew || !S.addresses.length;
   return `${header({ back: true, title: t('checkout') })}
   <div class="screen" style="padding-bottom:190px">
-    <div class="panel">
-      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">📍 ${esc(t('stepAddress'))}</h2>
-        ${S.addresses.length ? `<button class="more" data-act="tognew">${showForm ? esc(t('back')) : '+ ' + esc(t('newAddress'))}</button>` : ''}</div>
-      ${S.addresses.length && !showForm ? `<div class="alist">${S.addresses.map((x) => `<div class="ar-row" data-act="pickaddr" data-val="${esc(x.id)}" style="border-color:${c.address && c.address.id === x.id ? 'var(--gold)' : 'var(--line-soft)'}">
-        <div style="font-size:16px">${c.address && c.address.id === x.id ? '✅' : '📍'}</div>
-        <div class="t"><b>${esc(x.title || 'Uy')}</b><span>${esc([x.region, x.city, x.street, x.district].filter(Boolean).join(', '))}</span></div></div>`).join('')}</div>` : `
-      <div id="map" style="height:150px;border-radius:12px;overflow:hidden;margin-bottom:8px;background:#EDEAE1"></div>
-      <div class="row" style="margin-bottom:8px">
-        <input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}">
-        <button class="btn ghost sm" data-act="geolocate" style="flex:0 0 auto;width:44px;padding:0">${ic('pin')}</button>
+    <div class="ios-sec">
+      <h2>${esc(t('stepAddress'))}</h2>
+      <div class="ios-group">
+        ${S.addresses.length && !showForm
+          ? S.addresses.map((x) => {
+              const on = c.address && c.address.id === x.id;
+              return `<div class="ios-row has-ico" data-act="pickaddr" data-val="${esc(x.id)}">
+                <div class="ios-ico ${on ? 'green' : 'gray'}">${ic(on ? 'check' : 'pin')}</div>
+                <div class="t"><b>${esc(x.title || 'Uy')}</b><span>${esc([x.region, x.city, x.street, x.district].filter(Boolean).join(', '))}</span></div>
+                ${on ? '' : ic('chev', 'chev')}</div>`;
+            }).join('')
+          : `<div style="padding:12px 14px">
+              <div id="map" style="height:160px;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#EDEAE1"></div>
+              <div class="row" style="margin-bottom:10px">
+                <input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}" style="flex:1">
+                <button class="btn ghost" data-act="geolocate" style="flex:0 0 auto;width:44px;height:44px;padding:0">${ic('pin')}</button>
+              </div>
+              <div class="row" style="margin-bottom:10px">
+                <input class="input" data-model="checkout.addr.region" value="${esc(a.region || '')}" placeholder="${esc(t('region'))}" style="flex:1">
+                <input class="input" data-model="checkout.addr.city" value="${esc(a.city || '')}" placeholder="${esc(t('city'))}" style="flex:1">
+              </div>
+              <input class="input" data-model="checkout.addr.street" value="${esc(a.street || '')}" placeholder="${esc(t('street'))}" style="margin-bottom:10px">
+              <input class="input" data-model="checkout.addr.landmark" value="${esc(a.landmark || '')}" placeholder="${esc(t('landmark'))}" style="margin-bottom:10px">
+              <button class="btn ghost wide" data-act="saveaddr">${ic('pin')}${esc(t('save'))}</button>
+            </div>`}
       </div>
-      <div class="row" style="margin-bottom:8px">
-        <input class="input" data-model="checkout.addr.region" value="${esc(a.region || '')}" placeholder="${esc(t('region'))}">
-        <input class="input" data-model="checkout.addr.city" value="${esc(a.city || '')}" placeholder="${esc(t('city'))}">
+      ${S.addresses.length ? `<button class="btn ghost sm" style="margin-top:10px" data-act="tognew">${showForm ? esc(t('back')) : '+ ' + esc(t('newAddress'))}</button>` : ''}
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('stepDelivery'))}</h2>
+      <div class="ios-group" style="padding:12px 14px">
+        <div class="chips">${dms.map((d) => `<button class="chip ${d.id === dm.id ? 'on' : ''}" data-act="setdelivery" data-val="${esc(d.id)}">${esc(d.name_uz)}${Number(d.price) ? ` · ${money(d.price)}` : ` · ${t('free')}`}</button>`).join('')}</div>
+        ${dm.days_uz ? `<div class="small muted" style="margin-top:9px">${esc(dm.days_uz)}</div>` : ''}
       </div>
-      <input class="input" data-model="checkout.addr.street" value="${esc(a.street || '')}" placeholder="${esc(t('street'))}" style="margin-bottom:8px">
-      <input class="input" data-model="checkout.addr.landmark" value="${esc(a.landmark || '')}" placeholder="${esc(t('landmark'))}" style="margin-bottom:8px">
-      <button class="btn ghost sm wide" data-act="saveaddr">${ic('pin')}${esc(t('save'))}</button>`}
     </div>
-    <div class="panel">
-      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">🚚 ${esc(t('stepDelivery'))}</h2></div>
-      <div class="chips">${dms.map((d) => `<button class="chip ${d.id === dm.id ? 'on' : ''}" data-act="setdelivery" data-val="${esc(d.id)}">${esc(d.name_uz)}${Number(d.price) ? ` · ${money(d.price)}` : ` · ${t('free')}`}</button>`).join('')}</div>
-      ${dm.days_uz ? `<div class="small muted" style="margin-top:7px">${esc(dm.days_uz)}</div>` : ''}
-    </div>
-    <div class="panel">
-      <div class="sec-head" style="margin-bottom:8px"><h2 style="font-size:13px">💳 ${esc(t('stepPayment'))}</h2></div>
-      <div class="chips">${pms.map((d) => `<button class="chip ${d.id === pm.id ? 'on' : ''}" data-act="setpayment" data-val="${esc(d.id)}">${esc(d.name_uz)}</button>`).join('')}</div>
-      ${pm.id === 'card' ? `<div style="margin-top:10px">
-        <div class="small muted">${esc(t('payRequisites'))}</div>
-        <div style="display:flex;align-items:center;gap:8px;margin:6px 0">
-          <b style="font-size:15px;letter-spacing:.5px">${esc(S.settings.bank_card || '')}</b>
-          <button class="icon-btn" data-act="copycard" style="width:30px;height:30px">${ic('copy')}</button>
-        </div>
-        <div class="small muted" style="margin-bottom:8px">${esc(S.settings.card_holder || '')}</div>
-        <label class="upload" style="display:block">
-          ${c.receipt ? `<img src="${esc(c.receipt)}">` : ''}
-          <div>${c.receipt ? '✓ ' + esc(t('receiptDone')) : '📷 ' + esc(t('receipt'))}</div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('stepPayment'))}</h2>
+      <div class="ios-group" style="padding:12px 14px">
+        <div class="chips">${pms.map((d) => `<button class="chip ${d.id === pm.id ? 'on' : ''}" data-act="setpayment" data-val="${esc(d.id)}">${esc(d.name_uz)}</button>`).join('')}</div>
+      </div>
+      ${pm.id === 'card' ? `<div class="ios-group" style="margin-top:10px">
+        <div class="ios-row"><div class="t"><b>${esc(t('payRequisites'))}</b><span>${esc(S.settings.card_holder || '')}</span></div>
+          <button class="icon-btn" data-act="copycard" style="width:30px;height:30px">${ic('copy')}</button></div>
+        <div class="ios-row"><div class="t"><b style="letter-spacing:.5px;font-variant-numeric:tabular-nums">${esc(S.settings.bank_card || '')}</b></div></div>
+        <label class="ios-row" style="cursor:pointer">
+          <div class="ios-ico ${c.receipt ? 'green' : 'gray'}">${ic(c.receipt ? 'check' : 'photo')}</div>
+          <div class="t"><b>${esc(c.receipt ? t('receiptDone') : t('receipt'))}</b><span>${esc(t('optional'))}</span></div>
+          ${ic('chev', 'chev')}
           <input type="file" accept="image/*" id="receipt-input" style="display:none">
         </label>
+        ${c.receipt ? `<div style="padding:0 14px 14px"><img src="${esc(c.receipt)}" style="border-radius:12px;max-height:180px;margin:0 auto"></div>` : ''}
       </div>` : ''}
     </div>
-    <div class="panel">
-      <div class="field" style="margin-bottom:8px"><label>${esc(t('phone'))}</label><input class="input" type="tel" data-model="checkout.phone" value="${esc(c.phone || (S.user && S.user.phone) || '')}" placeholder="+998 __ ___ __ __"></div>
-      <div class="field" style="margin:0"><label>${esc(t('comment'))}</label><textarea class="input" data-model="checkout.comment" placeholder="${esc(t('commentPh'))}">${esc(c.comment || '')}</textarea></div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('phone'))} · ${esc(t('comment'))}</h2>
+      <div class="ios-group" style="padding:14px">
+        <div class="field"><label>${esc(t('phone'))}</label><input class="input" type="tel" data-model="checkout.phone" value="${esc(c.phone || (S.user && S.user.phone) || '')}" placeholder="+998 __ ___ __ __"></div>
+        <div class="field" style="margin:0"><label>${esc(t('comment'))}</label><textarea class="input" data-model="checkout.comment" placeholder="${esc(t('commentPh'))}">${esc(c.comment || '')}</textarea></div>
+      </div>
     </div>
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('orderItems'))}</span><span>${S.cartCount} ${esc(t('pcs'))}</span></div>
-      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
-      ${disc ? `<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
-      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
-      <div class="divider" style="margin:9px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(total)}</b></div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('total'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row"><div class="t"><b>${esc(t('orderItems'))}</b></div><span class="val">${S.cartCount} ${esc(t('pcs'))}</span></div>
+        <div class="ios-row"><div class="t"><b>${esc(t('subtotal'))}</b></div><span class="val">${money(sub)}</span></div>
+        ${disc ? `<div class="ios-row"><div class="t"><b style="color:var(--ok)">${esc(t('discount'))}</b></div><span class="val" style="color:var(--ok)">−${money(disc)}</span></div>` : ''}
+        <div class="ios-row"><div class="t"><b>${esc(t('delivery'))}</b></div><span class="val">${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
+        <div class="ios-row"><div class="t"><b style="font-weight:600">${esc(t('total'))}</b></div><b class="val" style="color:var(--ink);font-size:19px;font-weight:700">${money(total)}</b></div>
+      </div>
     </div>
-    <div class="note" style="margin-top:10px"><span class="i">ℹ️</span><div>${esc(t('checkName'))}</div></div>
+
+    <div class="note" style="margin-top:4px"><span class="i">ℹ️</span><div>${esc(t('checkName'))}</div></div>
   </div>
   <div class="cta"><button class="btn" data-act="placeorder" ${c.placing ? 'disabled' : ''}>${esc(t('placeOrder'))} · ${money(total)}</button></div>${nav()}`;
 };
@@ -861,29 +959,66 @@ views.order = () => {
 
 views.profile = () => {
   const u = S.user || {};
+  const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Mehmon';
+  const initial = (fullName || 'J').slice(0, 1).toUpperCase();
+  const row = (act, val, ico, tone, title, sub) => `<div class="ios-row has-ico" data-act="${act}"${val ? ` data-val="${val}"` : ''}>
+      <div class="ios-ico ${tone}">${ic(ico)}</div>
+      <div class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${ic('chev', 'chev')}</div>`;
   return `${header()}<div class="screen">
-    <div class="panel" style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
-      <div class="logo-mark" style="width:56px;height:56px;border-radius:18px;font-size:20px;color:var(--gold-2);font-weight:800;display:grid;place-items:center">${esc((u.first_name || 'J').slice(0, 1).toUpperCase())}</div>
+    <div class="page-head"><div><h1>${esc(t('profile'))}</h1><p>${esc(S.settings.shop_name || 'Javzi Joynamoz')}</p></div><span class="ar">حسابي</span></div>
+
+    <div class="profile-card">
+      <div class="avatar">${esc(initial)}</div>
       <div style="flex:1;min-width:0">
-        <b style="font-size:16px">${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Mehmon')}</b>
-        <div class="small muted">${u.username ? '@' + esc(u.username) : (u.phone || '')}</div>
-        <div class="pill ${u.is_registered ? 'gold' : ''}" style="margin-top:6px">${esc(u.is_registered ? t('registered') : t('notRegistered'))}</div>
+        <div class="nm">${esc(fullName)}</div>
+        <div class="sub">${u.username ? '@' + esc(u.username) : esc(u.phone || (u.telegram_id ? String(u.telegram_id) : ''))}</div>
+        <div style="margin-top:7px"><span class="pill ${u.is_registered ? 'gold' : ''}">${esc(u.is_registered ? t('registered') : t('notRegistered'))}</span></div>
       </div>
     </div>
-    <div class="switch"><div class="lbl">${esc(t('language'))}</div>
-      <div class="lang-switch" style="width:130px"><button class="${S.lang === 'uz' ? 'on' : ''}" data-act="lang" data-val="uz">UZ</button><button class="${S.lang === 'ru' ? 'on' : ''}" data-act="lang" data-val="ru">RU</button></div></div>
-    ${!u.is_registered ? `<button class="btn" style="margin-bottom:16px" data-act="go" data-val="register">${esc(t('register'))}</button>` : ''}
-    <div class="alist">
-      <div class="ar-row" data-act="go" data-val="orders"><div style="font-size:18px">📦</div><div class="t"><b>${esc(t('myOrders'))}</b></div>${ic('chev')}</div>
-      <div class="ar-row" data-act="go" data-val="favorites"><div style="font-size:18px">❤️</div><div class="t"><b>${esc(t('favorites'))}</b></div>${ic('chev')}</div>
-      <div class="ar-row" data-act="go" data-val="addresses"><div style="font-size:18px">📍</div><div class="t"><b>${esc(t('addresses'))}</b></div>${ic('chev')}</div>
-      <div class="ar-row" data-act="support"><div style="font-size:18px">💬</div><div class="t"><b>${esc(t('support'))}</b></div>${ic('chev')}</div>
-      <div class="ar-row" data-act="go" data-val="about"><div style="font-size:18px">🕌</div><div class="t"><b>${esc(t('about'))}</b></div>${ic('chev')}</div>
-      ${S.isAdmin ? `<div class="ar-row" data-act="go" data-val="admin" style="border-color:var(--line);background:rgba(201,162,75,.08)"><div style="font-size:18px">⚙️</div><div class="t"><b>${esc(t('admin'))}</b></div>${ic('chev')}</div>` : ''}
+
+    ${!u.is_registered ? `<button class="btn wide" style="margin-bottom:20px" data-act="go" data-val="register">${esc(t('register'))}</button>` : ''}
+
+    <div class="ios-sec">
+      <h2>${esc(t('settings'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="ios-ico blue">${ic('info')}</div>
+          <div class="t"><b>${esc(t('language'))}</b></div>
+          <div class="lang-switch"><button class="${S.lang === 'uz' ? 'on' : ''}" data-act="lang" data-val="uz">UZ</button><button class="${S.lang === 'ru' ? 'on' : ''}" data-act="lang" data-val="ru">RU</button></div>
+        </div>
+      </div>
     </div>
-    <div class="center small muted" style="margin-top:22px">
-      <div class="ar" style="font-size:16px;color:var(--gold-3);margin-bottom:8px">بسم الله الرحمن الرحيم</div>
-      Javzi Joynamoz · @${esc(S.settings.support_username || BOT_USER)}
+
+    <div class="ios-sec">
+      <h2>${esc(t('myOrders'))}</h2>
+      <div class="ios-group">
+        ${row('go', 'orders', 'bag', 'blue', t('myOrders'), t('orderHistory'))}
+        ${row('go', 'favorites', 'heart', 'red', t('favorites'), t('favoritesSub'))}
+        ${row('go', 'addresses', 'pin', 'green', t('addresses'), '')}
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('support'))}</h2>
+      <div class="ios-group">
+        ${row('support', '', 'send', 'teal', t('support'), '@' + (S.settings.support_username || BOT_USER))}
+        ${row('go', 'about', 'info', 'gray', t('about'), '')}
+      </div>
+    </div>
+
+    ${S.isAdmin ? `<div class="ios-sec">
+      <h2>${esc(t('admin'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row has-ico" data-act="go" data-val="admin">
+          <div class="ios-ico gold">${ic('gear')}</div>
+          <div class="t"><b>${esc(t('adminPanel'))}</b><span>${esc(t('dashboard'))} · ${esc(t('products'))} · ${esc(t('orders'))}</span></div>${ic('chev', 'chev')}
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="center small muted" style="margin:8px 0 4px">
+      <div class="ar" style="font-size:16px;color:var(--gold);margin-bottom:6px">بسم الله الرحمن الرحيم</div>
+      Javzi Joynamoz · v2.0
     </div>
   </div>${nav()}`;
 };
@@ -951,6 +1086,45 @@ views.register = () => {
   </div>${nav()}`;
 };
 
+views.support = () => {
+  const faq = (S.support && S.support.faq) || [];
+  const uname = S.settings.support_username || BOT_USER;
+  const phone = S.settings.phone || '';
+  const row = (act, ico, tone, title, sub) => `<div class="ios-row has-ico" data-act="${act}">
+      <div class="ios-ico ${tone}">${ic(ico)}</div>
+      <div class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${ic('chev', 'chev')}</div>`;
+  return `${header({ back: true, title: t('support') })}<div class="screen">
+    <div class="page-head"><div><h1>${esc(t('support'))}</h1><p>${esc(t('online'))}</p></div><span class="ar">دعم</span></div>
+    <div class="live-card">
+      <span class="live-dot"></span>
+      <div style="flex:1;min-width:0">
+        <b>${esc(t('online'))}</b>
+        <div class="small muted">${esc(S.settings.working_hours || '09:00 - 21:00')}</div>
+      </div>
+      <span class="pill gold">${esc(t('online'))}</span>
+    </div>
+
+    ${faq.length ? `<div class="ios-sec"><h2>${esc(t('faqTitle'))}</h2>
+      <div class="ios-group faq-group">${faq.map((f, i) => `<details class="faq"${i === 0 ? ' open' : ''}><summary>${esc(f.q)}${ic('chev', 'chev')}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+    </div>` : ''}
+
+    <div class="ios-sec"><h2>${esc(t('writeUs'))}</h2>
+      <div class="ios-group"><div class="ios-row" style="align-items:flex-start;padding:12px 14px">
+        <textarea class="ios-textarea" id="sftext" data-model="support.text" placeholder="${esc(t('writeUs'))}...">${esc((S.support && S.support.text) || '')}</textarea>
+      </div></div>
+      <button class="btn wide" style="margin-top:10px" data-act="ssend" ${S.support && S.support.sending ? 'disabled' : ''}>${ic('send')}${esc(S.support && S.support.sending ? '...' : t('send'))}</button>
+      <div class="small muted" style="text-align:center;margin-top:9px">${esc(t('supportHint'))}</div>
+    </div>
+
+    <div class="ios-sec"><h2>${esc(t('chatTelegram'))}</h2>
+      <div class="ios-group">
+        ${row('supportchat', 'send', 'blue', '@' + uname, 'Telegram')}
+        ${phone ? row('call', 'phone', 'green', phone, t('callNow')) : ''}
+      </div>
+    </div>
+  </div>${nav()}`;
+};
+
 views.admin = () => (window.Admin ? Admin.render() : '');
 
 /* ---------- render ---------- */
@@ -958,12 +1132,50 @@ function render() {
   if (!S.ready) { $('#app').innerHTML = skHome(); return; }
   document.documentElement.lang = S.lang;
   const fn = views[S.route] || views.home;
-  $('#app').innerHTML = fn();
+  const app = $('#app');
+  const prev = app.dataset.route || '';
+  app.innerHTML = fn();
+  if (prev !== S.route) {
+    app.classList.remove('v-enter');
+    void app.offsetWidth;
+    app.classList.add('v-enter');
+    app.dataset.route = S.route;
+  }
   try {
     const h = '#' + S.route + (S.route === 'product' && S.params.id ? '/' + S.params.id : '');
     if (location.hash !== h) history.replaceState(null, '', h);
   } catch (e) { }
   afterRender();
+}
+
+/* ---------- live (24/7, без кредитов) ---------- */
+let liveTimer = null, liveLastAdmin = null, liveBadgeShown = false;
+function paintBadges() {
+  document.querySelectorAll('.badge').forEach((b) => { b.textContent = S.cartCount; });
+}
+async function liveTick() {
+  if (document.hidden || !S.ready) return;
+  const r = await liveApi('ping');
+  if (!r || !r.ok) return;
+  if (Number(r.cartCount) !== Number(S.cartCount)) { S.cartCount = Number(r.cartCount) || 0; paintBadges(); }
+  if (S.isAdmin && r.admin) {
+    if (liveLastAdmin && r.admin.lastId && r.admin.lastId !== liveLastAdmin) {
+      toast('🆕 ' + t('newOrder'));
+      if (S.route === 'admin') { S.admin.tab_loaded = false; render(); }
+    }
+    liveLastAdmin = r.admin.lastId || liveLastAdmin;
+    if (r.admin.new > 0 && !liveBadgeShown) {
+      liveBadgeShown = true;
+      const tab = document.querySelector('.nav-i[data-val="profile"]');
+      if (tab && !tab.querySelector('.badge')) { const i = document.createElement('i'); i.className = 'badge'; i.textContent = r.admin.new; tab.appendChild(i); }
+    }
+  }
+}
+function startLive() {
+  if (liveTimer) return;
+  liveTimer = setInterval(liveTick, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) liveTick(); });
+  setTimeout(liveTick, 2500);
 }
 
 let mapObj = null, markerObj = null;
@@ -1109,7 +1321,8 @@ const ACT = {
   togflag: (v) => { S.catalog[v] = !S.catalog[v]; render(); },
   resetfilters: () => { S.catalog = { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false }; render(); },
   product: (id) => loadProduct(id),
-  img: (i) => { S.imgIndex = Number(i); render(); },
+  img: (i) => { S.videoOn = false; S.imgIndex = Number(i); render(); },
+  video: () => { S.videoOn = !S.videoOn; render(); },
   sel: (v) => { const [k, val] = v.split(':'); S.params.sel = Object.assign({}, S.params.sel, { [k]: val }); render(); },
   qty: (d) => { const cur = (S.params.sel && S.params.sel.qty) || 1; S.params.sel = Object.assign({}, S.params.sel, { qty: Math.max(1, Math.min(20, cur + Number(d))) }); render(); },
   fav: async (id) => {
@@ -1276,10 +1489,22 @@ const ACT = {
     if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
     openReviewSheet(pid);
   },
-  support: () => {
+  supportchat: () => {
     const u = S.settings.support_username || BOT_USER;
     const url = 'https://t.me/' + u;
     if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+  },
+  ssend: async () => {
+    const text = String((S.support && S.support.text) || '').trim();
+    if (text.length < 2) return toast(t('error'), true);
+    S.support.sending = true; render();
+    const r = await liveApi('support', { text });
+    S.support.sending = false;
+    if (r && r.ok) { S.support.text = ''; S.support.sent = true; render(); toast('✓'); }
+    else { render(); toast(t('error'), true); }
+  },
+  support: () => {
+    go('support');
   },
   call: () => { const p = String(S.settings.phone || '').replace(/[^\d+]/g, ''); location.href = 'tel:' + p; },
   share: async (id) => {
