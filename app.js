@@ -295,7 +295,7 @@ function rugArt(o) {
 /* ---------- state ---------- */
 const S = {
   ready: false, route: 'home', params: {}, stack: [], lang: 'uz',
-  settings: {}, categories: [], products: [], banners: [], user: null, isAdmin: false,
+  settings: {}, categories: [], products: [], banners: [], user: null, isAdmin: false, chatUnread: 0,
   favorites: [], cartCount: 0, cart: [], subtotal: 0, addresses: [], orders: [], ordersCount: null, bonusPoints: null,
   product: null, reviews: [], related: [], imgIndex: 0,
   catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
@@ -1235,7 +1235,10 @@ views.profile = () => {
     <div class="ios-sec">
       <h2>${esc(t('support'))}</h2>
       <div class="ios-group">
-        ${row('support', '', 'send', 'teal', t('support'), '@' + (S.settings.support_username || BOT_USER))}
+        <div class="ios-row has-ico" data-act="support">
+          <div class="ios-ico teal">${ic('send')}</div>
+          <div class="t"><b>${esc(t('support'))}${S.chatUnread ? `<i class="badge inline alert">${S.chatUnread > 9 ? '9+' : S.chatUnread}</i>` : ''}</b><span>${esc('@' + (S.settings.support_username || BOT_USER))}</span></div>${ic('chev', 'chev')}
+        </div>
         ${row('go', 'about', 'info', 'gray', t('about'), '')}
       </div>
     </div>
@@ -1245,7 +1248,7 @@ views.profile = () => {
       <div class="ios-group">
         <div class="ios-row has-ico" data-act="go" data-val="admin">
           <div class="ios-ico gold">${ic('gear')}</div>
-          <div class="t"><b>${esc(t('adminPanel'))}</b><span>${esc(t('dashboard'))} · ${esc(t('products'))} · ${esc(t('orders'))}</span></div>${ic('chev', 'chev')}
+          <div class="t"><b>${esc(t('adminPanel'))}${S.chatUnread ? `<i class="badge inline alert">${S.chatUnread > 9 ? '9+' : S.chatUnread}</i>` : ''}</b><span>${esc(t('dashboard'))} · ${esc(t('products'))} · ${esc(t('orders'))}</span></div>${ic('chev', 'chev')}
         </div>
       </div>
     </div>` : ''}
@@ -1402,6 +1405,12 @@ async function liveTick() {
   const r = await liveApi('ping');
   if (!r || !r.ok) return;
   if (Number(r.cartCount) !== Number(S.cartCount)) { S.cartCount = Number(r.cartCount) || 0; paintBadges(); }
+  if (Number(r.chatUnread) !== Number(S.chatUnread)) {
+    S.chatUnread = Number(r.chatUnread) || 0;
+    if (S.route === 'profile' || S.route === 'support') render();
+    else if (S.route === 'admin' && S.admin && S.admin.tab === 'chat' && !S.admin.chatTid) { S.admin.tab_loaded = false; render(); }
+    else if (S.route === 'admin' && S.admin) render();
+  }
   if (S.isAdmin && r.admin) {
     if (liveLastAdmin && r.admin.lastId && r.admin.lastId !== liveLastAdmin) {
       toast('🆕 ' + t('newOrder'));
@@ -1815,7 +1824,7 @@ const ACT = {
   support: () => {
     go('support');
     apiChat('list').then((r) => {
-      if (r && r.ok) { S.support.thread = r.thread || []; if (S.route === 'support') render(); }
+      if (r && r.ok) { S.support.thread = r.thread || []; S.chatUnread = 0; if (S.route === 'support') render(); }
     }).catch(() => { });
     setTimeout(() => {
       if (S.route !== 'support') return;

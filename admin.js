@@ -17,7 +17,7 @@ function receiptSrc(o) {
   ];
 
   function tabbar() {
-    return `<div class="tabs tabs-sticky">${TABS.map(([k, lbl, i]) => `<button class="tab ${A.tab === k ? 'on' : ''}" data-act="adtab" data-val="${k}">${esc(lbl ? t(lbl) : k)}</button>`).join('')}</div>`;
+    return `<div class="tabs tabs-sticky">${TABS.map(([k, lbl, i]) => `<button class="tab ${A.tab === k ? 'on' : ''}" data-act="adtab" data-val="${k}">${esc(lbl ? t(lbl) : k)}${k === 'chat' && S.chatUnread ? `<i class="badge inline alert">${S.chatUnread > 9 ? '9+' : S.chatUnread}</i>` : ''}</button>`).join('')}</div>`;
   }
 
   function shell(inner) {
@@ -325,7 +325,7 @@ function receiptSrc(o) {
     if (!A.threads.length) return `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('chatInbox'))}: 0</b><span>${esc(t('supportHint'))}</span></div></div></div>`;
     return `<div class="ios-group">${A.threads.map((c) => `<div class="ios-row has-ico" data-act="adchat" data-val="${c.tid}">
       <div class="ios-ico blue" style="border-radius:50%;font-weight:600">${esc(String(c.name || 'M').slice(0, 1).toUpperCase())}</div>
-      <div class="t"><b>${esc(c.name || c.tid)}${c.unread ? ' · ' + c.unread : ''}</b><span>${esc(c.last || '')}</span></div>${ic('chev', 'chev')}</div>`).join('')}</div>`;
+      <div class="t"><b>${esc(c.name || c.tid)}${c.unread ? `<i class="badge inline alert">${c.unread > 9 ? '9+' : c.unread}</i>` : ''}</b><span>${esc(c.last || '')}</span></div>${ic('chev', 'chev')}</div>`).join('')}</div>`;
   }
 
   function customers() {
@@ -602,6 +602,7 @@ function receiptSrc(o) {
       A.chatTid = Number(v); A.thread = null; A.ctext = ''; render();
       const r = await apiChat('adminThread', { tid: A.chatTid });
       if (r.ok) { A.thread = r.thread; render(); }
+      liveApi('ping').then((p) => { if (p && p.ok) { S.chatUnread = Number(p.chatUnread) || 0; render(); } });
     },
     adchatback: () => { A.chatTid = null; A.thread = null; A.ctext = ''; load('chat'); },
     adsendchat: async () => {

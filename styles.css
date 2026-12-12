@@ -150,6 +150,9 @@ a{color:var(--green);text-decoration:none}
   border-radius:9px;background:var(--gold);color:#231a06;font-size:10.5px;font-weight:800;
   display:grid;place-items:center;font-style:normal;border:2px solid var(--card);box-shadow:0 2px 8px rgba(201,162,75,.38);
 }
+.badge.alert{background:var(--sale);color:#fff;box-shadow:0 2px 8px rgba(229,72,77,.4)}
+.badge.inline{position:static;top:auto;right:auto;border:0;box-shadow:none;margin-left:6px;height:16px;min-width:16px;font-size:10px;padding:0 5px;display:inline-grid;vertical-align:middle}
+.tab .badge.inline{margin-left:5px}
 
 /* ---------- search ---------- */
 .searchbar{
