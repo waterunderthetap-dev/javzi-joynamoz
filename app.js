@@ -922,7 +922,7 @@ function afterRender() {
   if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 900, 0.6).then((d) => { S.checkout.receipt = d; render(); });
   if (window.Admin && S.route === 'admin') Admin.afterRender();
   if (S.route === 'orders' && S.user && !S.ordersLoaded) loadOrders().then(render);
-  if (S.route === 'cart' && S.user && !S.cartLoaded) loadCart().then(render);
+  if ((S.route === 'cart' || S.route === 'checkout') && S.user && !S.cartLoaded) loadCart().then(render);
 }
 
 function initMap(which) {
