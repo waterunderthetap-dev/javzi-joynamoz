@@ -1074,3 +1074,21 @@ html[data-theme="dark"] .btn.gold{background:linear-gradient(150deg,#EFD79B,#DDB
 html[data-theme="dark"] .btn.glass{background:rgba(255,255,255,.10);color:#fff}
 html[data-theme="dark"] .more{background:var(--green-soft);color:var(--gold-2)}
 html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color:var(--ink)}
+
+/* ---------- promo strip (countdown / first order) ---------- */
+.promostrip{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 12px;margin:8px 0 0;border-radius:14px;
+  background:linear-gradient(135deg,rgba(15,61,46,.92),rgba(23,85,63,.86));
+  color:#F3F6F4;font-size:12.5px;font-weight:600;letter-spacing:-.01em;
+  box-shadow:0 10px 24px -18px rgba(11,15,14,.7);
+  border:1px solid rgba(201,162,75,.28);
+  animation:cardIn .28s var(--ease) both;
+}
+.promostrip b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.promostrip .cd{margin-left:auto;font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:600;color:rgba(243,246,244,.72);white-space:nowrap}
+.promostrip.gold{
+  background:linear-gradient(135deg,rgba(201,162,75,.16),rgba(231,200,122,.1));
+  color:var(--ink);border:1px solid rgba(201,162,75,.42);cursor:pointer;
+}
+.promostrip.gold .cd{color:var(--gold);font-weight:700;letter-spacing:.06em}

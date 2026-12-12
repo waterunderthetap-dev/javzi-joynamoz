@@ -212,6 +212,22 @@ const statusName = (s) => t('st_' + s) || s;
 const payName = (s) => t('pay_' + (s || 'unpaid')) || s;
 
 /* ---------- rug art ---------- */
+Object.assign(T.uz, {
+  giftTitle: "Sovg'a", giftWrap: "Sovg'a qog'ozi va lenta", giftText: "Tabrik matni", giftTextPh: "Masalan: To'yga sovg'a, baxt tilaymiz!",
+  points: 'Bonus ballar', usePoints: 'Ballarni ishlatish', pointsAvail: 'Mavjud', myPoints: 'Bonuslarim',
+  bundle: '2+ dona chegirma', refTitle: "Do'stni taklif qilish", refHint: "Do'st birinchi buyurtma qilsa, ikkalangizga 10 000 ball",
+  refCopy: 'Havolani nusxalash', birthday: "Tug'ilgan kun", birthdayHint: "Shu kuni sovg'a va chegirma yuboramiz",
+  firstOrder: 'Birinchi buyurtmaga −10%', promoEnds: 'Tugashiga', pointsEarned: 'Ball qo\'shiladi', giftLabel: "Sovg'a uchun",
+  birthdaySaved: 'Saqlandi', ball: 'ball', copyDone: 'Nusxalandi',
+});
+Object.assign(T.ru, {
+  giftTitle: 'Подарок', giftWrap: 'Подарочная упаковка и лента', giftText: 'Текст открытки', giftTextPh: 'Например: Подарок на свадьбу, желаем счастья!',
+  points: 'Бонусные баллы', usePoints: 'Списать баллы', pointsAvail: 'Доступно', myPoints: 'Мои бонусы',
+  bundle: 'Скидка от 2 шт', refTitle: 'Пригласить друга', refHint: 'Друг сделает первый заказ — обоим по 10 000 баллов',
+  refCopy: 'Скопировать ссылку', birthday: 'День рождения', birthdayHint: 'В этот день пришлём подарок и скидку',
+  firstOrder: 'Первый заказ −10%', promoEnds: 'До конца', pointsEarned: 'Начислим баллов', giftLabel: 'Для подарка',
+  birthdaySaved: 'Сохранено', ball: 'баллов', copyDone: 'Скопировано',
+});
 const PAL = {
   emerald: { a: '#17453A', b: '#0A241C', trim: '#D9B75F', label: { uz: 'Zumrad', ru: 'Изумрудный' } },
   maroon: { a: '#4A1726', b: '#280B14', trim: '#E0BE72', label: { uz: 'Bordo', ru: 'Бордовый' } },
@@ -281,7 +297,7 @@ const S = {
   builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
   support: { text: '', sent: false, sending: false, faq: [] },
   theme: (typeof localStorage !== 'undefined' && localStorage.getItem('jj_theme')) || 'auto',
-  checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false },
+  checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false, gift: false, giftText: '', pointsUsed: 0 },
   reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
   admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
 };
@@ -544,6 +560,17 @@ function closeSheet() { const b = $('.sheet-bg'); const s = $('#sheet'); if (b) 
 /* ---------- views ---------- */
 const views = {};
 
+function bundleDiscountOf(items) {
+  return (items || []).reduce((s, i) => ((Number(i.quantity) || 1) >= 2 ? s + Math.round(((Number(i.unit_price) || 0) * (Number(i.quantity) || 1) * 10) / 100) : s), 0);
+}
+function promoCountdown() {
+  const end = Date.parse(String(S.settings.promo_end || ''));
+  if (!S.settings.promo_title || !end || end < Date.now()) return '';
+  const left = end - Date.now();
+  const d = Math.floor(left / 86400000), h = Math.floor((left % 86400000) / 3600000), m = Math.floor((left % 3600000) / 60000);
+  const pad = (x) => String(x).padStart(2, '0');
+  return '<div class="promostrip"><span style="color:var(--gold-2)">✦</span><b>' + esc(S.settings.promo_title) + '</b><span class="cd">' + t('promoEnds') + ' ' + (d ? d + 'k ' : '') + pad(h) + ':' + pad(m) + '</span></div>';
+}
 views.home = () => {
   if (!S.ready) return skHome();
   const paid = (p) => Number(p.price) > 0;
@@ -558,6 +585,8 @@ views.home = () => {
     <button class="searchbar" data-act="go" data-val="catalog">${ic('search')}<span>${esc(name ? `${t('search')}...` : t('search'))}</span>
       <span style="margin-left:auto;display:flex;gap:3px">${ic('filter')}</span></button>
 
+    ${promoCountdown()}
+    ${(!S.orders || !S.orders.length) ? `<button class="promostrip gold" data-act="applyfirst"><b>🎁 ${esc(t('firstOrder'))}</b><span class="cd">FIRST10</span></button>` : ''}
     <div class="hero">
       <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
         <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
@@ -741,7 +770,7 @@ views.product = () => {
   </div>
   <div class="cta">
     <button class="btn ghost" data-act="share" data-val="${esc(p.id)}">${ic('send')}</button>
-    <button class="btn" data-act="addcart" data-val="${esc(p.id)}" ${canBuy ? '' : 'disabled'}>${ic('cart')}${canBuy ? esc(t('addCart')) : esc(t('outStock'))}</button>
+    <button class="btn ghost" data-act="addcart" data-val="${esc(p.id)}" ${canBuy ? '' : 'disabled'} aria-label="${esc(t('addCart'))}">${ic('cart')}</button><button class="btn" data-act="buynow" data-val="${esc(p.id)}" ${canBuy ? '' : 'disabled'}>${canBuy ? esc(t('buyNow')) : esc(t('outStock'))}</button>
   </div>${nav()}`;
 };
 
@@ -832,6 +861,7 @@ views.cart = () => {
   const c = S.checkout;
   const sub = S.subtotal;
   const disc = c.discount || 0;
+  const bdisc = bundleDiscountOf(items);
   return `${header({ back: true, title: t('cart'), right: `<button class="icon-btn" data-act="clear">${ic('trash')}</button><button class="icon-btn" data-act="go" data-val="catalog">${ic('grid')}</button>` })}
   <div class="screen" style="padding-bottom:170px">
     ${!items.length ? emptyState('سلّة', t('emptyCart'), t('emptyCartSub'), t('catalog'), 'catalog') : `
@@ -859,11 +889,12 @@ views.cart = () => {
     <div class="panel">
       <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
       ${disc ? `<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
+      ${bdisc ? `<div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:7px;color:var(--ok)"><span>${esc(t('bundle'))}</span><span>−${money(bdisc)}</span></div>` : ''}
       <div class="divider" style="margin:9px 0"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(Math.max(0, sub - disc))}</b></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(Math.max(0, sub - disc - bdisc))}</b></div>
     </div>`}
   </div>
-  ${items.length ? `<div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))} · ${money(Math.max(0, sub - disc))}</button></div>` : ''}${nav()}`;
+  ${items.length ? `<div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))} · ${money(Math.max(0, sub - disc - bdisc))}</button></div>` : ''}${nav()}`;
 };
 
 views.checkout = () => {
@@ -874,7 +905,11 @@ views.checkout = () => {
   const pm = pms.find((d) => d.id === c.payment) || pms[0] || {};
   const sub = S.subtotal;
   const disc = c.discount || 0;
-  const total = Math.max(0, sub - disc) + Number(dm.price || 0);
+  const bdisc = bundleDiscountOf(S.cart);
+  const wrap = c.gift ? Number(S.settings.gift_wrap_price || 0) : 0;
+  const maxPoints = Math.min(Number((S.user && S.user.bonus_points) || 0), Math.round(Math.max(0, sub - disc - bdisc) * 0.2));
+  const ptsUsed = Math.min(Number(c.pointsUsed || 0), maxPoints);
+  const total = Math.max(0, sub - disc - bdisc - ptsUsed) + Number(dm.price || 0) + wrap;
   const a = c.addr || {};
   const showForm = c.showNew || !S.addresses.length;
   return `${header({ back: true, title: t('checkout') })}
@@ -949,11 +984,35 @@ views.checkout = () => {
     </div>
 
     <div class="ios-sec">
+      <h2>${esc(t('giftTitle'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="ios-ico ${c.gift ? 'green' : 'gray'}">${ic('gift')}</div>
+          <div class="t"><b>${esc(t('giftWrap'))}</b><span>${Number(S.settings.gift_wrap_price || 0) ? money(S.settings.gift_wrap_price) : esc(t('free'))}</span></div>
+          <button class="tgl ${c.gift ? 'on' : ''}" data-act="gifttoggle" aria-label="${esc(t('giftTitle'))}"></button>
+        </div>
+        ${c.gift ? `<div style="padding:0 14px 14px"><div class="field" style="margin:0"><label>${esc(t('giftText'))}</label><textarea class="input" data-model="checkout.giftText" maxlength="200" placeholder="${esc(t('giftTextPh'))}">${esc(c.giftText || '')}</textarea></div></div>` : ''}
+      </div>
+    </div>
+    ${maxPoints > 0 ? `<div class="ios-sec">
+      <h2>${esc(t('points'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row">
+          <div class="ios-ico gold">${ic('star')}</div>
+          <div class="t"><b>${esc(t('usePoints'))}</b><span>${esc(t('pointsAvail'))}: ${Number((S.user && S.user.bonus_points) || 0)} ${esc(t('ball'))} · −${money(maxPoints)}</span></div>
+          <button class="tgl ${ptsUsed ? 'on' : ''}" data-act="pointstoggle" data-val="${maxPoints}" aria-label="${esc(t('usePoints'))}"></button>
+        </div>
+      </div>
+    </div>` : ''}
+    <div class="ios-sec">
       <h2>${esc(t('total'))}</h2>
       <div class="ios-group">
         <div class="ios-row"><div class="t"><b>${esc(t('orderItems'))}</b></div><span class="val">${S.cartCount} ${esc(t('pcs'))}</span></div>
         <div class="ios-row"><div class="t"><b>${esc(t('subtotal'))}</b></div><span class="val">${money(sub)}</span></div>
         ${disc ? `<div class="ios-row"><div class="t"><b style="color:var(--ok)">${esc(t('discount'))}</b></div><span class="val" style="color:var(--ok)">−${money(disc)}</span></div>` : ''}
+        ${bdisc ? `<div class="ios-row"><div class="t"><b style="color:var(--ok)">${esc(t('bundle'))}</b></div><span class="val" style="color:var(--ok)">−${money(bdisc)}</span></div>` : ''}
+        ${wrap ? `<div class="ios-row"><div class="t"><b>${esc(t('giftWrap'))}</b></div><span class="val">${money(wrap)}</span></div>` : ''}
+        ${ptsUsed ? `<div class="ios-row"><div class="t"><b style="color:var(--gold)">${esc(t('points'))}</b></div><span class="val" style="color:var(--gold)">−${money(ptsUsed)}</span></div>` : ''}
         <div class="ios-row"><div class="t"><b>${esc(t('delivery'))}</b></div><span class="val">${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
         <div class="ios-row"><div class="t"><b style="font-weight:600">${esc(t('total'))}</b></div><b class="val" style="color:var(--ink);font-size:19px;font-weight:700">${money(total)}</b></div>
       </div>
@@ -1019,8 +1078,13 @@ views.order = () => {
       <div class="divider"></div>
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(o.subtotal)}</span></div>
       ${Number(o.discount) ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(o.discount)}</span></div>` : ''}
+      ${Number(o.bundle_discount) ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('bundle'))}</span><span>−${money(o.bundle_discount)}</span></div>` : ''}
+      ${Number(o.gift_wrap) ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('giftWrap'))}</span><span>${money(o.gift_wrap)}</span></div>` : ''}
+      ${Number(o.points_used) ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--gold)"><span>${esc(t('points'))}</span><span>−${money(o.points_used)}</span></div>` : ''}
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(o.delivery_price) ? money(o.delivery_price) : t('free')}</span></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(o.total)}</b></div>
+      ${o.is_gift ? `<div class="divider" style="margin:10px 0"></div><div class="small muted">🎁 ${esc(t('giftTitle'))}</div><div style="font-size:13px">${esc(o.gift_text || t('giftWrap'))}</div>` : ''}
+      ${Number(o.points_earned) ? `<div class="small" style="color:var(--gold);margin-top:8px">★ ${esc(t('pointsEarned'))}: ${Number(o.points_earned)} ${esc(t('ball'))}</div>` : ''}
     </div>
     ${(() => {
       const c = (o.items || []).find((x) => x.custom_name);
@@ -1092,6 +1156,20 @@ views.profile = () => {
           <div class="t"><b>${esc(t('appearance'))}</b></div>
           <div class="lang-switch"><button class="${S.theme === 'auto' ? 'on' : ''}" data-act="theme" data-val="auto">${esc(t('auto'))}</button><button class="${S.theme === 'light' ? 'on' : ''}" data-act="theme" data-val="light">${esc(t('day'))}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-val="dark">${esc(t('night'))}</button></div>
         </div>
+      </div>
+    </div>
+
+    <div class="ios-sec">
+      <h2>${esc(t('myPoints'))}</h2>
+      <div class="ios-group">
+        <div class="ios-row"><div class="ios-ico gold">${ic('star')}</div>
+          <div class="t"><b>${Number((S.user && S.user.bonus_points) || 0)} ${esc(t('ball'))}</b><span>${esc(t('pointsAvail'))} · 1 ${esc(t('ball'))} = 1 so'm</span></div></div>
+        <div class="ios-row has-ico" data-act="birthday">
+          <div class="ios-ico red">${ic('gift')}</div>
+          <div class="t"><b>${esc(t('birthday'))}</b><span>${esc((S.user && S.user.birthday) || t('birthdayHint'))}</span></div>${ic('chev', 'chev')}</div>
+        <div class="ios-row has-ico" data-act="copyref">
+          <div class="ios-ico teal">${ic('send')}</div>
+          <div class="t"><b>${esc(t('refTitle'))}</b><span>${esc(t('refHint'))}</span></div>${ic('chev', 'chev')}</div>
       </div>
     </div>
 
@@ -1459,6 +1537,18 @@ const ACT = {
     else if (r.error === 'registration') openRegisterSheet();
     else toast(t('error'), true);
   },
+  buynow: async (id) => {
+    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    const sel = S.params.sel || {};
+    const p = S.product || {};
+    const r = await api('cartAdd', {
+      product_id: id, quantity: sel.qty || 1, size: sel.size || (p.sizes || [])[0] || '',
+      color: sel.color || (p.colors || [])[0] || '',
+    });
+    if (r.ok) { S.cartCount = r.cartCount; await loadCart(); go('checkout'); }
+    else if (r.error === 'registration') openRegisterSheet();
+    else toast(t('error'), true);
+  },
   builderadd: async () => {
     if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
     const b = S.builder;
@@ -1568,6 +1658,8 @@ const ACT = {
       address: addr, delivery_method: c.delivery, payment_method: c.payment,
       promo_code: c.promoApplied ? c.promo : '', comment: c.comment, phone,
       receipt_file: c.receipt || '', client_token: c.token,
+      is_gift: !!c.gift, gift_text: String(c.giftText || '').slice(0, 200),
+      points_used: Math.min(Number(c.pointsUsed || 0), Math.min(Number((S.user && S.user.bonus_points) || 0), Math.round(Math.max(0, (S.subtotal || 0) - (c.discount || 0) - bundleDiscountOf(S.cart)) * 0.2))),
       customer_name: [S.user && S.user.first_name, S.user && S.user.last_name].filter(Boolean).join(' '),
     });
     S.checkout.placing = false;
@@ -1590,6 +1682,21 @@ const ACT = {
       render();
     }
   },
+  birthday: async () => {
+    const v = prompt('TT.OO.YYYY', (S.user && S.user.birthday) || '');
+    if (!v) return;
+    const r = await api('profileSave', { birthday: v });
+    if (r.ok) { S.user = Object.assign({}, S.user, r.user || { birthday: v }); toast('✓ ' + t('birthdaySaved')); render(); }
+    else toast(t('error'), true);
+  },
+  copyref: () => {
+    const link = 'https://t.me/' + BOT_USER + '?start=ref_' + ((S.user && S.user.telegram_id) || '');
+    try { navigator.clipboard.writeText(link); } catch (e) { /* noop */ }
+    haptic('light'); toast('✓ ' + link);
+  },
+  gifttoggle: () => { S.checkout.gift = !S.checkout.gift; render(); },
+  pointstoggle: (v) => { S.checkout.pointsUsed = S.checkout.pointsUsed ? 0 : Number(v || 0); render(); },
+  applyfirst: () => { S.checkout.promo = 'FIRST10'; S.checkout.promoApplied = false; ACT.promo(); },
   order: async (id) => {
     const r = await api('orderGet', { id });
     if (r.ok) go('order', { order: Object.assign({}, r.order, { items: r.items }) });

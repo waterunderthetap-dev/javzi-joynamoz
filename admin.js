@@ -130,8 +130,12 @@ function receiptSrc(o) {
       <div class="divider"></div>
       <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(o.subtotal)}</span></div>
       ${Number(o.discount) ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(o.discount)}</span></div>` : ''}
+      ${Number(o.bundle_discount) ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ok)"><span>${esc(t('bundle'))}</span><span>−${money(o.bundle_discount)}</span></div>` : ''}
+      ${Number(o.gift_wrap) ? `<div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('giftWrap'))}</span><span>${money(o.gift_wrap)}</span></div>` : ''}
+      ${Number(o.points_used) ? `<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--gold)"><span>${esc(t('points'))}</span><span>−${money(o.points_used)}</span></div>` : ''}
       <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('delivery'))}</span><span>${money(o.delivery_price)}</span></div>
       <div style="display:flex;justify-content:space-between;margin-top:8px"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:18px">${money(o.total)}</b></div>
+      ${o.is_gift ? `<div class="note" style="margin-top:10px">🎁 <b>${esc(t('giftTitle'))}</b><div style="margin-top:3px">${esc(o.gift_text || '')}</div></div>` : ''}
     </div>
     <div class="panel" style="margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -360,6 +364,9 @@ function receiptSrc(o) {
         ${fieldRow(t('bankCard'), 'admin.settings.bank_card', s.bank_card || '')}
         ${fieldRow(t('cardHolder'), 'admin.settings.card_holder', s.card_holder || '')}
         ${fieldRow(t('minOrder'), 'admin.settings.min_order', s.min_order || 0, 'number')}
+        ${fieldRow(t('giftWrap'), 'admin.settings.gift_wrap_price', s.gift_wrap_price || 0, 'number')}
+        ${fieldRow(t('firstOrder'), 'admin.settings.promo_title', s.promo_title || '')}
+        ${fieldRow(t('promoEnds'), 'admin.settings.promo_end', s.promo_end || '')}
       </div>
     </div>
 
@@ -559,6 +566,7 @@ function receiptSrc(o) {
       const payload = {
         shop_name: s.shop_name, phone: s.phone, support_username: s.support_username, working_hours: s.working_hours,
         bank_card: s.bank_card, card_holder: s.card_holder, min_order: s.min_order, admin_ids: s.admin_ids,
+        gift_wrap_price: s.gift_wrap_price, promo_title: s.promo_title, promo_end: s.promo_end,
         custom: JSON.stringify(A.cfg || {}),
       };
       const r = await api('adminSettingsSave', { settings: payload });
