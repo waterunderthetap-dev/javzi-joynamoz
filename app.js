@@ -132,7 +132,7 @@ const T = {
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
     receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
-    geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
+    errAuth: 'Ilovani bot orqali qayta oching', errNetwork: 'Server bilan aloqa yo\'q. Internetni tekshiring', geoSaving: 'Manzil aniqlanmoqda...', geoLocating: 'Joylashuv aniqlanmoqda...', geoHint: '📍 Joylashuvni ulashing — manzil o\'zi to\'ladi', geoSearching: 'Qidirilmoqda...', geoDenied: 'Joylashuvga ruxsat yo\'q. Kartadan yoki qidiruvdan tanlang', geoNeedPermission: 'Telegramda joylashuvga ruxsat bering', commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
     myOrders: 'Buyurtmalarim', orderHistory: 'Buyurtmalar tarixi', favoritesSub: 'Saqlangan mahsulotlar', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
     cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
@@ -205,7 +205,7 @@ const T = {
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
     receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', customerWish: 'Пожелание клиента', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
-    geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
+    errAuth: 'Откройте приложение заново через бота', errNetwork: 'Нет связи с сервером. Проверьте интернет', geoSaving: 'Определяем адрес...', geoLocating: 'Определяем местоположение...', geoHint: '📍 Поделитесь локацией — адрес заполнится сам', geoSearching: 'Поиск...', geoDenied: 'Нет доступа к геолокации. Выберите на карте или через поиск', geoNeedPermission: 'Разрешите геолокацию в Telegram', commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
     myOrders: 'Мои заказы', orderHistory: 'История заказов', favoritesSub: 'Сохранённые товары', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
     cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
@@ -1958,8 +1958,12 @@ const ACT = {
       go('home', {}, false);
     } else {
       if (btn) btn.disabled = false;
-      const msg = (res && (res.message || res.error)) || t('error');
-      toast(msg === 'auth' ? t('openViaTelegram') || t('error') : msg, true);
+      const code = (res && res.error) || '';
+      const msg = code === 'auth' ? t('errAuth')
+        : code === 'network' ? t('errNetwork')
+          : code === 'blocked' ? t('errAuth')
+            : ((res && res.message) || t('error'));
+      toast(msg, true);
     }
   },
   sharephone: () => {
