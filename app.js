@@ -1029,25 +1029,30 @@ views.favorites = () => `${header({ back: true })}<div class="screen">
     : emptyState('قلب', t('emptyFav'), t('emptyFavSub'), t('catalog'), 'catalog')}
 </div>${nav()}`;
 
-views.addresses = () => `${header({ back: true })}<div class="screen">
-  <div class="sec-head"><h2>${esc(t('addresses'))}</h2></div>
-  ${S.addresses.length ? `<div class="alist">${S.addresses.map((a) => `<div class="ar-row">
-    <div style="font-size:18px">📍</div><div class="t"><b>${esc(a.title || 'Uy')}${a.is_default ? ' · ⭐' : ''}</b><span>${esc([a.region, a.city, a.district, a.street, a.landmark].filter(Boolean).join(', '))}</span></div>
-    <button class="icon-btn" data-act="deladdr" data-val="${esc(a.id)}" style="width:34px;height:34px">${ic('trash')}</button></div>`).join('')}</div>`
-    : `<div class="small muted">${esc(t('noAddresses'))}</div>`}
-  <button class="btn" style="margin-top:16px" data-act="newaddr">${ic('plus')}${esc(t('newAddress'))}</button>
+views.addresses = () => `${header({ back: true, title: t('addresses') })}<div class="screen">
+  <div class="page-head"><div><h1>${esc(t('addresses'))}</h1><p>${esc(t('savedAddresses'))}</p></div><span class="ar">عناوين</span></div>
+  ${S.addresses.length ? `<div class="ios-group">${S.addresses.map((a) => `<div class="ios-row has-ico">
+    <div class="ios-ico green">${ic('pin')}</div>
+    <div class="t"><b>${esc(a.title || 'Uy')}${a.is_default ? ' · ★' : ''}</b><span>${esc([a.region, a.city, a.district, a.street, a.landmark].filter(Boolean).join(', '))}</span></div>
+    <button class="icon-btn" data-act="deladdr" data-val="${esc(a.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button></div>`).join('')}</div>`
+    : `<div class="ios-group"><div class="ios-row"><div class="t"><b>${esc(t('noAddresses'))}</b></div></div></div>`}
+  <button class="btn wide" style="margin-top:18px" data-act="newaddr">${ic('plus')}${esc(t('newAddress'))}</button>
 </div>${nav()}`;
 
-views.about = () => `${header({ back: true })}<div class="screen">
-  <div class="panel" style="text-align:center;margin-bottom:14px">
-    <div class="ar" style="font-size:26px;color:var(--gold-2);margin-bottom:10px">جوازي جوينماز</div>
-    <div class="logo-name" style="font-size:22px">Javzi Joynamoz</div>
-    <p class="muted" style="font-size:13.5px;line-height:1.65;margin:12px 0 0">${esc(t('aboutText'))}</p>
+views.about = () => `${header({ back: true, title: t('about') })}<div class="screen">
+  <div class="page-head"><div><h1>${esc(t('about'))}</h1><p>${esc(S.settings.shop_name || 'Javzi Joynamoz')}</p></div><span class="ar">عنّا</span></div>
+  <div class="profile-card" style="flex-direction:column;text-align:center;align-items:center;gap:10px">
+    <div class="avatar" style="border-radius:18px;width:64px;height:64px;font-size:26px">J</div>
+    <div>
+      <div class="nm">Javzi Joynamoz</div>
+      <div class="ar" style="font-size:16px;color:var(--gold);margin-top:4px">جوازي جوينماز</div>
+    </div>
+    <p class="muted" style="font-size:14px;line-height:1.6;margin:4px 0 0">${esc(t('aboutText'))}</p>
   </div>
-  <div class="alist">
-    <div class="ar-row"><div style="font-size:18px">🕐</div><div class="t"><b>${esc(t('workingHours'))}</b><span>${esc(S.settings.working_hours || '')}</span></div></div>
-    <div class="ar-row" data-act="call"><div style="font-size:18px">📞</div><div class="t"><b>${esc(t('callUs'))}</b><span>${esc(S.settings.phone || '')}</span></div></div>
-    <div class="ar-row" data-act="support"><div style="font-size:18px">💬</div><div class="t"><b>${esc(t('writeUs'))}</b><span>@${esc(S.settings.support_username || BOT_USER)}</span></div></div>
+  <div class="ios-group">
+    <div class="ios-row has-ico"><div class="ios-ico orange">${ic('clock')}</div><div class="t"><b>${esc(t('workingHours'))}</b><span>${esc(S.settings.working_hours || '')}</span></div></div>
+    <div class="ios-row has-ico" data-act="call"><div class="ios-ico green">${ic('phone')}</div><div class="t"><b>${esc(t('callUs'))}</b><span>${esc(S.settings.phone || '')}</span></div>${ic('chev', 'chev')}</div>
+    <div class="ios-row has-ico" data-act="support"><div class="ios-ico blue">${ic('chat')}</div><div class="t"><b>${esc(t('writeUs'))}</b><span>@${esc(S.settings.support_username || BOT_USER)}</span></div>${ic('chev', 'chev')}</div>
   </div>
 </div>${nav()}`;
 
@@ -1074,11 +1079,12 @@ views.register = () => {
       <div class="field"><label>${esc(t('street'))}</label><input class="input" data-model="reg.address.street" value="${esc(a.street)}"></div>
       <div class="field"><label>${esc(t('landmark'))} <span class="muted">(${esc(t('optional'))})</span></label><input class="input" data-model="reg.address.landmark" value="${esc(a.landmark)}"></div>`;
   }
-  return `${header({ back: true })}<div class="screen" style="padding-bottom:180px">
-    <div class="sec-head"><h2>${esc(t('register'))}</h2><span class="ar">مرحباً بكم</span></div>
+  return `${header({ back: true, title: t('register') })}<div class="screen" style="padding-bottom:180px">
+    <div class="page-head"><div><h1>${esc(t('register'))}</h1><p>${r.step}/3 · ${esc(steps[r.step - 1])}</p></div><span class="ar">مرحباً بكم</span></div>
     <div class="steps">${[1, 2, 3].map((i) => `<div class="s ${i <= r.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
-    <div class="small muted" style="margin-bottom:14px">${r.step}/3 · ${esc(steps[r.step - 1])}</div>
+    <div class="ios-group" style="padding:14px">
     ${body}
+    </div>
   </div>
   <div class="cta">
     ${r.step > 1 ? `<button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="regstep" data-val="-1">${ic('back')}</button>` : ''}

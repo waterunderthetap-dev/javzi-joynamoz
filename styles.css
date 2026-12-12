@@ -884,19 +884,18 @@ textarea.input{min-height:84px;padding:12px 14px}
 /* ============================================================
    Motion, video, live, support · v3
    ============================================================ */
-#app{will-change:transform,opacity}
-#app.v-enter{animation:vIn .34s cubic-bezier(.22,.61,.36,1) both}
-@keyframes vIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.995)}to{opacity:1;transform:none}}
+#app.v-enter{animation:vIn .2s ease both}
+@keyframes vIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){
   #app.v-enter{animation:none}
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
-.sec,.card,.ios-sec,.panel,.alist,.banner{animation:rise .42s cubic-bezier(.22,.61,.36,1) both}
+.sec,.card,.ios-sec,.panel,.alist,.banner{animation:rise .3s ease both}
 .sec:nth-child(2),.ios-sec:nth-child(2){animation-delay:.03s}
 .sec:nth-child(3),.ios-sec:nth-child(3){animation-delay:.06s}
 .sec:nth-child(4),.ios-sec:nth-child(4){animation-delay:.09s}
 .sec:nth-child(5),.ios-sec:nth-child(5){animation-delay:.12s}
-@keyframes rise{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0}to{opacity:1}}
 
 /* product video */
 .gallery .main{position:relative;background:#0A241C}
@@ -975,3 +974,7 @@ img{content-visibility:auto}
 .faq[open]>summary svg{transform:rotate(90deg)}
 .faq>p{margin:0;padding:0 14px 14px;font-size:14.5px;line-height:1.5;color:#6C6C70}
 .pvid{width:100%;border-radius:14px;overflow:hidden;background:#000}
+.steps{display:flex;gap:6px;align-items:center;justify-content:center;margin:0 0 14px}
+.steps .s{width:34px;height:5px;border-radius:3px;background:rgba(120,120,128,.2);transition:background .25s}
+.steps .s.on{background:var(--tint)}
+.steps .s i{display:none}
