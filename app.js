@@ -294,9 +294,10 @@ function toast(msg, isErr) {
 
 /* ---------- boot ---------- */
 async function boot() {
+  try { $('#app').innerHTML = skHome(); } catch (e) { }
   const initialHash = (location.hash || '').replace(/^#\/?/, '');
   try {
-    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F4F2EC'); tg.setBackgroundColor('#F4F2EC'); } catch { } }
+    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#F4F4F6'); tg.setBackgroundColor('#F4F4F6'); } catch { } }
     const r = await api('bootstrap');
     if (!r.ok) throw new Error(r.message || 'load');
     S.settings = r.settings || {};
@@ -339,18 +340,37 @@ function back() {
   else go('home', {}, false);
 }
 
+/* ---------- skeletons ---------- */
+const skLine = (w = '100%', h = 11) => `<div class="sk sk-line" style="width:${w};height:${h}px"></div>`;
+const skCard = () => `<div class="sk-card"><div class="sk sk-img"></div><div class="sk-body">
+  <div class="sk sk-line" style="width:88%"></div><div class="sk sk-line" style="width:58%"></div>
+  <div class="sk sk-line" style="width:46%;height:15px;margin-bottom:0"></div></div></div>`;
+const skGrid = (n = 4) => `<div class="sk-grid">${Array.from({ length: n }, skCard).join('')}</div>`;
+const skRail = (n = 3) => `<div class="sk-row">${Array.from({ length: n }, () => `<div class="sk-card"><div class="sk sk-img"></div><div class="sk-body">${skLine('86%')}${skLine('52%')}</div></div>`).join('')}</div>`;
+const skList = (n = 3) => Array.from({ length: n }, () => `<div class="sk-list"><div class="sk im"></div><div style="flex:1"><div class="sk sk-line" style="width:70%"></div><div class="sk sk-line" style="width:44%"></div><div class="sk sk-line" style="width:34%;height:14px;margin-bottom:0"></div></div></div>`).join('');
+const skHome = () => `${header()}
+  <div class="screen">
+    <div class="sk sk-line" style="height:42px;border-radius:14px;margin:10px 0 14px"></div>
+    <div class="sk sk-hero"></div>
+    <div class="sk-cat">${Array.from({ length: 5 }, () => `<div class="it"><div class="sk sq"></div><div class="sk tx"></div></div>`).join('')}</div>
+    <div class="sk sk-line" style="width:36%;height:18px;margin:0 0 10px"></div>
+    ${skRail(3)}
+    ${skGrid(4)}
+  </div>${nav()}`;
+const skPage = (rows = 3) => `<div class="screen" style="padding-top:14px">${skList(rows)}</div>`;
+
 /* ---------- shared components ---------- */
 const cartBadge = () => S.cartCount ? `<i class="badge">${S.cartCount}</i>` : '';
 
 function header(opts) {
   opts = opts || {};
   const left = opts.back
-    ? `<button class="icon-btn" data-act="back">${ic('back')}</button><div class="logo-name" style="font-size:14px">${esc(opts.title || 'Javzi Joynamoz')}</div>`
-    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.5"><path d="M17 6.5a6.5 6.5 0 1 0 0 11 7.5 7.5 0 1 1 0-11z"/><circle cx="19.5" cy="8" r=".9" fill="#F1D98A"/></svg></div>
+    ? `<button class="icon-btn" data-act="back" aria-label="${esc(t('back'))}">${ic('back')}</button><div class="logo-name" style="font-size:16px">${esc(opts.title || 'Javzi Joynamoz')}</div>`
+    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.6" stroke-linecap="round"><path d="M17.5 6.6a6.4 6.4 0 1 0 0 10.8 7.6 7.6 0 1 1 0-10.8z"/><circle cx="19.6" cy="8.2" r=".95" fill="#F1D98A" stroke="none"/></svg></div>
         <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`;
   const right = opts.right != null ? opts.right : `
-    <button class="icon-btn" data-act="go" data-val="favorites">${ic('heart')}</button>
-    <button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>`;
+    <button class="icon-btn" data-act="go" data-val="favorites" aria-label="${esc(t('favorites'))}">${ic('heart')}</button>
+    <button class="icon-btn" data-act="go" data-val="cart" aria-label="${esc(t('cart'))}">${ic('cart')}${cartBadge()}</button>`;
   return `<div class="hdr">${left}<div class="spacer"></div>${right}</div>`;
 }
 
@@ -359,7 +379,7 @@ function nav() {
     ['home', 'home', 'home'], ['catalog', 'grid', 'catalog'], ['builder', 'pen', 'builder'],
     ['orders', 'bag', 'orders'], ['profile', 'user', 'profile'],
   ];
-  return `<div class="nav">${items.map(([r, i, k]) => `<button class="nav-i ${S.route === r ? 'on' : ''}" data-act="go" data-val="${r}">${ic(i)}<span>${esc(t(k))}</span></button>`).join('')}</div>`;
+  return `<div class="nav">${items.map(([r, i, k]) => `<button class="nav-i ${S.route === r ? 'on' : ''}" data-act="go" data-val="${r}" aria-label="${esc(t(k))}">${ic(i)}<span>${esc(t(k))}</span></button>`).join('')}</div>`;
 }
 
 function priceBlock(p) {
@@ -370,25 +390,33 @@ function priceBlock(p) {
 
 function productCard(p) {
   const fav = S.favorites.includes(p.id);
-  const img = (p.images && p.images[0])
-    ? `<img src="${esc(p.images[0])}" alt="${esc(p.title_uz || '')}" loading="lazy">`
+  const first = (p.images && p.images[0]) || '';
+  const img = first
+    ? `<img src="${esc(first)}" alt="${esc(p.title_uz || '')}" loading="lazy" decoding="async" onload="this.classList.add('ld')">`
     : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
-  const tag = (Number(p.old_price) || 0) > (Number(p.price) || 0)
-    ? `<span class="tag sale">-${Math.round(100 - (Number(p.price) / Number(p.old_price)) * 100)}%</span>`
-    : p.is_new ? `<span class="tag new">${esc(t('new'))}</span>` : '';
   const price = Number(p.price) || 0;
   const old = Number(p.old_price) || 0;
+  const off = old > price && old > 0 ? Math.round(100 - (price / old) * 100) : 0;
+  const tag = off > 0 ? `<span class="tag">-${off}%</span>`
+    : p.is_new ? `<span class="tag new">${esc(t('new'))}</span>`
+    : p.is_featured ? `<span class="tag gold">🔥 ${esc(t('hits'))}</span>` : '';
+  const rc = Number(p.rating_count || 0);
   return `<div class="card" data-act="product" data-val="${esc(p.id)}">
-    <div class="thumb">${img}${tag}<button class="fav ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button></div>
+    <div class="thumb">${img}${tag}<button class="fav ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}" aria-label="${esc(t('favorites'))}">${ic('heart')}</button></div>
     <div class="body">
       <div class="nm">${esc(p.title_uz || p.title_ru || '')}</div>
-      <div class="rate">${ic('star', 'star-ico')}${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'}${p.rating_count ? ` · ${p.rating_count}` : ''}</div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:6px">
-        <div class="price" style="font-size:14px">${price ? money(price) : `<span class="muted small">${esc(t('price'))}</span>`}${old > price ? `<span class="old">${money(old)}</span>` : ''}</div>
-        <button class="add" data-act="quickadd" data-val="${esc(p.id)}" aria-label="${esc(t('addCart'))}">${ic('plus')}</button>
+      <div class="rate">${ic('star', 'star-ico')}${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'}${rc ? ` <span style="opacity:.6">(${rc})</span>` : ''}</div>
+      <div class="price" style="margin-top:auto;padding-right:34px">
+        ${price ? money(price) : `<span class="muted small">${esc(t('price'))}</span>`}
+        ${old > price ? `<span class="old">${money(old)}</span>` : ''}
       </div>
-    </div></div>`;
+    </div>
+    <button class="add" data-act="quickadd" data-val="${esc(p.id)}" aria-label="${esc(t('addCart'))}">${ic('plus')}</button>
+  </div>`;
 }
+
+const railOf = (list) => `<div class="rail">${list.map(productCard).join('')}</div>`;
+const gridOf = (list) => `<div class="grid">${list.map(productCard).join('')}</div>`;
 
 function emptyState(icon, title, sub, cta, route) {
   return `<div class="empty"><div class="ar">${icon}</div><h3>${esc(title)}</h3><p>${esc(sub)}</p>
@@ -410,53 +438,67 @@ function closeSheet() { const b = $('.sheet-bg'); const s = $('#sheet'); if (b) 
 const views = {};
 
 views.home = () => {
+  if (!S.ready) return skHome();
   const paid = (p) => Number(p.price) > 0;
-  const hits = S.products.filter((p) => p.is_featured && paid(p)).slice(0, 6);
+  const hits = S.products.filter((p) => p.is_featured && paid(p)).slice(0, 8);
   const news = S.products.filter((p) => p.is_new && paid(p)).slice(0, 4);
-  const sales = S.products.filter((p) => Number(p.old_price) > Number(p.price) && paid(p)).slice(0, 4);
+  const sales = S.products.filter((p) => Number(p.old_price) > Number(p.price) && paid(p)).slice(0, 8);
+  const all = S.products.filter(paid);
   const banners = S.banners || [];
+  const name = (S.user && (S.user.first_name || S.user.username)) || '';
   return `${header()}
-  <div class="screen">
-    <button class="searchbar" data-act="go" data-val="catalog">${ic('search')}<span>${esc(t('search'))}</span></button>
+  <div class="screen" style="padding-top:4px">
+    <button class="searchbar" data-act="go" data-val="catalog">${ic('search')}<span>${esc(name ? `${t('search')}...` : t('search'))}</span>
+      <span style="margin-left:auto;display:flex;gap:3px">${ic('filter')}</span></button>
+
     <div class="hero">
       <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
         <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
-        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".24" stroke-width="1"/>
-        <circle cx="100" cy="60" r="5" fill="#F1D98A" fill-opacity=".6"/>
+        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".22" stroke-width="1"/>
+        <circle cx="100" cy="60" r="4.5" fill="#F1D98A" fill-opacity=".65"/>
       </svg>
       <div class="ar">بسم الله الرحمن الرحيم</div>
       <h1>${t('heroTitle')}</h1>
       <p>${esc(t('heroSub'))}</p>
-      <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
+      <button class="btn gold" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
     </div>
+
     <div class="cat-row">
       <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
       ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
+      <button class="cat" data-act="go" data-val="builder"><span class="ico">✒️</span><span class="nm">${esc(t('builder'))}</span></button>
     </div>
+
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
-      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
       <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
-    ${!S.user ? `<div class="panel" style="display:flex;gap:10px;align-items:center;margin:14px 0 0">
-      <div style="font-size:20px">🔐</div>
-      <div style="flex:1;min-width:0"><b style="font-size:12.5px">${esc(t('registerNow'))}</b><div class="small muted">${esc(t('registerHint'))}</div></div>
+
+    ${!S.user ? `<div class="panel" style="display:flex;gap:11px;align-items:center;margin:0 0 16px">
+      <div style="width:38px;height:38px;border-radius:12px;background:var(--green-soft);display:grid;place-items:center;font-size:18px">🔐</div>
+      <div style="flex:1;min-width:0"><b style="font-size:13px">${esc(t('registerNow'))}</b><div class="small muted">${esc(t('registerHint'))}</div></div>
       <button class="btn sm" data-act="go" data-val="register">${esc(t('register'))}</button></div>` : ''}
-    ${hits.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('hits'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${hits.map(productCard).join('')}</div></div>` : ''}
+
+    ${hits.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('hits'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div>${railOf(hits)}</div>` : skRail(3)}
+
     <div class="sec">
-      <div class="panel" style="position:relative;overflow:hidden;background:linear-gradient(150deg,#12483A,#082A21);border:0;color:#F6EFDC;padding:16px">
+      <div class="panel" style="position:relative;overflow:hidden;background:linear-gradient(150deg,#12483A,#082A21);border:0;color:#F6EFDC;padding:18px;border-radius:var(--r-xl)">
         <div style="position:relative;z-index:1">
-          <div class="ar" style="font-size:14px;color:#E9CE8C">اطلب الآن</div>
-          <h3 style="font-size:15px;margin:6px 0 4px">${esc(t('makeCustom'))}</h3>
-          <p class="small" style="color:rgba(246,239,220,.72);margin:0 0 12px">${esc(t('makeCustomSub'))}</p>
-          <button class="btn" style="height:36px;font-size:12.5px" data-act="go" data-val="builder">${ic('pen')}${esc(t('builder'))}</button>
+          <div class="ar" style="font-size:12px;color:#E9CE8C;margin-bottom:6px">اطلب الآن</div>
+          <h3 style="font-size:16px;margin:0 0 5px;font-weight:800">${esc(t('makeCustom'))}</h3>
+          <p class="small" style="color:rgba(246,239,220,.7);margin:0 0 13px;max-width:76%">${esc(t('makeCustomSub'))}</p>
+          <button class="btn gold sm" data-act="go" data-val="builder">${ic('pen')}${esc(t('builder'))}</button>
         </div>
-        <svg viewBox="0 0 120 120" style="position:absolute;right:-16px;bottom:-16px;width:130px;opacity:.28" fill="none" stroke="#C9A24B"><path d="M60 6l54 54-54 54L6 60z"/><path d="M60 26l34 34-34 34-34-34z"/><circle cx="60" cy="60" r="7"/></svg>
+        <svg viewBox="0 0 120 120" style="position:absolute;right:-14px;bottom:-18px;width:126px;opacity:.26" fill="none" stroke="#C9A24B"><path d="M60 6l54 54-54 54L6 60z"/><path d="M60 26l34 34-34 34-34-34z"/><circle cx="60" cy="60" r="7"/></svg>
       </div>
     </div>
-    ${news.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('new'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${news.map(productCard).join('')}</div></div>` : ''}
-    ${sales.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('sale'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div><div class="grid">${sales.map(productCard).join('')}</div></div>` : ''}
+
+    ${news.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('new'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div>${gridOf(news)}</div>` : ''}
+    ${sales.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('sale'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div>${railOf(sales)}</div>` : ''}
+    <div class="sec"><div class="sec-head"><h2>${esc(t('catalog'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))}</button></div>${gridOf(all.slice(0, 6))}</div>
+
     <div class="gold-line"></div>
-    <div class="center small muted" style="padding-bottom:4px">
-      <div class="ar" style="font-size:15px;color:var(--gold-3);margin-bottom:5px">مرحباً بكم</div>
+    <div class="center small muted" style="padding-bottom:6px">
+      <div class="ar" style="font-size:15px;color:var(--gold);margin-bottom:5px">مرحباً بكم</div>
       ${esc(S.settings.shop_name || 'Javzi Joynamoz')} · ${esc(S.settings.working_hours || '')}
     </div>
   </div>${nav()}`;
@@ -465,6 +507,7 @@ views.home = () => {
 views.search = () => views.catalog();
 
 views.catalog = () => {
+  if (!S.ready) return skHome();
   const c = S.catalog;
   let list = S.products.filter((p) => Number(p.price) > 0);
   if (c.cat) list = list.filter((p) => p.category_id === c.cat);
@@ -507,18 +550,23 @@ views.catalog = () => {
       </div>
       <button class="btn ghost sm wide" data-act="resetfilters">${esc(t('reset'))}</button>
     </div>` : ''}
-    <div class="small muted" style="margin:0 0 9px">${list.length} ${esc(t('found'))}</div>
-    ${list.length ? `<div class="grid">${list.map(productCard).join('')}</div>`
+    <div class="small muted" style="margin:0 0 9px;font-weight:600">${list.length} ${esc(t('found'))}</div>
+    ${list.length ? gridOf(list)
       : emptyState('لا يوجد', t('nothingFound'), t('nothingFoundSub'), t('reset'), 'catalog')}
   </div>${nav()}`;
 };
 
 views.product = () => {
   const p = S.product;
-  if (!p) return `${header({ back: true })}<div class="screen">${emptyState('...', t('loading'), '')}</div>`;
+  if (!p) return `${header({ back: true })}<div class="screen">
+    <div class="sk sk-img" style="aspect-ratio:1/1;margin:0 -16px 16px;border-radius:0 0 var(--r-xl) var(--r-xl)"></div>
+    ${skLine('72%', 18)}${skLine('40%', 22)}
+    <div style="height:14px"></div>
+    ${skLine('100%')}${skLine('88%')}${skLine('60%')}
+  </div>${nav()}`;
   const imgs = (p.images && p.images.length) ? p.images : null;
   const idx = Math.min(S.imgIndex, (imgs ? imgs.length : 1) - 1);
-  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
+  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
   const sel = S.params.sel || {};
   const sizes = p.sizes || [];
   const colors = p.colors || [];
@@ -615,6 +663,7 @@ views.builder = () => {
 };
 
 views.cart = () => {
+  if (S.user && !S.cartLoaded) return `${header({ back: true, title: t('cart') })}${skPage(3)}${nav()}`;
   const items = S.cart;
   const c = S.checkout;
   const sub = S.subtotal;
@@ -741,6 +790,7 @@ views.success = () => {
 };
 
 views.orders = () => {
+  if (S.user && !S.ordersLoaded) return `${header({ title: t('orders') })}${skPage(3)}${nav()}`;
   if (!S.user) return `${header()}<div class="screen">${emptyState('طلب', t('loginNeeded'), t('registerHint'), t('goReg'), 'register')}</div>${nav()}`;
   return `${header({ title: t('myOrders') })}<div class="screen">
     <div class="sec-head"><h2>${esc(t('myOrders'))}</h2><span class="ar">طلباتي</span></div>
@@ -899,7 +949,7 @@ views.admin = () => (window.Admin ? Admin.render() : '');
 
 /* ---------- render ---------- */
 function render() {
-  if (!S.ready) return;
+  if (!S.ready) { $('#app').innerHTML = skHome(); return; }
   document.documentElement.lang = S.lang;
   const fn = views[S.route] || views.home;
   $('#app').innerHTML = fn();
