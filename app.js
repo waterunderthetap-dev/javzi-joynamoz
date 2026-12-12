@@ -785,8 +785,9 @@ views.home = () => {
 
     ${promoCountdown()}
     ${(S.ordersCount === 0) ? `<button class="promostrip gold" data-act="applyfirst"><b>🎁 ${esc(t('firstOrder'))}</b><span class="cd">FIRST10</span></button>` : ''}
-    <div class="hero${(S.settings && S.settings.hero_bg) ? ' hasimg' : ''}"${(S.settings && S.settings.hero_bg) ? ` style="background-image:url('${esc(msrc(S.settings.hero_bg))}')"` : ''}>
-      <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
+    ${(() => {
+      const hb = (S.settings && S.settings.hero_bg) ? msrc(S.settings.hero_bg) : '';
+      const inner = `<svg class="hero-arch" viewBox="0 0 200 220" fill="none">
         <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".5" stroke-width="1.4"/>
         <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".22" stroke-width="1"/>
         <circle cx="100" cy="60" r="4.5" fill="#F1D98A" fill-opacity=".65"/>
@@ -797,8 +798,11 @@ views.home = () => {
       <div class="hero-btns">
         <button class="btn gold" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
         <button class="btn glass" data-act="go" data-val="catalog">${esc(t('catalog'))}</button>
-      </div>
-    </div>
+      </div>`;
+      return hb
+        ? `<div class="hero hasimg"><img class="heroimg" src="${esc(hb)}" alt="Javzi Joynamoz"><div class="heroinner">${inner}</div></div>`
+        : `<div class="hero">${inner}</div>`;
+    })()}
 
     <div class="cat-row">
       <button class="cat" data-act="go" data-val="catalog"><span class="ico">${ic('mosque')}</span><span class="nm">${esc(t('all'))}</span></button>

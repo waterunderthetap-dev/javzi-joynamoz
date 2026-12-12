@@ -1131,3 +1131,15 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
 .hero.hasimg h1 b{color:#B8860B}
 .hero.hasimg p{color:rgba(42,33,24,.74)}
 .hero.hasimg .btn.glass{background:rgba(42,33,24,.07);color:#2A2118;border-color:rgba(42,33,24,.14)}
+
+/* hero photo: whole picture, never cropped */
+.hero.hasimg{padding:0!important;background:#FBF6EA!important;display:block;overflow:hidden}
+.hero.hasimg .heroimg{display:block;width:100%;height:auto;max-height:34vh;object-fit:contain;background:#FBF6EA;position:relative;z-index:1}
+.hero.hasimg .heroinner{padding:14px 18px 18px;position:relative;z-index:2}
+.hero.hasimg::after{display:none!important}
+.hero.hasimg .hero-arch{display:none}
+.hero.hasimg .ar{color:#B8860B}
+.hero.hasimg h1{color:#2A2118;max-width:100%}
+.hero.hasimg h1 b{color:#B8860B}
+.hero.hasimg p{color:rgba(42,33,24,.74);max-width:100%}
+.hero.hasimg .btn.glass{background:rgba(42,33,24,.07);color:#2A2118;border-color:rgba(42,33,24,.14)}
