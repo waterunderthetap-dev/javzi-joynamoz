@@ -394,7 +394,27 @@ function catIco(c) {
 }
 
 /* ---------- api ---------- */
+function stripSig(init) {
+  if (!init || typeof init !== 'string' || init.indexOf('signature=') === -1) return init;
+  return init.split('&').filter((p) => p.indexOf('signature=') !== 0).join('&');
+}
+let AUTH_MODE = null; // 'stripped' | 'full' — whichever the server accepts for this session
 async function post(url, body) {
+  if (!body || typeof body.initData !== 'string' || body.initData.indexOf('signature=') === -1) return postRaw(url, body);
+  const full = body.initData;
+  const stripped = stripSig(full);
+  if (AUTH_MODE === 'full') return postRaw(url, Object.assign({}, body, { initData: full }));
+  if (AUTH_MODE === 'stripped') return postRaw(url, Object.assign({}, body, { initData: stripped }));
+  let res = await postRaw(url, Object.assign({}, body, { initData: stripped }));
+  if (res && res.ok === false && res.error === 'auth') {
+    res = await postRaw(url, Object.assign({}, body, { initData: full }));
+    AUTH_MODE = res && res.ok === false && res.error === 'auth' ? 'stripped' : 'full';
+    return res;
+  }
+  AUTH_MODE = 'stripped';
+  return res;
+}
+async function postRaw(url, body) {
   let last = { ok: false, error: 'network' };
   for (let i = 0; i < 3; i++) {
     try {
