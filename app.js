@@ -84,7 +84,7 @@ const T = {
     myLocation: 'Mening joylashuvim', searchAddress: 'Manzilni qidirish', mapHint: 'Xaritada belgini suring',
     comment: 'Izoh', phone: 'Telefon raqam', copyCard: 'Karta raqamini nusxalash', copied: 'Nusxalandi',
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
-    receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', receiptRequired: 'Avval to\'lov chekini yuklang',
+    receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
     commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
@@ -157,7 +157,7 @@ const T = {
     myLocation: 'Моя геолокация', searchAddress: 'Поиск адреса', mapHint: 'Перетащите метку на карте',
     comment: 'Комментарий', phone: 'Телефон', copyCard: 'Скопировать номер карты', copied: 'Скопировано',
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
-    receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', receiptRequired: 'Сначала загрузите чек об оплате',
+    receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
     commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
@@ -887,7 +887,7 @@ views.checkout = () => {
         <div class="ios-row"><div class="t"><b style="letter-spacing:.5px;font-variant-numeric:tabular-nums">${esc(S.settings.bank_card || '')}</b></div></div>
         <label class="ios-row" style="cursor:pointer">
           <div class="ios-ico ${c.receipt ? 'green' : 'gray'}">${ic(c.receipt ? 'check' : 'photo')}</div>
-          <div class="t"><b>${esc(c.receipt ? t('receiptDone') : t('receipt'))}</b><span>${esc(t('receiptNote'))}</span></div>
+          <div class="t"><b>${esc(c.receipt ? t('receiptDone') : t('receipt'))}</b><span>${esc(t('uploadHint'))}</span></div>
           ${ic('chev', 'chev')}
           <input type="file" accept="image/*" id="receipt-input" style="display:none">
         </label>
