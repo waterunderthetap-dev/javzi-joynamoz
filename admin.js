@@ -291,6 +291,7 @@
   /* ---------------- public ---------------- */
   window.Admin = {
     render() {
+      if (S.isAdmin && !A.tab_loaded) { A.tab_loaded = true; setTimeout(() => load(A.tab || 'dash'), 0); }
       if (!S.isAdmin) {
         return `${header({ back: true })}<div class="screen">${emptyState('ممنوع', t('noAccess'), '', t('home'), 'home')}</div>${nav()}`;
       }
@@ -452,15 +453,4 @@
     adprint: () => window.print(),
   });
 
-  /* auto-load when opening the admin tab */
-  const origRender = window.render;
-  window.render = function () {
-    if (S.route === 'admin' && S.isAdmin && !A.tab_loaded) { A.tab_loaded = true; setTimeout(() => load('dash'), 10); }
-    return origRender.apply(this, arguments);
-  };
-  const origGo = window.go;
-  window.go = function (route) {
-    if (route === 'admin') { A.tab = 'dash'; A.tab_loaded = false; A.order = null; A.editing = null; A.stats = null; A.orders = null; A.products = null; }
-    return origGo.apply(this, arguments);
-  };
 })();

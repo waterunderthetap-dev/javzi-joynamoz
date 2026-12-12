@@ -1014,7 +1014,11 @@ const ACT = {
     if (v === 'orders') { loadOrders().then(() => go('orders')); return; }
     if (v === 'favorites') { loadFavorites(); return; }
     if (v === 'addresses') { loadMe().then(() => go('addresses')); return; }
-    if (v === 'admin') { go('admin'); return; }
+    if (v === 'admin') {
+      const a = S.admin;
+      a.tab = 'dash'; a.tab_loaded = false; a.order = null; a.editing = null; a.stats = null; a.orders = null; a.products = null;
+      go('admin'); return;
+    }
     if (v === 'catalog') { go('catalog'); return; }
     go(v);
   },
