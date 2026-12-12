@@ -2385,3 +2385,41 @@ boot();
   });
   setTimeout(paint, 1200);
 })();
+
+/* ---------- social block (telegram + instagram) ---------- */
+(function () {
+  const TG = 'https://t.me/javzi_joynamoz';
+  const IG = 'https://www.instagram.com/javzi_joynamoz';
+  const tgUrl = function () { return (window.S && S.settings && S.settings.telegram_channel) ? S.settings.telegram_channel : TG; };
+  const igUrl = function () { return (window.S && S.settings && S.settings.instagram) ? S.settings.instagram : IG; };
+  const icoTg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><path d="M21.9 4.3 19 20.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.4 12.6 2.9 11.2c-1-.3-1-1 .2-1.5L20.4 3c.8-.3 1.6.2 1.5 1.3z"/></svg>';
+  const icoIg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>';
+  function btn(href, ico, label, bg) {
+    const a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 10px;border-radius:14px;background:' + bg + ';color:#fff;font-size:13px;font-weight:700;text-decoration:none';
+    a.innerHTML = ico + '<span>' + label + '</span>';
+    return a;
+  }
+  function paint() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const scr = hero.closest('.screen') || hero.parentElement;
+    if (!scr || scr.querySelector('.socialblock')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'socialblock';
+    wrap.style.cssText = 'display:flex;gap:8px;margin:2px 0 12px';
+    wrap.appendChild(btn(tgUrl(), icoTg, 'Telegram', 'linear-gradient(135deg,#2AABEE,#229ED9)'));
+    wrap.appendChild(btn(igUrl(), icoIg, 'Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)'));
+    const heroWrap = hero.parentElement;
+    if (heroWrap && heroWrap !== scr) heroWrap.insertAdjacentElement('afterend', wrap);
+    else scr.appendChild(wrap);
+  }
+  let tm = 0;
+  const obs = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(paint, 150); });
+  document.addEventListener('DOMContentLoaded', function () {
+    paint();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  setTimeout(paint, 1400);
+})();
