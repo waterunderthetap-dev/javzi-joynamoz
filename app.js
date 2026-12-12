@@ -1100,7 +1100,7 @@ views.support = () => {
   const row = (act, ico, tone, title, sub) => `<div class="ios-row has-ico" data-act="${act}">
       <div class="ios-ico ${tone}">${ic(ico)}</div>
       <div class="t"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${ic('chev', 'chev')}</div>`;
-  return `${header({ back: true, title: t('support') })}<div class="screen">
+  return `${header({ back: true, title: t('support'), backLabel: t('profile') })}<div class="screen">
     <div class="page-head"><div><h1>${esc(t('support'))}</h1><p>${esc(t('online'))}</p></div><span class="ar">دعم</span></div>
     <div class="live-card">
       <span class="live-dot"></span>

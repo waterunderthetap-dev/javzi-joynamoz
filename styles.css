@@ -890,7 +890,10 @@ textarea.input{min-height:84px;padding:12px 14px}
   #app.v-enter{animation:none}
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
-.sec,.card,.ios-sec,.panel,.alist,.banner{animation:rise .3s ease both}
+#app.v-enter .sec,#app.v-enter .card,#app.v-enter .ios-sec,#app.v-enter .panel,#app.v-enter .alist,#app.v-enter .banner,#app.v-enter .profile-card{animation:rise .42s cubic-bezier(.22,.61,.36,1) both}
+#app.v-enter .sec:nth-child(2),#app.v-enter .ios-sec:nth-child(2){animation-delay:.03s}
+#app.v-enter .sec:nth-child(3),#app.v-enter .ios-sec:nth-child(3){animation-delay:.06s}
+#app.v-enter .sec:nth-child(4),#app.v-enter .ios-sec:nth-child(4){animation-delay:.09s}
 .sec:nth-child(2),.ios-sec:nth-child(2){animation-delay:.03s}
 .sec:nth-child(3),.ios-sec:nth-child(3){animation-delay:.06s}
 .sec:nth-child(4),.ios-sec:nth-child(4){animation-delay:.09s}
@@ -944,7 +947,6 @@ textarea.input{min-height:84px;padding:12px 14px}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:none}
 button,.ios-row,.card,.nav-i,.tab,.chip{ -webkit-tap-highlight-color:transparent }
-img{content-visibility:auto}
 
 /* ---------- support / faq ---------- */
 .live-card{
