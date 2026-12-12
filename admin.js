@@ -162,7 +162,7 @@ function receiptSrc(o) {
     return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewproduct">${ic('plus')}${esc(t('addProduct'))}</button>
     <div class="ios-group">
       ${list.map((p) => `<div class="ios-row has-ico" style="gap:12px">
-        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto" data-act="adproduct" data-val="${esc(p.id)}">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}">` : rugArt({ pal: (p.colors || [])[0] || 'emerald' })}</div>
+        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto" data-act="adproduct" data-val="${esc(p.id)}">${p.images && p.images[0] ? `<img src="${esc(msrc(p.images[0]))}">` : rugArt({ pal: (p.colors || [])[0] || 'emerald' })}</div>
         <div class="t" data-act="adproduct" data-val="${esc(p.id)}"><b>${esc(p.title_uz || '')}</b><span>${Number(p.price) ? money(p.price) : '⚠️ ' + esc(t('price'))} · ${esc(t('stockLeft'))}: ${p.stock || 0}</span></div>
         <button class="icon-btn" data-act="adproduct" data-val="${esc(p.id)}" style="width:30px;height:30px">${ic('pen')}</button>
         <button class="icon-btn" data-act="addelproduct" data-val="${esc(p.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
@@ -221,7 +221,7 @@ function receiptSrc(o) {
       <h2>${esc(t('images'))}</h2>
       <div class="ios-group" style="padding:14px">
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          ${(p.images || []).map((im, i) => `<div style="position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:#EFEDE8"><img src="${esc(im)}" style="width:100%;height:100%;object-fit:cover"><button data-act="adimgdel" data-val="${i}" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:grid;place-items:center">✕</button></div>`).join('')}
+          ${(p.images || []).map((im, i) => `<div style="position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;background:#EFEDE8"><img src="${esc(msrc(im))}" style="width:100%;height:100%;object-fit:cover"><button data-act="adimgdel" data-val="${i}" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:grid;place-items:center">✕</button></div>`).join('')}
           <label class="upload" style="width:72px;height:72px;display:grid;place-items:center;padding:0;border-radius:12px;font-size:24px;color:var(--tint);background:rgba(118,118,128,.08);border:0">${ic('plus')}<input type="file" accept="image/*" id="pimg" style="display:none"></label>
         </div>
       </div>
@@ -230,9 +230,11 @@ function receiptSrc(o) {
     <div class="ios-sec">
       <h2>🎬 ${esc(t('video'))}</h2>
       <div class="ios-group" style="padding:14px">
+        <label class="btn ghost sm wide" style="margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px">${ic('plus')}📱 Galereyadan video yuklash<input type="file" accept="video/*" id="pvid" style="display:none"></label>
+        <div class="small muted" style="margin-bottom:10px">Telefondan video tanlang (19 MB gacha) yoki pastga havola qo'ying.</div>
         <div class="field" style="margin-bottom:0"><label>MP4 / WebM URL</label><input class="input" data-model="admin.editing.video_url" value="${esc(p.video_url || '')}" placeholder="https://.../video.mp4"></div>
         <div class="small muted" style="margin-top:8px">${esc(t('videoHint'))}</div>
-        ${p.video_url ? `<video src="${esc(p.video_url)}" controls playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>` : ''}
+        ${p.video_url ? `<video src="${esc(msrc(p.video_url))}" controls playsinline style="width:100%;border-radius:12px;margin-top:10px;background:#000"></video>` : ''}
       </div>
     </div>
 
@@ -270,7 +272,8 @@ function receiptSrc(o) {
     return `<button class="btn wide" style="margin-bottom:18px" data-act="adnewbanner">${ic('plus')}${esc(t('banners'))}</button>
     <div class="ios-group">
       ${A.banners.map((b) => `<div class="ios-row has-ico">
-        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px">${b.image ? `<img src="${esc(b.image)}">` : rugArt({})}</div>
+        <div class="thumb-mini" style="width:44px;height:44px;border-radius:10px">${b.image ? `<img src="${esc(msrc(b.image))}">` : rugArt({})}</div>
+        <label class="icon-btn" style="width:30px;height:30px;cursor:pointer">${ic('plus')}<input type="file" accept="image/*" data-bimg="${esc(b.id)}" style="display:none"></label>
         <div class="t" data-act="adbanner" data-val="${esc(b.id)}"><b>${esc(b.title_uz || '')}</b><span>${esc(b.subtitle_uz || '')}</span></div>
         <button class="icon-btn" data-act="adbanner" data-val="${esc(b.id)}" style="width:30px;height:30px">${ic('pen')}</button>
         <button class="icon-btn" data-act="addelbanner" data-val="${esc(b.id)}" style="width:30px;height:30px;color:#FF3B30">${ic('trash')}</button>
@@ -459,9 +462,38 @@ function receiptSrc(o) {
     afterRender() {
       const pi = document.querySelector('#pimg');
       if (pi) pi.onchange = async (e) => {
-        const d = await compressImage(e.target.files[0], 900, 0.72);
-        if (d) { A.editing = A.editing || {}; A.editing.images = (A.editing.images || []).concat([d]).slice(0, 6); render(); }
+        const f = e.target.files[0];
+        if (!f) return;
+        toast('⏳ ...');
+        let src = await uploadMedia(f, 'photo');
+        if (!src) src = await compressImage(f, 900, 0.72);
+        if (src) { A.editing = A.editing || {}; A.editing.images = (A.editing.images || []).concat([src]).slice(0, 6); render(); toast('✓'); }
+        else toast(t('error'), true);
       };
+      const pv = document.querySelector('#pvid');
+      if (pv) pv.onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        if (f.size > 19 * 1024 * 1024) { toast('Video 19 MB dan katta. Qisqaroq video tanlang.', true); return; }
+        toast('⏳ video yuklanmoqda...');
+        const ref = await uploadMedia(f, 'video');
+        if (!ref) { toast(t('error'), true); return; }
+        A.editing = A.editing || {};
+        A.editing.video_url = ref;
+        render(); toast('✓');
+      };
+      document.querySelectorAll('[data-bimg]').forEach((inp) => {
+        inp.onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          toast('⏳ ...');
+          const ref = await uploadMedia(f, 'photo');
+          if (!ref) { toast(t('error'), true); return; }
+          const b = (A.banners || []).find((x) => x.id === inp.getAttribute('data-bimg')) || {};
+          await api('adminBannerSave', { banner: Object.assign({}, b, { image: ref }) });
+          load('banners');
+        };
+      });
     },
   };
 
