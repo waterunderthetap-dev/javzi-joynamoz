@@ -147,8 +147,8 @@ a{color:var(--green);text-decoration:none}
 .icon-btn.on svg{fill:currentColor}
 .badge{
   position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;
-  border-radius:9px;background:var(--sale);color:#fff;font-size:10.5px;font-weight:700;
-  display:grid;place-items:center;font-style:normal;border:2px solid var(--card);box-shadow:0 2px 6px rgba(229,72,77,.4);
+  border-radius:9px;background:var(--gold);color:#231a06;font-size:10.5px;font-weight:800;
+  display:grid;place-items:center;font-style:normal;border:2px solid var(--card);box-shadow:0 2px 8px rgba(201,162,75,.38);
 }
 
 /* ---------- search ---------- */
@@ -686,7 +686,7 @@ body::before{
 .icon-btn svg{width:18px;height:18px;stroke-width:1.9}
 .icon-btn:active{background:rgba(118,118,128,.22);transform:scale(.94)}
 .icon-btn.on{background:rgba(255,59,48,.12);color:#FF3B30}
-.badge{top:-3px;right:-3px;border-color:var(--card);background:#FF3B30;font-size:10px;font-weight:600;height:16px;min-width:16px}
+.badge{top:-3px;right:-3px;border-color:var(--card);background:var(--gold);color:#231a06;font-size:10px;font-weight:800;height:16px;min-width:16px;box-shadow:0 2px 8px rgba(201,162,75,.4)}
 
 /* ---------- page head (large title) ---------- */
 .page-head{padding:8px 0 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -1092,3 +1092,7 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
   color:var(--ink);border:1px solid rgba(201,162,75,.42);cursor:pointer;
 }
 .promostrip.gold .cd{color:var(--gold);font-weight:700;letter-spacing:.06em}
+
+/* locked row icon */
+.lockic{display:grid;place-items:center;width:20px;height:20px;color:var(--muted);opacity:.55}
+.lockic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

@@ -30,6 +30,7 @@ const ICO = {
   user: '<circle cx="12" cy="8.2" r="3.4"/><path d="M5 20c1.4-3.8 3.9-5.4 7-5.4s5.6 1.6 7 5.4"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   chev: '<path d="M9 6l6 6-6 6"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
   star: '<path d="M12 4l2.4 5.1 5.6.8-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6L4 9.9l5.6-.8z"/>',
   filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -216,18 +217,18 @@ const payName = (s) => t('pay_' + (s || 'unpaid')) || s;
 Object.assign(T.uz, {
   giftTitle: "Sovg'a", giftWrap: "Sovg'a qog'ozi va lenta", giftText: "Tabrik matni", giftTextPh: "Masalan: To'yga sovg'a, baxt tilaymiz!",
   points: 'Bonus ballar', usePoints: 'Ballarni ishlatish', pointsAvail: 'Mavjud', myPoints: 'Bonuslarim',
-  bundle: '2+ dona chegirma', refTitle: "Do'stni taklif qilish", refHint: "Do'st birinchi buyurtma qilsa, ikkalangizga 10 000 ball",
+  bundle: '2+ dona chegirma', refTitle: "Do'stni taklif qilish", refHint: "Taklif qiling — ikkalangizga 10 000 ball",
   refCopy: 'Havolani nusxalash', birthday: "Tug'ilgan kun", birthdayHint: "Shu kuni sovg'a va chegirma yuboramiz",
   firstOrder: 'Birinchi buyurtmaga −10%', promoEnds: 'Tugashiga', pointsEarned: 'Ball qo\'shiladi', giftLabel: "Sovg'a uchun",
-  birthdaySaved: 'Saqlandi', ball: 'ball', copyDone: 'Nusxalandi',
+  birthdaySaved: 'Saqlandi', ball: 'ball', copyDone: 'Nusxalandi', bdLocked: "O'zgartirib bo'lmaydi", bdBad: "Sana noto'g'ri. TT.OO.YYYY",
 });
 Object.assign(T.ru, {
   giftTitle: 'Подарок', giftWrap: 'Подарочная упаковка и лента', giftText: 'Текст открытки', giftTextPh: 'Например: Подарок на свадьбу, желаем счастья!',
   points: 'Бонусные баллы', usePoints: 'Списать баллы', pointsAvail: 'Доступно', myPoints: 'Мои бонусы',
-  bundle: 'Скидка от 2 шт', refTitle: 'Пригласить друга', refHint: 'Друг сделает первый заказ — обоим по 10 000 баллов',
+  bundle: 'Скидка от 2 шт', refTitle: 'Пригласить друга', refHint: 'Пригласите — обоим по 10 000 баллов',
   refCopy: 'Скопировать ссылку', birthday: 'День рождения', birthdayHint: 'В этот день пришлём подарок и скидку',
   firstOrder: 'Первый заказ −10%', promoEnds: 'До конца', pointsEarned: 'Начислим баллов', giftLabel: 'Для подарка',
-  birthdaySaved: 'Сохранено', ball: 'баллов', copyDone: 'Скопировано',
+  birthdaySaved: 'Сохранено', ball: 'баллов', copyDone: 'Скопировано', bdLocked: 'Изменить нельзя', bdBad: 'Неверная дата. ДД.ММ.ГГГГ',
 });
 const PAL = {
   emerald: { a: '#17453A', b: '#0A241C', trim: '#D9B75F', label: { uz: 'Zumrad', ru: 'Изумрудный' } },
@@ -1176,9 +1177,12 @@ views.profile = () => {
       <div class="ios-group">
         <div class="ios-row"><div class="ios-ico gold">${ic('star')}</div>
           <div class="t"><b>${Number(S.bonusPoints != null ? S.bonusPoints : ((S.user && S.user.bonus_points) || 0))} ${esc(t('ball'))}</b><span>${esc(t('pointsAvail'))} · 1 ${esc(t('ball'))} = 1 so'm</span></div></div>
-        <div class="ios-row has-ico" data-act="birthday">
-          <div class="ios-ico red">${ic('gift')}</div>
-          <div class="t"><b>${esc(t('birthday'))}</b><span>${esc((S.user && S.user.birthday) || t('birthdayHint'))}</span></div>${ic('chev', 'chev')}</div>
+        ${(S.user && S.user.birthday)
+          ? `<div class="ios-row"><div class="ios-ico gold">${ic('gift')}</div>
+          <div class="t"><b>${esc(t('birthday'))}</b><span>${esc(S.user.birthday)} · ${esc(t('bdLocked'))}</span></div><span class="lockic">${ic('lock')}</span></div>`
+          : `<div class="ios-row has-ico" data-act="birthday">
+          <div class="ios-ico gold">${ic('gift')}</div>
+          <div class="t"><b>${esc(t('birthday'))}</b><span>${esc(t('birthdayHint'))}</span></div>${ic('chev', 'chev')}</div>`}
         <div class="ios-row has-ico" data-act="copyref">
           <div class="ios-ico teal">${ic('send')}</div>
           <div class="t"><b>${esc(t('refTitle'))}</b><span>${esc(t('refHint'))}</span></div>${ic('chev', 'chev')}</div>
@@ -1710,10 +1714,19 @@ const ACT = {
     }
   },
   birthday: async () => {
-    const v = prompt('TT.OO.YYYY', (S.user && S.user.birthday) || '');
+    if (S.user && S.user.birthday) { toast(t('bdLocked')); return; }
+    const v = String(prompt('TT.OO.YYYY', '') || '').trim();
     if (!v) return;
-    const r = await apiProfile('save', { birthday: v });
-    if (r.ok) { S.user = Object.assign({}, S.user, r.user || { birthday: v }); toast('✓ ' + t('birthdaySaved')); render(); }
+    const m = v.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);
+    if (!m) { toast(t('bdBad'), true); return; }
+    const dd = Number(m[1]), mm = Number(m[2]), yy = Number(m[3]);
+    const dt = new Date(yy, mm - 1, dd);
+    const now = new Date();
+    if (dt.getDate() !== dd || dt.getMonth() !== mm - 1 || yy < 1930 || dt.getTime() > now.getTime()) { toast(t('bdBad'), true); return; }
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = pad(dd) + '.' + pad(mm) + '.' + yy;
+    const r = await apiProfile('save', { birthday: iso });
+    if (r.ok) { S.user = Object.assign({}, S.user, r.user || { birthday: iso }); toast('✓ ' + t('birthdaySaved')); render(); }
     else toast(t('error'), true);
   },
   copyref: () => {
