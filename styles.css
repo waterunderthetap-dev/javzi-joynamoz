@@ -1175,3 +1175,5 @@ html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .page-head h1{color
 .socialblock .soc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .socialblock .soc.tg{background:linear-gradient(135deg,#37B4EC,#1F93D6)}
 .socialblock .soc.ig{background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)}
+
+.iglink{display:none!important}

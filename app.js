@@ -2434,3 +2434,37 @@ boot();
   });
   setTimeout(paint, 1400);
 })();
+
+/* ---------- profile social pair (telegram + instagram) ---------- */
+(function () {
+  const TG = 'https://t.me/javzi_joynamoz';
+  const IG = 'https://www.instagram.com/javzi_joynamoz';
+  const u = function (k, f) { return (window.S && S.settings && S.settings[k]) ? S.settings[k] : f; };
+  const icoTg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex:none"><path d="M21.9 4.3 19 20.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.4 12.6 2.9 11.2c-1-.3-1-1 .2-1.5L20.4 3c.8-.3 1.6.2 1.5 1.3z"/></svg>';
+  const icoIg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>';
+  function mk(href, label, bg, ico) {
+    const a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.style.cssText = 'flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:13px;background:' + bg + ';color:#fff;font-size:13px;font-weight:700;text-decoration:none;line-height:1';
+    a.innerHTML = ico + '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + label + '</span>';
+    return a;
+  }
+  function paint() {
+    document.querySelectorAll('[data-act="support"]').forEach(function (el) {
+      const host = el.parentElement; if (!host || host.querySelector('.igpair')) return;
+      const row = document.createElement('div');
+      row.className = 'igpair';
+      row.style.cssText = 'display:flex;gap:8px;padding:10px 14px';
+      row.appendChild(mk(u('telegram_channel', TG), 'Telegram', 'linear-gradient(135deg,#37B4EC,#1F93D6)', icoTg));
+      row.appendChild(mk(u('instagram', IG), 'Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)', icoIg));
+      host.appendChild(row);
+    });
+  }
+  let tm = 0;
+  const obs = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(paint, 150); });
+  document.addEventListener('DOMContentLoaded', function () {
+    paint();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  setTimeout(paint, 1500);
+})();
