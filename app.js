@@ -4,6 +4,7 @@ const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/function
 const PROFILE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjProfile';
 const SETTINGS_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjSettings';
 const CHAT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjChat';
+const MEDIA_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjMedia';
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
 const PREVIEW_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjPreview';
@@ -348,6 +349,23 @@ async function apiProfile(action, payload) {
 async function apiSettings(action, payload) {
   return post(SETTINGS_URL, Object.assign({ action, initData: getInit() }, payload || {}));
 }
+function msrc(u) {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  if (s.startsWith('tg:')) return MEDIA_URL + '?f=' + encodeURIComponent(s.slice(3));
+  return s;
+}
+async function uploadMedia(file, kind) {
+  try {
+    const fd = new FormData();
+    fd.append('initData', getInit());
+    fd.append('kind', kind || 'photo');
+    fd.append('file', file, file.name || (kind === 'video' ? 'video.mp4' : 'photo.jpg'));
+    const r = await fetch(MEDIA_URL, { method: 'POST', body: fd });
+    const j = await r.json();
+    return j && j.ok ? String(j.ref || '') : '';
+  } catch (e) { return ''; }
+}
 async function apiChat(action, payload) {
   return post(CHAT_URL, Object.assign({ action, initData: getInit() }, payload || {}));
 }
@@ -441,6 +459,14 @@ async function boot() {
       }
     }).catch(() => { });
     try {
+      const qp = new URLSearchParams(location.search);
+      const panel = qp.get('admin') || '';
+      if (S.isAdmin && panel) {
+        S.admin.tab = panel === 'chat' ? 'chat' : (S.admin.tab || 'dash');
+        S.admin.tab_loaded = false;
+        if (qp.get('tid')) S.admin.chatTid = Number(qp.get('tid'));
+        go('admin', {}, false);
+      }
       const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
       if (sp && String(sp).startsWith('p_')) loadProduct(String(sp).slice(2));
       else if (initialHash) {
@@ -536,7 +562,7 @@ function productCard(p) {
   const fav = S.favorites.includes(p.id);
   const first = (p.images && p.images[0]) || '';
   const img = first
-    ? `<img src="${esc(first)}" alt="${esc(p.title_uz || '')}" data-fade loading="lazy" decoding="async" onload="this.classList.add('ld')">`
+    ? `<img src="${esc(msrc(first))}" alt="${esc(p.title_uz || '')}" data-fade loading="lazy" decoding="async" onload="this.classList.add('ld')">`
     : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
   const price = Number(p.price) || 0;
   const old = Number(p.old_price) || 0;
@@ -637,7 +663,7 @@ views.home = () => {
     </div>
 
     ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
-      ${b.image && /\.(mp4|webm|mov)(\?|$)/i.test(b.image) ? `<video class="bg" src="${esc(b.image)}" autoplay muted loop playsinline preload="metadata"></video>` : b.image ? `<img class="bg" src="${esc(b.image)}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      ${b.image && /\.(mp4|webm|mov)(\?|$)/i.test(b.image) ? `<video class="bg" src="${esc(msrc(b.image))}" autoplay muted loop playsinline preload="metadata"></video>` : b.image ? `<img class="bg" src="${esc(msrc(b.image))}" alt="" loading="lazy">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14563F"/><stop offset="1" stop-color="#082A21"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
       <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
 
     ${!S.user ? `<div class="panel" style="display:flex;gap:11px;align-items:center;margin:0 0 16px">
@@ -732,9 +758,9 @@ views.product = () => {
     <div style="height:14px"></div>
     ${skLine('100%')}${skLine('88%')}${skLine('60%')}
   </div>${nav()}`;
-  const imgs = (p.images && p.images.length) ? p.images : null;
+  const imgs = (p.images && p.images.length) ? p.images.map(msrc) : null;
   const idx = Math.min(S.imgIndex, (imgs ? imgs.length : 1) - 1);
-  const vid = p.video_url && String(p.video_url).trim();
+  const vid = p.video_url && String(p.video_url).trim() ? msrc(p.video_url) : '';
   const main = (S.videoOn && vid)
     ? `<video class="pvid" src="${esc(vid)}" ${imgs ? `poster="${esc(imgs[0])}"` : ''} controls autoplay playsinline preload="metadata"></video>`
     : (imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}" data-fade onload="this.classList.add('ld')">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' }));
@@ -888,7 +914,7 @@ views.cart = () => {
     ${!items.length ? emptyState('سلّة', t('emptyCart'), t('emptyCartSub'), t('catalog'), 'catalog') : `
     ${items.map((it) => {
       const p = it.product || {};
-      const im = (p.images && p.images[0]) ? `<img src="${esc(p.images[0])}" alt="">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: it.custom_name || '', font: "'Amiri', serif", template: it.custom_template || 'center' });
+      const im = (p.images && p.images[0]) ? `<img src="${esc(msrc(p.images[0]))}" alt="">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: it.custom_name || '', font: "'Amiri', serif", template: it.custom_template || 'center' });
       return `<div class="ci"><div class="im">${im}</div><div style="flex:1;min-width:0">
         <div class="nm">${esc(p.title_uz || it.custom_name || 'Joynamoz')}</div>
         <div class="meta">${[it.size, it.color ? colorLabel(it.color) : '', it.custom_name ? `${t('nameOnRugShort')}: ${esc(it.custom_name)}` : ''].filter(Boolean).join(' · ') || '—'}</div>
