@@ -111,10 +111,18 @@ function receiptSrc(o) {
         <div class="t"><b>${esc(t('stepAddress'))}</b><span>${esc(o.address_text || '')}</span></div>
       </div>`}
     </div>
+    ${(() => {
+      const c = items.find((x) => x.custom_name);
+      return c ? `<div class="panel" style="margin-bottom:12px;text-align:center">
+      <div class="small muted" style="margin-bottom:8px">🎨 ${esc(t('customerWish'))}</div>
+      <div style="max-width:210px;margin:0 auto">${rugArt({ pal: c.color || 'emerald', name: c.custom_name, font: c.custom_font, template: c.custom_template })}</div>
+      <div class="small" style="margin-top:8px">${esc(c.custom_name)} · ${esc(c.custom_font || '')} · ${esc(c.custom_template || '')}</div>
+    </div>` : '';
+    })()}
     <div class="panel" style="margin-bottom:12px">
       <div class="small muted" style="margin-bottom:8px">${esc(t('orderItems'))}</div>
       ${items.map((it) => `<div style="display:flex;gap:10px;margin-bottom:10px">
-        <div class="thumb-mini">${it.image ? `<img src="${esc(it.image)}">` : rugArt({ pal: 'emerald', name: it.custom_name || '' })}</div>
+        <div class="thumb-mini">${it.image ? `<img src="${esc(it.image)}">` : rugArt({ pal: it.color || 'emerald', name: it.custom_name || '', font: it.custom_font, template: it.custom_template })}</div>
         <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(it.title)}</div>
         <div class="small muted">${[it.size, it.color ? colorLabel(it.color) : '', '×' + it.quantity].filter(Boolean).join(' · ')}</div>
         ${it.custom_name ? `<div class="pill gold" style="margin-top:5px">✒️ ${esc(it.custom_name)} · ${esc(it.custom_font || '')} · ${esc(it.custom_template || '')}</div>` : ''}</div>

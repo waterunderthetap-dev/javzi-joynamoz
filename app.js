@@ -3,6 +3,7 @@ const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/
 const ORDER_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjOrder';
 const RECEIPT_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjReceipt';
 const LIVE_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjLive';
+const PREVIEW_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjPreview';
 const BOT_USER = 'joynamoz_app';
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 
@@ -84,7 +85,7 @@ const T = {
     myLocation: 'Mening joylashuvim', searchAddress: 'Manzilni qidirish', mapHint: 'Xaritada belgini suring',
     comment: 'Izoh', phone: 'Telefon raqam', copyCard: 'Karta raqamini nusxalash', copied: 'Nusxalandi',
     receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
-    receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
+    receiptNote: 'Chekni yuklang, to\'lov 15 daqiqagacha tekshiriladi', customerWish: 'Mijoz xohishi', uploadHint: 'Yuklash uchun bosing', receiptRequired: 'Avval to\'lov chekini yuklang',
     checkHint: 'Chek 15 daqiqa ichida tekshiriladi', verification: 'Tekshirilmoqda', supportAsk: 'Savol bo\'lsa, yordamga yozing',
     commentPh: 'Qo\'shimcha izoh, masalan: telefon qilishsin', addrRequired: 'Manzilni kiriting', phoneRequired: 'Telefon raqamini to\'g\'ri kiriting', registerFirst: 'Avval ro\'yxatdan o\'ting',
     orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
@@ -157,7 +158,7 @@ const T = {
     myLocation: 'Моя геолокация', searchAddress: 'Поиск адреса', mapHint: 'Перетащите метку на карте',
     comment: 'Комментарий', phone: 'Телефон', copyCard: 'Скопировать номер карты', copied: 'Скопировано',
     receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
-    receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
+    receiptNote: 'Загрузите чек, оплата проверяется до 15 минут', customerWish: 'Пожелание клиента', uploadHint: 'Нажмите, чтобы загрузить', receiptRequired: 'Сначала загрузите чек об оплате',
     checkHint: 'Чек проверят в течение 15 минут', verification: 'Проверяется', supportAsk: 'Если есть вопрос, напишите в поддержку',
     commentPh: 'Комментарий, например: позвоните мне', addrRequired: 'Укажите адрес', phoneRequired: 'Введите корректный телефон', registerFirst: 'Сначала зарегистрируйтесь',
     orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
@@ -320,6 +321,45 @@ async function liveApi(action, payload) {
 }
 async function apiOrder(payload) {
   return post(ORDER_URL, Object.assign({ initData: getInit() }, payload || {}));
+}
+async function apiPreview(payload) {
+  try { return await post(PREVIEW_URL, Object.assign({ initData: getInit() }, payload || {})); } catch (e) { return { ok: false }; }
+}
+
+/* Renders the custom rug exactly as it will be made and returns a JPEG data URL */
+async function rugPreviewJpeg(item) {
+  try {
+    const svg = rugArt({
+      pal: item.color || 'emerald',
+      name: item.custom_name || '',
+      font: item.custom_font || undefined,
+      template: item.custom_template || 'center',
+    });
+    const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const img = new Image();
+    img.decoding = 'sync';
+    img.src = src;
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    const W = 640, H = 760;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#121815'); bg.addColorStop(1, '#0B0F0E');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const sc = Math.min((W - 72) / 300, (H - 190) / 340);
+    const dw = 300 * sc, dh = 340 * sc;
+    ctx.drawImage(img, (W - dw) / 2, 46, dw, dh);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F3E3B4';
+    ctx.font = '700 34px -apple-system, "Inter", "Segoe UI", sans-serif';
+    const nm = String(item.custom_name || '').slice(0, 24);
+    ctx.fillText(nm, W / 2, H - 74);
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.font = '500 20px -apple-system, "Inter", "Segoe UI", sans-serif';
+    ctx.fillText([item.title || '', colorLabel(item.color), item.custom_font, item.custom_template].filter(Boolean).join(' · ').slice(0, 60), W / 2, H - 38);
+    return cv.toDataURL('image/jpeg', 0.82);
+  } catch (e) { return ''; }
 }
 function toast(msg, isErr) {
   const el = $('#toast');
@@ -982,6 +1022,14 @@ views.order = () => {
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(o.delivery_price) ? money(o.delivery_price) : t('free')}</span></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(o.total)}</b></div>
     </div>
+    ${(() => {
+      const c = (o.items || []).find((x) => x.custom_name);
+      return c ? `<div class="panel" style="margin-bottom:12px;text-align:center">
+      <div class="small muted" style="margin-bottom:8px">🎨 ${esc(t('customerWish'))}</div>
+      <div style="max-width:190px;margin:0 auto">${rugArt({ pal: c.color || 'emerald', name: c.custom_name, font: c.custom_font, template: c.custom_template })}</div>
+      <div class="small" style="margin-top:8px">${esc(c.custom_name)} · ${esc(c.custom_font || '')} · ${esc(c.custom_template || '')}</div>
+    </div>` : '';
+    })()}
     <div class="panel" style="margin-bottom:12px">
       <div class="small muted">${esc(t('stepAddress'))}</div>
       <div style="font-size:13.5px;margin:4px 0 10px">${esc(addr)}</div>
@@ -1513,6 +1561,7 @@ const ACT = {
     const phone = String(c.phone || (S.user && S.user.phone) || '').replace(/[^\d+]/g, '');
     if (!/^\+?\d{9,15}$/.test(phone)) { toast(t('phoneRequired'), true); return; }
     if (c.payment === 'card' && !c.receipt) { toast(t('receiptRequired'), true); S.checkout.step = 3; render(); return; }
+    const cartSnapshot = (S.cart || []).slice();
     S.checkout.placing = true; render(); haptic('medium');
     if (!S.checkout.token) S.checkout.token = uid();
     const r = await apiOrder({
@@ -1526,6 +1575,12 @@ const ACT = {
       S.cart = []; S.cartCount = 0; S.subtotal = 0; S.cartLoaded = false;
       S.checkout = { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false, showNew: false };
       haptic('heavy');
+      const customItem = cartSnapshot.find((x) => x.custom_name) || cartSnapshot[0];
+      if (customItem && r.order && r.order.id) {
+        rugPreviewJpeg(customItem).then((jpg) => {
+          if (jpg) apiPreview({ order_id: r.order.id, preview: jpg, preview_name: customItem.custom_name || '' });
+        }).catch(() => { });
+      }
       go('success', { order: r.order }, false);
       loadOrders();
     } else {
