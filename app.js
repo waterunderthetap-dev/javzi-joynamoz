@@ -1,0 +1,1329 @@
+/* ================= JAVZI JOYNAMOZ · Mini App ================= */
+const API_URL = 'https://base44.app/api/apps/6a8ebf8be830bf55da9a6047/functions/jjApi';
+const BOT_USER = 'joynamoz_app';
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n) => new Intl.NumberFormat('ru-RU').format(Math.round(Number(n) || 0)).replace(/\u00A0/g, ' ');
+const money = (n) => nf(n) + " so'm";
+const shortMoney = (n) => { const v = Number(n) || 0; if (v >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + ' mln'; if (v >= 1000) return Math.round(v / 1000) + 'k'; return String(v); };
+const dt = (iso) => { try { const d = new Date(iso); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch { return ''; } };
+const uid = () => 'ct' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const haptic = (t = 'light') => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch { } };
+const getInit = () => (tg && tg.initData) || new URLSearchParams(location.search).get('initData') || '';
+
+const ICO = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  cart: '<path d="M4 5h2l2.2 10.5h10.4L21 8H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17.5" cy="19" r="1.4"/>',
+  heart: '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9z"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+  pen: '<path d="M4 20l4.2-1L19 8.2l-3.2-3.2L5 15.8 4 20z"/><path d="M14.6 6.4l3 3"/>',
+  bag: '<path d="M6.5 8h11l1 12h-13l1-12z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
+  user: '<circle cx="12" cy="8.2" r="3.4"/><path d="M5 20c1.4-3.8 3.9-5.4 7-5.4s5.6 1.6 7 5.4"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  star: '<path d="M12 4l2.4 5.1 5.6.8-4.1 3.9 1 5.6-4.9-2.7-4.9 2.7 1-5.6L4 9.9l5.6-.8z"/>',
+  filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  trash: '<path d="M5 7h14M9.5 7V5h5v2M7 7l1 13h8l1-13"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5H6.5A1.5 1.5 0 0 0 5 7v8.5"/>',
+  pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  check: '<path d="M5 13l4 4 10-10"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2m0 12.6v2.2M3.5 12h2.2m12.6 0h2.2M6 6l1.6 1.6m8.8 8.8L18 18m0-12l-1.6 1.6M7.6 16.4L6 18"/>',
+  chart: '<path d="M4 20V10m5.3 10V4m5.4 16v-7m5.3 7V8"/>',
+  send: '<path d="M4 12l16-8-6 16-3-6-7-2z"/>',
+  gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M9 9a2.5 2.5 0 1 1 3-2.4A2.5 2.5 0 1 1 15 9"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  truck: '<path d="M3 7h11v9H3z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18"/>',
+  cash: '<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.4"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8.2v.4"/>',
+  logout: '<path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8"/><path d="M18 12H10m8 0l-3-3m3 3l-3 3"/>',
+};
+const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}">${ICO[n] || ''}</svg>`;
+
+/* ---------- i18n ---------- */
+const T = {
+  uz: {
+    home: 'Bosh sahifa', catalog: 'Katalog', builder: 'Konstruktor', orders: 'Buyurtmalar', profile: 'Profil',
+    search: 'Qidirish', cart: 'Savat', favorites: 'Sevimlilar', language: 'Til', back: 'Orqaga',
+    heroTitle: 'Ismingiz <b>qo\'lda bitilgan</b> joynamoz', heroSub: 'Har bir joynamoz ustaxonada qo\'lda, ismingiz oltin rangda bitiladi. Mukammal sovg\'a.',
+    heroCta: 'O\'z joynamozimni yasash', heroCta2: 'Katalogni ko\'rish',
+    hits: 'Xitlar', new: 'Yangi', sale: 'Chegirma', all: 'Hammasi',
+    makeCustom: 'Ismingiz bilan yasang', makeCustomSub: 'Ism, shrift va naqshni o\'zingiz tanlang',
+    addCart: 'Savatga', buyNow: 'Hoziroq buyurtma', inCart: 'Savatda', outStock: 'Tugagan',
+    size: 'O\'lcham', color: 'Rang', qty: 'Soni', desc: 'Tavsif', reviews: 'Sharhlar', noReviews: 'Hali sharh yo\'q',
+    solderNote: 'Ism qo\'lda, payavon (payalnik) bilan bitiladi. Yozuv rangi oltin rangda (bu rang, haqiqiy oltin emas).',
+    days: 'Tayyorlash muddati', daysUnit: 'kun', material: 'Material', stockLeft: 'Omborda', pcs: 'dona',
+    related: 'O\'xshash mahsulotlar', share: 'Ulashish',
+    emptyCart: 'Savat bo\'sh', emptyCartSub: 'Katalogdan yoqqan mahsulotni tanlang yoki ismingiz bilan yasang',
+    emptyOrders: 'Buyurtma yo\'q', emptyOrdersSub: 'Birinchi buyurtmangizni bering, biz uni qo\'lda tayyorlaymiz',
+    emptyFav: 'Sevimlilar bo\'sh', emptyFavSub: 'Yoqqan mahsulotlarga yurakcha bosing',
+    subtotal: 'Mahsulotlar', delivery: 'Yetkazib berish', discount: 'Chegirma', total: 'Jami',
+    promo: 'Promo kod', apply: 'Qo\'llash', promoOk: 'Promo kod qo\'llandi', promoBad: 'Promo kod xato',
+    toCheckout: 'Buyurtmani rasmiylashtirish', clear: 'Tozalash',
+    checkout: 'Rasmiylashtirish', step: 'Qadam', stepAddress: 'Manzil', stepDelivery: 'Yetkazish',
+    stepPayment: 'To\'lov', stepConfirm: 'Tasdiqlash', next: 'Davom etish', placeOrder: 'Buyurtma berish',
+    newAddress: 'Yangi manzil', savedAddresses: 'Saqlangan manzillar', noAddresses: 'Manzil qo\'shilmagan',
+    region: 'Viloyat', city: 'Shahar / tuman', district: 'Mahalla', street: 'Ko\'cha, uy', landmark: 'Mo\'ljal',
+    myLocation: 'Mening joylashuvim', searchAddress: 'Manzilni qidirish', mapHint: 'Xaritada belgini suring',
+    comment: 'Izoh', phone: 'Telefon raqam', copyCard: 'Karta raqamini nusxalash', copied: 'Nusxalandi',
+    receipt: 'To\'lov chekini yuklash', receiptDone: 'Chek yuklandi', payRequisites: 'Rekvizitlar',
+    orderSuccess: 'Buyurtma qabul qilindi', orderSuccessSub: 'Tez orada operator siz bilan bog\'lanadi',
+    myOrders: 'Buyurtmalarim', orderNo: 'Buyurtma raqami', status: 'Holat', repeat: 'Qayta buyurtma', cancel: 'Bekor qilish',
+    cancelConfirm: 'Buyurtmani bekor qilasizmi?', leaveReview: 'Sharh qoldirish', writeReview: 'Sharhingiz',
+    send: 'Yuborish', contactShop: 'Do\'kon bilan bog\'lanish', timeline: 'Buyurtma tarixi',
+    st_new: 'Yangi', st_confirmed: 'Tasdiqlangan', st_making: 'Tayyorlanmoqda', st_ready: 'Tayyor',
+    st_delivering: 'Yetkazilmoqda', st_delivered: 'Yetkazilgan', st_cancelled: 'Bekor qilingan',
+    pay_paid: 'To\'langan', pay_unpaid: 'To\'lanmagan', pay_pending: 'Tekshirilmoqda',
+    profileTitle: 'Profil', myData: 'Ma\'lumotlarim', addresses: 'Manzillarim', support: 'Yordam',
+    about: 'Do\'kon haqida', admin: 'Admin panel', registered: 'Ro\'yxatdan o\'tgan', notRegistered: 'Ro\'yxatdan o\'tmagan',
+    register: 'Ro\'yxatdan o\'tish', registerNow: 'Ro\'yxatdan o\'tish kerak', registerHint: 'Buyurtma berish uchun 3 qadamda ro\'yxatdan o\'ting',
+    step1: 'Ma\'lumotlar', step2: 'Telefon', step3: 'Manzil', firstName: 'Ism', lastName: 'Familiya',
+    sharePhone: 'Raqamni ulashish', phoneHint: 'Raqamni +998 XX XXX XX XX ko\'rinishida kiriting',
+    finish: 'Tugatish', toShop: 'Do\'konga o\'tish', welcome: 'Xush kelibsiz',
+    builderTitle: 'Ismingizni bitamiz', nameOnRug: 'Kovrikdagi ism', font: 'Shrift', template: 'Joylashuv',
+    arabicPhrase: 'Arabcha ibora', arabicOn: 'Qo\'shilgan', arabicOff: 'Yo\'q', rugColor: 'Kovrik rangi',
+    checkName: 'Ismning yozilishini tekshiring. Tayyorlangandan keyin o\'zgartirish mumkin emas.',
+    basePrice: 'Asosiy narx', perChar: 'Har bir harf', arabicExtra: 'Arabcha ibora uchun', nameEmpty: 'Ismni kiriting',
+    loginNeeded: 'Avval ro\'yxatdan o\'ting', goReg: 'Ro\'yxatdan o\'tish',
+    aboutText: 'Javzi Joynamoz, ismingiz bitilgan muborak joynamozlar ustaxonasi. Har bir buyurtma qo\'lda, mehr bilan tayyorlanadi. Yozuv oltin rangda bitiladi.',
+    workingHours: 'Ish vaqti', callUs: 'Qo\'ng\'iroq qilish', writeUs: 'Yozish',
+    allCategories: 'Barcha kategoriyalar', sort: 'Tartib', sortPopular: 'Ommabop', sortCheap: 'Arzon narx',
+    sortExp: 'Qimmat narx', sortNew: 'Yangi', sortRating: 'Reyting', filters: 'Filtrlar', priceFrom: 'Narx dan',
+    priceTo: 'gacha', onlyCustom: 'Faqat ismli', inStock: 'Omborda bor', reset: 'Tozalash', found: 'topildi',
+    nothingFound: 'Hech narsa topilmadi', nothingFoundSub: 'Boshqa so\'z yoki filtr bilan urinib ko\'ring',
+    added: 'Savatga qo\'shildi', saved: 'Saqlandi', error: 'Xatolik', tryAgain: 'Qayta urinish', loading: 'Yuklanmoqda',
+    confirm: 'Tasdiqlash', yes: 'Ha', no: 'Yo\'q', choose: 'Tanlang', optional: 'majburiy emas',
+    orderItems: 'Buyurtma tarkibi', nameOnRugShort: 'Ism', deliveryDays: 'Muddat', orderDate: 'Sana',
+    minOrder: 'Minimal buyurtma', free: 'Bepul', copiedCard: 'Karta raqami nusxalandi',
+    adminPanel: 'Boshqaruv', dashboard: 'Statistika', products: 'Mahsulotlar', categories: 'Kategoriyalar',
+    customers: 'Mijozlar', banners: 'Bannerlar', promos: 'Promo kodlar', settings: 'Sozlamalar', broadcast: 'Xabar yuborish',
+    revenueToday: 'Bugungi tushum', revenueWeek: 'Haftalik tushum', revenueMonth: 'Oylik tushum', ordersToday: 'Bugungi buyurtmalar',
+    newOrders: 'Yangi buyurtmalar', clients: 'Mijozlar', topProducts: 'Top mahsulotlar', lastOrders: 'Oxirgi buyurtmalar',
+    addProduct: 'Mahsulot qo\'shish', editProduct: 'Mahsulotni tahrirlash', titleUz: 'Nomi (uz)', titleRu: 'Nomi (ru)',
+    descUz: 'Tavsif (uz)', descRu: 'Tavsif (ru)', price: 'Narx', oldPrice: 'Eski narx', category: 'Kategoriya',
+    images: 'Rasmlar', addPhoto: 'Rasm qo\'shish', sizes: 'O\'lchamlar', colors: 'Ranglar', active: 'Faol',
+    featured: 'Xit', isNew: 'Yangi', isCustom: 'Ism qo\'shish mumkin', delete: 'O\'chirish', save: 'Saqlash',
+    shopName: 'Do\'kon nomi', supportUsername: 'Yordam username', bankCard: 'Karta raqami', cardHolder: 'Karta egasi',
+    deliveryMethods: 'Yetkazish usullari', paymentMethods: 'To\'lov usullari', admins: 'Adminlar',
+    broadcastText: 'Xabar matni', segment: 'Kimga', segAll: 'Barcha mijozlar', segWith: 'Buyurtma berganlar',
+    segNo: 'Buyurtmasizlar', sendTest: 'O\'zimga sinov', sent: 'Yuborildi', failed: 'Xato',
+    moderate: 'Moderatsiya', approve: 'Tasdiqlash', reject: 'Rad etish', block: 'Bloklash', unblock: 'Blokdan chiqarish',
+    blocked: 'Bloklangan', spent: 'Xarid summasi', ordersCount: 'Buyurtmalar', noAccess: 'Ruxsat yo\'q',
+    basePriceField: 'Asosiy narx (konstruktor)', perCharField: 'Har bir harf narxi', arabicField: 'Arabcha ibora narxi',
+    maxLen: 'Maksimal uzunlik', fonts: 'Shriftlar', templates: 'Shablonlar', hidden: 'Yashirilgan',
+  },
+  ru: {
+    home: 'Главная', catalog: 'Каталог', builder: 'Конструктор', orders: 'Заказы', profile: 'Профиль',
+    search: 'Поиск', cart: 'Корзина', favorites: 'Избранное', language: 'Язык', back: 'Назад',
+    heroTitle: 'Коврик с вашим <b>именем вручную</b>', heroSub: 'Каждый коврик выжигается вручную, имя золотого цвета. Идеальный подарок.',
+    heroCta: 'Создать свой коврик', heroCta2: 'Смотреть каталог',
+    hits: 'Хиты', new: 'Новинки', sale: 'Скидки', all: 'Все',
+    makeCustom: 'Создайте со своим именем', makeCustomSub: 'Выберите имя, шрифт и узор сами',
+    addCart: 'В корзину', buyNow: 'Заказать сразу', inCart: 'В корзине', outStock: 'Нет в наличии',
+    size: 'Размер', color: 'Цвет', qty: 'Кол-во', desc: 'Описание', reviews: 'Отзывы', noReviews: 'Отзывов пока нет',
+    solderNote: 'Имя наносится вручную паяльником. Цвет надписи золотой (это цвет, не настоящее золото).',
+    days: 'Срок изготовления', daysUnit: 'дн.', material: 'Материал', stockLeft: 'В наличии', pcs: 'шт',
+    related: 'Похожие товары', share: 'Поделиться',
+    emptyCart: 'Корзина пуста', emptyCartSub: 'Выберите товар из каталога или создайте коврик со своим именем',
+    emptyOrders: 'Заказов нет', emptyOrdersSub: 'Сделайте первый заказ, мы изготовим его вручную',
+    emptyFav: 'В избранном пусто', emptyFavSub: 'Нажимайте на сердечко у понравившихся товаров',
+    subtotal: 'Товары', delivery: 'Доставка', discount: 'Скидка', total: 'Итого',
+    promo: 'Промокод', apply: 'Применить', promoOk: 'Промокод применён', promoBad: 'Промокод неверный',
+    toCheckout: 'Оформить заказ', clear: 'Очистить',
+    checkout: 'Оформление', step: 'Шаг', stepAddress: 'Адрес', stepDelivery: 'Доставка',
+    stepPayment: 'Оплата', stepConfirm: 'Подтверждение', next: 'Продолжить', placeOrder: 'Оформить заказ',
+    newAddress: 'Новый адрес', savedAddresses: 'Сохранённые адреса', noAddresses: 'Адресов нет',
+    region: 'Область', city: 'Город / район', district: 'Махалля', street: 'Улица, дом', landmark: 'Ориентир',
+    myLocation: 'Моя геолокация', searchAddress: 'Поиск адреса', mapHint: 'Перетащите метку на карте',
+    comment: 'Комментарий', phone: 'Телефон', copyCard: 'Скопировать номер карты', copied: 'Скопировано',
+    receipt: 'Загрузить чек об оплате', receiptDone: 'Чек загружен', payRequisites: 'Реквизиты',
+    orderSuccess: 'Заказ принят', orderSuccessSub: 'Оператор скоро свяжется с вами',
+    myOrders: 'Мои заказы', orderNo: 'Номер заказа', status: 'Статус', repeat: 'Повторить заказ', cancel: 'Отменить',
+    cancelConfirm: 'Отменить заказ?', leaveReview: 'Оставить отзыв', writeReview: 'Ваш отзыв',
+    send: 'Отправить', contactShop: 'Связаться с магазином', timeline: 'История заказа',
+    st_new: 'Новый', st_confirmed: 'Подтверждён', st_making: 'В изготовлении', st_ready: 'Готов',
+    st_delivering: 'В доставке', st_delivered: 'Доставлен', st_cancelled: 'Отменён',
+    pay_paid: 'Оплачен', pay_unpaid: 'Не оплачен', pay_pending: 'Проверяется',
+    profileTitle: 'Профиль', myData: 'Мои данные', addresses: 'Мои адреса', support: 'Поддержка',
+    about: 'О магазине', admin: 'Админ панель', registered: 'Зарегистрирован', notRegistered: 'Не зарегистрирован',
+    register: 'Регистрация', registerNow: 'Нужна регистрация', registerHint: 'Пройдите 3 шага, чтобы оформлять заказы',
+    step1: 'Данные', step2: 'Телефон', step3: 'Адрес', firstName: 'Имя', lastName: 'Фамилия',
+    sharePhone: 'Поделиться номером', phoneHint: 'Введите номер в формате +998 XX XXX XX XX',
+    finish: 'Завершить', toShop: 'Перейти в магазин', welcome: 'Добро пожаловать',
+    builderTitle: 'Вышиваем ваше имя', nameOnRug: 'Имя на коврике', font: 'Шрифт', template: 'Расположение',
+    arabicPhrase: 'Арабская фраза', arabicOn: 'Добавлена', arabicOff: 'Нет', rugColor: 'Цвет коврика',
+    checkName: 'Проверьте написание имени. После изготовления изменить его нельзя.',
+    basePrice: 'Базовая цена', perChar: 'За символ', arabicExtra: 'За арабскую вязь', nameEmpty: 'Введите имя',
+    loginNeeded: 'Сначала зарегистрируйтесь', goReg: 'Регистрация',
+    aboutText: 'Javzi Joynamoz, мастерская именных молитвенных ковриков. Каждый заказ изготавливается вручную, с любовью. Надпись выполняется золотым цветом.',
+    workingHours: 'Часы работы', callUs: 'Позвонить', writeUs: 'Написать',
+    allCategories: 'Все категории', sort: 'Сортировка', sortPopular: 'Популярные', sortCheap: 'Дешевле',
+    sortExp: 'Дороже', sortNew: 'Новые', sortRating: 'По рейтингу', filters: 'Фильтры', priceFrom: 'Цена от',
+    priceTo: 'до', onlyCustom: 'Только именные', inStock: 'В наличии', reset: 'Сбросить', found: 'найдено',
+    nothingFound: 'Ничего не найдено', nothingFoundSub: 'Попробуйте другое слово или фильтр',
+    added: 'Добавлено в корзину', saved: 'Сохранено', error: 'Ошибка', tryAgain: 'Повторить', loading: 'Загрузка',
+    confirm: 'Подтвердить', yes: 'Да', no: 'Нет', choose: 'Выберите', optional: 'необязательно',
+    orderItems: 'Состав заказа', nameOnRugShort: 'Имя', deliveryDays: 'Срок', orderDate: 'Дата',
+    minOrder: 'Минимальный заказ', free: 'Бесплатно', copiedCard: 'Номер карты скопирован',
+    adminPanel: 'Управление', dashboard: 'Статистика', products: 'Товары', categories: 'Категории',
+    customers: 'Клиенты', banners: 'Баннеры', promos: 'Промокоды', settings: 'Настройки', broadcast: 'Рассылка',
+    revenueToday: 'Выручка сегодня', revenueWeek: 'Выручка за неделю', revenueMonth: 'Выручка за месяц', ordersToday: 'Заказов сегодня',
+    newOrders: 'Новые заказы', clients: 'Клиенты', topProducts: 'Топ товаров', lastOrders: 'Последние заказы',
+    addProduct: 'Добавить товар', editProduct: 'Редактировать товар', titleUz: 'Название (uz)', titleRu: 'Название (ru)',
+    descUz: 'Описание (uz)', descRu: 'Описание (ru)', price: 'Цена', oldPrice: 'Старая цена', category: 'Категория',
+    images: 'Фото', addPhoto: 'Добавить фото', sizes: 'Размеры', colors: 'Цвета', active: 'Активен',
+    featured: 'Хит', isNew: 'Новинка', isCustom: 'Можно добавить имя', delete: 'Удалить', save: 'Сохранить',
+    shopName: 'Название магазина', supportUsername: 'Username поддержки', bankCard: 'Номер карты', cardHolder: 'Владелец карты',
+    deliveryMethods: 'Способы доставки', paymentMethods: 'Способы оплаты', admins: 'Админы',
+    broadcastText: 'Текст сообщения', segment: 'Кому', segAll: 'Все клиенты', segWith: 'С заказами',
+    segNo: 'Без заказов', sendTest: 'Тест себе', sent: 'Отправлено', failed: 'Ошибок',
+    moderate: 'Модерация', approve: 'Одобрить', reject: 'Отклонить', block: 'Заблокировать', unblock: 'Разблокировать',
+    blocked: 'Заблокирован', spent: 'Сумма покупок', ordersCount: 'Заказы', noAccess: 'Нет доступа',
+    basePriceField: 'Базовая цена (конструктор)', perCharField: 'Цена за символ', arabicField: 'Надбавка за арабику',
+    maxLen: 'Максимальная длина', fonts: 'Шрифты', templates: 'Шаблоны', hidden: 'Скрыт',
+  },
+};
+const t = (k) => (T[S.lang] && T[S.lang][k]) || T.uz[k] || k;
+const statusName = (s) => t('st_' + s) || s;
+const payName = (s) => t('pay_' + (s || 'unpaid')) || s;
+
+/* ---------- rug art ---------- */
+const PAL = {
+  emerald: { a: '#17453A', b: '#0A241C', trim: '#D9B75F', label: { uz: 'Zumrad', ru: 'Изумрудный' } },
+  maroon: { a: '#4A1726', b: '#280B14', trim: '#E0BE72', label: { uz: 'Bordo', ru: 'Бордовый' } },
+  navy: { a: '#152B4C', b: '#0A1730', trim: '#D9B75F', label: { uz: "To'q ko'k", ru: 'Синий' } },
+  cream: { a: '#EFE6D2', b: '#D8C8A6', trim: '#8C6F2E', label: { uz: 'Krem', ru: 'Кремовый' } },
+  black: { a: '#1E1E1E', b: '#0A0A0A', trim: '#D9B75F', label: { uz: 'Qora', ru: 'Чёрный' } },
+  rose: { a: '#4A2430', b: '#2A1119', trim: '#E7A96B', label: { uz: 'Pushti', ru: 'Розовый' } },
+  sand: { a: '#3B3222', b: '#221C12', trim: '#E0BE72', label: { uz: "Qumrang", ru: 'Песочный' } },
+};
+const palOf = (k) => PAL[String(k || '').toLowerCase()] || PAL.emerald;
+const colorLabel = (k) => { const p = PAL[String(k || '').toLowerCase()]; return p ? (p.label[S.lang] || p.label.uz) : String(k || ''); };
+
+function rugArt(o) {
+  o = o || {};
+  const p = palOf(o.pal);
+  const id = 'r' + Math.random().toString(36).slice(2, 9);
+  const name = o.name || '';
+  const font = o.font || "'Amiri', serif";
+  const tpl = o.template || 'center';
+  const arabic = o.arabic || '';
+  const fs = name.length > 11 ? 20 : name.length > 7 ? 24 : 28;
+  const ty = tpl === 'top' ? 128 : tpl === 'bottom' ? 286 : 210;
+  let nameEl = '';
+  if (name) {
+    if (tpl === 'arc') {
+      nameEl = `<path id="${id}p" d="M74 224 Q150 158 226 224" fill="none"/>
+      <text font-family="${font}" font-size="${fs}" font-weight="700" fill="#F6E2A6" text-anchor="middle" filter="url(#${id}g)"><textPath href="#${id}p" startOffset="50%">${esc(name)}</textPath></text>`;
+    } else {
+      nameEl = `<text x="150" y="${ty}" font-family="${font}" font-size="${fs}" font-weight="700" fill="#F6E2A6" text-anchor="middle" filter="url(#${id}g)" letter-spacing="1">${esc(name)}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img">
+  <defs>
+    <linearGradient id="${id}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.a}"/><stop offset="1" stop-color="${p.b}"/></linearGradient>
+    <pattern id="${id}pt" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M18 3 L33 18 L18 33 L3 18 Z" fill="none" stroke="${p.trim}" stroke-opacity=".26"/>
+      <circle cx="18" cy="18" r="2.4" fill="${p.trim}" fill-opacity=".2"/>
+    </pattern>
+    <filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="300" height="340" rx="18" fill="url(#${id}bg)"/>
+  <rect width="300" height="340" rx="18" fill="url(#${id}pt)"/>
+  <rect x="9" y="9" width="282" height="322" rx="13" fill="none" stroke="${p.trim}" stroke-width="2" stroke-opacity=".9"/>
+  <rect x="15" y="15" width="270" height="310" rx="10" fill="none" stroke="${p.trim}" stroke-width=".7" stroke-opacity=".5"/>
+  <path d="M46 320 V142 Q46 74 150 54 Q254 74 254 142 V320" fill="none" stroke="${p.trim}" stroke-width="2" stroke-opacity=".65"/>
+  <path d="M55 320 V145 Q55 83 150 63 Q245 83 245 145 V320" fill="url(#${id}pt)" opacity=".5"/>
+  <g fill="none" stroke="${p.trim}" stroke-width="1.1" stroke-opacity=".8">
+    <path d="M24 24 l12 12 -12 12 -12 -12 z"/><path d="M276 24 l-12 12 12 12 12 -12 z"/>
+    <path d="M24 316 l12 -12 12 12 -12 12 z"/><path d="M276 316 l-12 -12 -12 12 12 12 z"/>
+    <path d="M150 30 l7 8 -7 8 -7 -8 z" fill="${p.trim}" fill-opacity=".5" stroke="none"/>
+  </g>
+  ${nameEl}
+  ${arabic ? `<text x="150" y="${tpl === 'bottom' ? 320 : 308}" font-family="'Amiri', serif" font-size="15" fill="${p.trim}" text-anchor="middle" opacity=".95" direction="rtl">${esc(arabic)}</text>` : ''}
+  <g stroke="${p.trim}" stroke-width="1.6" stroke-opacity=".55">
+    ${Array.from({ length: 13 }).map((_, i) => `<path d="M${30 + i * 20} 326 v8"/>`).join('')}
+  </g>
+</svg>`;
+}
+
+/* ---------- state ---------- */
+const S = {
+  ready: false, route: 'home', params: {}, stack: [], lang: 'uz',
+  settings: {}, categories: [], products: [], banners: [], user: null, isAdmin: false,
+  favorites: [], cartCount: 0, cart: [], subtotal: 0, addresses: [], orders: [],
+  product: null, reviews: [], related: [], imgIndex: 0,
+  catalog: { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false },
+  builder: { name: '', font: 'amiri', template: 'center', arabic: false, pal: 'emerald' },
+  checkout: { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false },
+  reg: { step: 1, first_name: '', last_name: '', phone: '', address: { region: '', city: '', district: '', street: '', landmark: '', lat: 0, lng: 0 } },
+  admin: { tab: 'dash', stats: null, orders: [], products: [], categories: [], promos: [], reviews: [], customers: [], settings: null, order: null, editing: null, loading: false },
+};
+const t_ = t;
+
+/* ---------- api ---------- */
+async function api(action, payload) {
+  const body = Object.assign({ action, initData: getInit() }, payload || {});
+  const res = await fetch(API_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ ok: false, error: 'network' }));
+  return data;
+}
+function toast(msg, isErr) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'on' + (isErr ? ' err' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2600);
+}
+
+/* ---------- boot ---------- */
+async function boot() {
+  try {
+    if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#07130F'); tg.setBackgroundColor('#07130F'); } catch { } }
+    const r = await api('bootstrap');
+    if (!r.ok) throw new Error(r.message || 'load');
+    S.settings = r.settings || {};
+    S.categories = r.categories || [];
+    S.products = r.products || [];
+    S.banners = r.banners || [];
+    S.user = r.user || null;
+    S.isAdmin = !!r.isAdmin;
+    S.favorites = r.favorites || [];
+    S.cartCount = r.cartCount || 0;
+    S.lang = (S.user && S.user.language) || localStorage.getItem('jj_lang') || 'uz';
+    S.ready = true;
+    render();
+    setTimeout(() => { const sp = $('#splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 520); } }, 220);
+  } catch (e) {
+    $('#app').innerHTML = `<div class="screen"><div class="empty"><div class="ar">سبحان الله</div><h3>${esc(t('error'))}</h3><p>${esc(String(e.message || e))}</p><button class="btn" data-act="reboot">${esc(t('tryAgain'))}</button></div></div>`;
+  }
+}
+
+/* ---------- navigation ---------- */
+function go(route, params, push = true) {
+  if (push && S.route !== route) S.stack.push({ route: S.route, params: S.params });
+  S.route = route;
+  S.params = params || {};
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  render();
+}
+function back() {
+  const prev = S.stack.pop();
+  if (prev) { S.route = prev.route; S.params = prev.params; render(); }
+  else go('home', {}, false);
+}
+
+/* ---------- shared components ---------- */
+const cartBadge = () => S.cartCount ? `<i class="badge">${S.cartCount}</i>` : '';
+
+function header(opts) {
+  opts = opts || {};
+  const left = opts.back
+    ? `<button class="icon-btn" data-act="back">${ic('back')}</button>`
+    : `<div class="logo"><div class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#F1D98A" stroke-width="1.4"><path d="M17 6.5a6.5 6.5 0 1 0 0 11 7.5 7.5 0 1 1 0-11z"/><circle cx="19.5" cy="8" r=".9" fill="#F1D98A"/></svg></div>
+        <div><div class="logo-name">Javzi Joynamoz</div><div class="logo-ar ar">جوازي جوينماز</div></div></div>`;
+  const right = opts.right != null ? opts.right : `
+    <button class="icon-btn" data-act="go" data-val="search">${ic('search')}</button>
+    <button class="icon-btn" data-act="go" data-val="favorites">${ic('heart')}</button>
+    <button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>`;
+  return `<div class="hdr">${left}<div class="spacer"></div>${right}</div>`;
+}
+
+function nav() {
+  const items = [
+    ['home', 'home', 'home'], ['catalog', 'grid', 'catalog'], ['builder', 'pen', 'builder'],
+    ['orders', 'bag', 'orders'], ['profile', 'user', 'profile'],
+  ];
+  return `<div class="nav">${items.map(([r, i, k]) => `<button class="nav-i ${S.route === r ? 'on' : ''}" data-act="go" data-val="${r}">${ic(i)}<span>${esc(t(k))}</span></button>`).join('')}</div>`;
+}
+
+function priceBlock(p) {
+  const price = Number(p.price) || 0;
+  const old = Number(p.old_price) || 0;
+  return `<div class="price">${price ? money(price) : `<span class="muted small">${esc(t('price'))}</span>`}${old > price ? `<span class="old">${money(old)}</span>` : ''}</div>`;
+}
+
+function productCard(p) {
+  const fav = S.favorites.includes(p.id);
+  const img = (p.images && p.images[0]) ? `<img src="${esc(p.images[0])}" alt="${esc(p.title_uz || '')}" loading="lazy">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald' });
+  const tag = (Number(p.old_price) || 0) > (Number(p.price) || 0) ? `<span class="tag sale">-${Math.round(100 - (Number(p.price) / Number(p.old_price)) * 100)}%</span>`
+    : p.is_new ? `<span class="tag new">${esc(t('isNew'))}</span>`
+      : p.is_custom ? `<span class="tag">${esc(t('nameOnRugShort'))}</span>` : '';
+  return `<div class="card" data-act="product" data-val="${esc(p.id)}">
+    <div class="thumb">${img}${tag}<button class="fav ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button></div>
+    <div class="body"><div class="nm">${esc(p.title_uz || p.title_ru || '')}</div>${priceBlock(p)}
+      <div class="rate">${ic('star', 'star-ico')}${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'}${p.rating_count ? ` · ${p.rating_count}` : ''}</div>
+    </div></div>`;
+}
+
+function emptyState(icon, title, sub, cta, route) {
+  return `<div class="empty"><div class="ar">${icon}</div><h3>${esc(title)}</h3><p>${esc(sub)}</p>
+    ${cta ? `<button class="btn" data-act="go" data-val="${route || 'catalog'}">${esc(cta)}</button>` : ''}</div>`;
+}
+
+function stPill(status) { return `<span class="st ${esc(status)}">${esc(statusName(status))}</span>`; }
+
+function sheet(html) {
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.dataset.act = 'closesheet';
+  const sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'sheet';
+  sh.innerHTML = `<div class="grab"></div>${html}`;
+  document.body.appendChild(bg); document.body.appendChild(sh);
+}
+function closeSheet() { const b = $('.sheet-bg'); const s = $('#sheet'); if (b) b.remove(); if (s) s.remove(); }
+
+/* ---------- views ---------- */
+const views = {};
+
+views.home = () => {
+  const hits = S.products.filter((p) => p.is_featured && Number(p.price) > 0).slice(0, 4);
+  const news = S.products.filter((p) => p.is_new && Number(p.price) > 0).slice(0, 4);
+  const sales = S.products.filter((p) => Number(p.old_price) > Number(p.price) && Number(p.price) > 0).slice(0, 4);
+  const banners = S.banners.length ? S.banners : [];
+  return `${header()}<div class="screen">
+    <div class="hero">
+      <svg class="hero-arch" viewBox="0 0 200 220" fill="none">
+        <path d="M20 220V96c0-40 36-72 80-72s80 32 80 72v124" stroke="#C9A24B" stroke-opacity=".45" stroke-width="1.5"/>
+        <path d="M34 220V99c0-34 30-61 66-61s66 27 66 61v121" stroke="#C9A24B" stroke-opacity=".22" stroke-width="1"/>
+        <circle cx="100" cy="60" r="6" fill="#F1D98A" fill-opacity=".5"/>
+      </svg>
+      <div class="ar ar-big">بسم الله الرحمن الرحيم</div>
+      <h1>${t('heroTitle')}</h1>
+      <p>${esc(t('heroSub'))}</p>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('heroCta'))}</button>
+      </div>
+    </div>
+    ${!S.user ? `<div class="panel" style="margin-bottom:16px;display:flex;gap:12px;align-items:center">
+      <div style="font-size:22px">🔐</div>
+      <div style="flex:1"><b style="font-size:13.5px">${esc(t('registerNow'))}</b><div class="small muted">${esc(t('registerHint'))}</div></div>
+      <button class="btn sm" data-act="go" data-val="register">${esc(t('register'))}</button></div>` : ''}
+    ${banners.length ? `<div class="banner-row">${banners.map((b) => `<div class="banner" data-act="${b.link_type === 'product' ? 'product' : 'go'}" data-val="${esc(b.link_type === 'product' ? b.link_value : (b.link_type === 'builder' ? 'builder' : 'catalog'))}">
+      ${b.image ? `<img class="bg" src="${esc(b.image)}" alt="">` : `<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none"><defs><linearGradient id="bg${esc(b.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#143A2E"/><stop offset="1" stop-color="#0A1D17"/></linearGradient></defs><rect width="400" height="200" fill="url(#bg${esc(b.id)})"/><g stroke="#C9A24B" stroke-opacity=".3" fill="none"><path d="M300 20l40 40-40 40-40-40z"/><path d="M300 120l30 30-30 30-30-30z"/><circle cx="80" cy="150" r="50"/></g></svg>`}
+      <div class="veil"></div><div><h3>${esc(b.title_uz || '')}</h3><p>${esc(b.subtitle_uz || '')}</p></div></div>`).join('')}</div>` : ''}
+    <div class="sec">
+      <div class="sec-head"><h2>${esc(t('catalog'))}</h2><span class="ar">صلاة</span></div>
+      <div class="cat-row">
+        <button class="cat" data-act="go" data-val="catalog"><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
+        ${S.categories.map((c) => `<button class="cat" data-act="catgo" data-val="${esc(c.id)}"><span class="ico">${esc(c.icon || '🕌')}</span><span class="nm">${esc(c.name_uz || '')}</span></button>`).join('')}
+      </div>
+    </div>
+    ${hits.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('hits'))}</h2><button class="more" data-act="go" data-val="catalog">${esc(t('all'))} →</button></div><div class="grid">${hits.map(productCard).join('')}</div></div>` : ''}
+    <div class="sec"><div class="panel" style="text-align:center;background:linear-gradient(160deg,#143A2E,#0A1D17);border-color:var(--line)">
+      <div class="ar" style="font-size:22px;color:var(--gold-2);margin-bottom:6px">اطلب الآن</div>
+      <h3 style="margin:0 0 6px;font-size:16px">${esc(t('makeCustom'))}</h3>
+      <p class="small muted" style="margin:0 0 14px">${esc(t('makeCustomSub'))}</p>
+      <button class="btn" data-act="go" data-val="builder">${ic('pen')}${esc(t('builder'))}</button>
+    </div></div>
+    ${news.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('new'))}</h2></div><div class="grid">${news.map(productCard).join('')}</div></div>` : ''}
+    ${sales.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('sale'))}</h2></div><div class="grid">${sales.map(productCard).join('')}</div></div>` : ''}
+    <div class="gold-line"></div>
+    <div class="center small muted" style="padding-bottom:8px">
+      <div class="ar" style="font-size:15px;color:var(--gold-3);margin-bottom:6px">مرحباً بكم</div>
+      ${esc(S.settings.shop_name || 'Javzi Joynamoz')} · ${esc(S.settings.working_hours || '')}
+    </div>
+  </div>${nav()}`;
+};
+
+views.search = () => views.catalog();
+
+views.catalog = () => {
+  const c = S.catalog;
+  let list = S.products.filter((p) => Number(p.price) > 0 || p.is_custom);
+  list = list.filter((p) => Number(p.price) > 0);
+  if (c.cat) list = list.filter((p) => p.category_id === c.cat);
+  if (c.q) { const q = c.q.toLowerCase(); list = list.filter((p) => `${p.title_uz} ${p.title_ru} ${p.desc_uz || ''}`.toLowerCase().includes(q)); }
+  if (c.min) list = list.filter((p) => Number(p.price) >= Number(c.min));
+  if (c.max) list = list.filter((p) => Number(p.price) <= Number(c.max));
+  if (c.onlyCustom) list = list.filter((p) => p.is_custom);
+  if (c.inStock) list = list.filter((p) => Number(p.stock || 0) > 0);
+  const sorters = {
+    popular: (a, b) => (Number(b.is_featured) - Number(a.is_featured)) || (Number(b.rating_count || 0) - Number(a.rating_count || 0)),
+    cheap: (a, b) => Number(a.price) - Number(b.price),
+    exp: (a, b) => Number(b.price) - Number(a.price),
+    new: (a, b) => String(b.created_date || '').localeCompare(String(a.created_date || '')),
+    rating: (a, b) => Number(b.rating_avg || 0) - Number(a.rating_avg || 0),
+  };
+  list = list.slice().sort(sorters[c.sort] || sorters.popular);
+  const sorts = [['popular', 'sortPopular'], ['cheap', 'sortCheap'], ['exp', 'sortExp'], ['new', 'sortNew'], ['rating', 'sortRating']];
+  return `${header({ right: `<button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
+  <div class="screen">
+    <div class="field" style="margin-bottom:10px"><div style="position:relative">
+      <input class="input" id="q" data-model="catalog.q" value="${esc(c.q)}" placeholder="${esc(t('search'))}" style="padding-left:44px" autocomplete="off">
+      <div style="position:absolute;left:14px;top:15px;opacity:.55;width:20px;height:20px">${ic('search')}</div>
+    </div></div>
+    <div class="cat-row" style="margin-bottom:6px">
+      <button class="cat ${!c.cat ? 'on' : ''}" data-act="catgo" data-val=""><span class="ico">🕌</span><span class="nm">${esc(t('all'))}</span></button>
+      ${S.categories.map((x) => `<button class="cat ${c.cat === x.id ? 'on' : ''}" data-act="catgo" data-val="${esc(x.id)}"><span class="ico">${esc(x.icon || '🕌')}</span><span class="nm">${esc(x.name_uz || '')}</span></button>`).join('')}
+    </div>
+    <div class="tabs">
+      ${sorts.map(([k, lbl]) => `<button class="tab ${c.sort === k ? 'on' : ''}" data-act="sort" data-val="${k}">${esc(t(lbl))}</button>`).join('')}
+      <button class="tab ${c.showFilters ? 'on' : ''}" data-act="togglefilters">${ic('filter')} ${esc(t('filters'))}</button>
+    </div>
+    ${c.showFilters ? `<div class="panel" style="margin-bottom:14px">
+      <div class="row" style="margin-bottom:10px">
+        <div><label class="small muted">${esc(t('priceFrom'))}</label><input class="input" type="number" inputmode="numeric" data-model="catalog.min" value="${esc(c.min)}" placeholder="0"></div>
+        <div><label class="small muted">${esc(t('priceTo'))}</label><input class="input" type="number" inputmode="numeric" data-model="catalog.max" value="${esc(c.max)}" placeholder="999999"></div>
+      </div>
+      <div class="chips" style="margin-bottom:12px">
+        <button class="chip ${c.onlyCustom ? 'on' : ''}" data-act="togflag" data-val="onlyCustom">✒️ ${esc(t('onlyCustom'))}</button>
+        <button class="chip ${c.inStock ? 'on' : ''}" data-act="togflag" data-val="inStock">📦 ${esc(t('inStock'))}</button>
+      </div>
+      <button class="btn ghost sm" data-act="resetfilters" style="width:100%">${esc(t('reset'))}</button>
+    </div>` : ''}
+    <div class="small muted" style="margin-bottom:10px">${list.length} ${esc(t('found'))}</div>
+    ${list.length ? `<div class="grid">${list.map(productCard).join('')}</div>`
+      : emptyState('لا يوجد', t('nothingFound'), t('nothingFoundSub'), t('reset'), 'catalog')}
+  </div>${nav()}`;
+};
+
+views.product = () => {
+  const p = S.product;
+  if (!p) return `${header({ back: true })}<div class="screen">${emptyState('...', t('loading'), '')}</div>`;
+  const imgs = (p.images && p.images.length) ? p.images : null;
+  const idx = Math.min(S.imgIndex, (imgs ? imgs.length : 1) - 1);
+  const main = imgs ? `<img src="${esc(imgs[idx])}" alt="${esc(p.title_uz || '')}">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: '', template: 'center' });
+  const sel = S.params.sel || {};
+  const sizes = p.sizes || [];
+  const colors = p.colors || [];
+  const size = sel.size || sizes[0] || '';
+  const color = sel.color || colors[0] || '';
+  const qty = sel.qty || 1;
+  const fav = S.favorites.includes(p.id);
+  const canBuy = Number(p.stock || 0) > 0 || p.stock == null;
+  return `${header({ back: true, right: `<button class="icon-btn ${fav ? 'on' : ''}" data-act="fav" data-val="${esc(p.id)}">${ic('heart')}</button><button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
+  <div class="screen" style="padding-bottom:110px">
+    <div class="gallery">
+      <div class="main">${main}</div>
+      ${imgs && imgs.length > 1 ? `<div class="dots">${imgs.map((_, i) => `<i class="${i === idx ? 'on' : ''}" data-act="img" data-val="${i}"></i>`).join('')}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${p.is_custom ? `<span class="pill gold">✒️ ${esc(t('nameOnRugShort'))}</span>` : ''}
+      ${p.is_featured ? `<span class="pill">🔥 ${esc(t('featured'))}</span>` : ''}
+      ${Number(p.old_price) > Number(p.price) ? `<span class="pill">${esc(t('sale'))}</span>` : ''}
+    </div>
+    <h1 style="font-size:21px;line-height:1.28;margin:0 0 8px">${esc(p.title_uz || '')}</h1>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="price-big">${Number(p.price) ? money(p.price) : t('price')}</div>
+      ${Number(p.old_price) > Number(p.price) ? `<div class="muted" style="text-decoration:line-through">${money(p.old_price)}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+      <div class="pill">⭐ ${Number(p.rating_avg || 0) ? Number(p.rating_avg).toFixed(1) : '5.0'} · ${Number(p.rating_count || 0)} ${esc(t('reviews'))}</div>
+      ${p.production_days ? `<div class="pill">${ic('clock')} ${p.production_days} ${esc(t('daysUnit'))}</div>` : ''}
+      ${Number(p.stock || 0) > 0 ? `<div class="pill">📦 ${p.stock} ${esc(t('pcs'))}</div>` : ''}
+    </div>
+    <div class="note"><span class="i">✒️</span><div>${esc(t('solderNote'))}</div></div>
+    ${sizes.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:14px">${esc(t('size'))}</h2></div><div class="chips">${sizes.map((s) => `<button class="chip ${size === s ? 'on' : ''}" data-act="sel" data-val="size:${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : ''}
+    ${colors.length ? `<div class="sec"><div class="sec-head"><h2 style="font-size:14px">${esc(t('color'))}</h2></div><div class="chips">${colors.map((s) => `<button class="chip ${color === s ? 'on' : ''}" data-act="sel" data-val="color:${esc(s)}" style="display:flex;align-items:center;gap:7px"><span style="width:13px;height:13px;border-radius:50%;background:${palOf(s).a};border:1px solid ${palOf(s).trim}"></span>${esc(colorLabel(s))}</button>`).join('')}</div></div>` : ''}
+    <div class="sec" style="display:flex;align-items:center;gap:14px">
+      <div class="sec-head" style="margin:0"><h2 style="font-size:14px">${esc(t('qty'))}</h2></div>
+      <div class="qty" style="margin-left:auto"><button data-act="qty" data-val="-1">−</button><span>${qty}</span><button data-act="qty" data-val="1">+</button></div>
+    </div>
+    ${p.desc_uz ? `<div class="sec"><div class="sec-head"><h2>${esc(t('desc'))}</h2></div><p class="muted" style="font-size:13.5px;line-height:1.6;margin:0">${esc(p.desc_uz)}</p></div>` : ''}
+    ${p.material ? `<div class="sec"><div class="pill">${esc(t('material'))}: ${esc(p.material)}</div></div>` : ''}
+    ${p.is_custom ? `<div class="sec"><button class="btn dark" data-act="go" data-val="builder">${ic('pen')}${esc(t('makeCustom'))}</button></div>` : ''}
+    <div class="sec"><div class="sec-head"><h2>${esc(t('reviews'))}</h2></div>
+      ${S.reviews.length ? S.reviews.map((r) => `<div class="rev"><div class="av">${esc((r.user_name || 'M').slice(0, 1).toUpperCase())}</div>
+        <div style="flex:1"><div style="display:flex;justify-content:space-between"><b style="font-size:13px">${esc(r.user_name || 'Mijoz')}</b><span class="stars">${'★'.repeat(r.rating || 5)}${'☆'.repeat(5 - (r.rating || 5))}</span></div>
+        <div class="small muted" style="margin-top:3px">${esc(r.text || '')}</div><div class="small" style="color:var(--muted-2);margin-top:4px">${dt(r.created_date)}</div></div></div>`).join('')
+        : `<div class="small muted">${esc(t('noReviews'))}</div>`}
+      <button class="btn ghost sm" style="width:100%;margin-top:14px" data-act="review" data-val="${esc(p.id)}">${ic('star')}${esc(t('leaveReview'))}</button>
+    </div>
+    ${S.related.length ? `<div class="sec"><div class="sec-head"><h2>${esc(t('related'))}</h2></div><div class="grid">${S.related.map(productCard).join('')}</div></div>` : ''}
+  </div>
+  <div class="cta">
+    <button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="share" data-val="${esc(p.id)}">${ic('send')}</button>
+    <button class="btn" data-act="addcart" data-val="${esc(p.id)}" ${canBuy ? '' : 'disabled'}>${ic('cart')}${canBuy ? esc(t('addCart')) : esc(t('outStock'))}</button>
+  </div>${nav()}`;
+};
+
+views.builder = () => {
+  const cfg = (() => { try { return JSON.parse(S.settings.custom || '{}'); } catch { return {}; } })();
+  const fonts = cfg.fonts || [{ id: 'amiri', name: 'Amiri', family: "'Amiri', serif" }];
+  const templates = cfg.templates || [{ id: 'center', name_uz: "O'rtada" }];
+  const b = S.builder;
+  const font = fonts.find((f) => f.id === b.font) || fonts[0];
+  const len = [...b.name].length;
+  const price = Number(cfg.base_price || 0) + len * Number(cfg.price_per_char || 0) + (b.arabic ? Number(cfg.arabic_extra || 0) : 0);
+  return `${header({ right: `<button class="icon-btn" data-act="go" data-val="cart">${ic('cart')}${cartBadge()}</button>` })}
+  <div class="screen" style="padding-bottom:110px">
+    <div class="sec-head"><h2>${esc(t('builderTitle'))}</h2><span class="ar">اطلب الآن</span></div>
+    <div id="rug-preview" style="border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px">
+      ${rugArt({ pal: b.pal, name: b.name || '', font: font.family, template: b.template, arabic: b.arabic ? 'بسم الله الرحمن الرحيم' : '' })}
+    </div>
+    <div class="field"><label>${esc(t('nameOnRug'))}</label>
+      <input class="input" id="bname" data-model="builder.name" maxlength="${Number(cfg.max_len || 16)}" value="${esc(b.name)}" placeholder="${esc(t('nameEmpty'))}" autocomplete="off" style="text-align:center;font-size:18px;letter-spacing:1px">
+      <div class="small muted" style="margin-top:6px">${len}/${Number(cfg.max_len || 16)}</div>
+    </div>
+    <div class="field"><label>${esc(t('font'))}</label>
+      <div class="chips">${fonts.map((f) => `<button class="chip ${b.font === f.id ? 'on' : ''}" data-act="bfont" data-val="${esc(f.id)}" style="font-family:${esc(f.family)};font-size:15px">${esc(b.name || f.name)}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>${esc(t('template'))}</label>
+      <div class="chips">${templates.map((x) => `<button class="chip ${b.template === x.id ? 'on' : ''}" data-act="btpl" data-val="${esc(x.id)}">${esc(x.name_uz || '')}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>${esc(t('rugColor'))}</label>
+      <div class="chips">${Object.keys(PAL).map((k) => `<button class="chip ${b.pal === k ? 'on' : ''}" data-act="bpal" data-val="${k}" style="display:flex;align-items:center;gap:7px"><span style="width:13px;height:13px;border-radius:50%;background:${PAL[k].a};border:1px solid ${PAL[k].trim}"></span>${esc(colorLabel(k))}</button>`).join('')}</div>
+    </div>
+    <div class="switch"><div><div class="lbl">${esc(t('arabicPhrase'))}</div><div class="small muted ar" style="font-size:15px">بسم الله الرحمن الرحيم</div></div>
+      <button class="tgl ${b.arabic ? 'on' : ''}" data-act="barabic"></button></div>
+    <div class="panel" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('basePrice'))}</span><span>${money(cfg.base_price || 0)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('perChar'))} × ${len}</span><span>${money(len * Number(cfg.price_per_char || 0))}</span></div>
+      ${b.arabic ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('arabicExtra'))}</span><span>${money(cfg.arabic_extra || 0)}</span></div>` : ''}
+      <div class="divider" style="margin:10px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b id="bprice" class="price-big" style="font-size:20px">${money(price)}</b></div>
+    </div>
+    <div class="note" style="margin-top:14px"><span class="i">⚠️</span><div>${esc(t('checkName'))}</div></div>
+  </div>
+  <div class="cta"><button class="btn" data-act="builderadd" ${b.name ? '' : 'disabled'}>${ic('cart')}${esc(t('addCart'))}</button></div>${nav()}`;
+};
+
+views.cart = () => {
+  const items = S.cart;
+  const c = S.checkout;
+  const sub = S.subtotal;
+  const disc = c.discount || 0;
+  return `${header({ back: true, right: `<button class="icon-btn" data-act="clear">${ic('trash')}</button>` })}
+  <div class="screen">
+    <div class="sec-head"><h2>${esc(t('cart'))}</h2><span class="ar">سلة</span></div>
+    ${!items.length ? emptyState('سلّة', t('emptyCart'), t('emptyCartSub'), t('catalog'), 'catalog') : `
+    ${items.map((it) => {
+      const p = it.product || {};
+      const im = (p.images && p.images[0]) ? `<img src="${esc(p.images[0])}" alt="">` : rugArt({ pal: (p.colors && p.colors[0]) || 'emerald', name: it.custom_name || '', font: "'Amiri', serif", template: it.custom_template || 'center' });
+      return `<div class="ci"><div class="im">${im}</div><div style="flex:1;min-width:0">
+        <div class="nm">${esc(p.title_uz || it.custom_name || 'Joynamoz')}</div>
+        <div class="meta">${[it.size, it.color ? colorLabel(it.color) : '', it.custom_name ? `${t('nameOnRugShort')}: ${esc(it.custom_name)}` : ''].filter(Boolean).join(' · ')}</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="qty"><button data-act="cqty" data-val="${esc(it.id)}:-1">−</button><span>${it.quantity}</span><button data-act="cqty" data-val="${esc(it.id)}:1">+</button></div>
+          <b style="margin-left:auto;font-size:14px;color:var(--gold-2)">${money((it.unit_price || 0) * (it.quantity || 1))}</b>
+        </div>
+        <button class="trash" data-act="cremove" data-val="${esc(it.id)}" style="margin-top:8px">${esc(t('delete'))}</button>
+      </div></div>`;
+    }).join('')}
+    <div class="panel" style="margin-top:14px">
+      <div class="field" style="margin:0"><label>${esc(t('promo'))}</label>
+        <div class="row"><input class="input" id="promo" data-model="checkout.promo" value="${esc(c.promo)}" placeholder="WELCOME10" style="text-transform:uppercase">
+        <button class="btn sm" data-act="promo" style="flex:0 0 auto;min-width:96px">${esc(t('apply'))}</button></div>
+      </div>
+      ${c.promoApplied ? `<div class="small" style="color:var(--ok);margin-top:8px">✓ ${esc(t('promoOk'))}: −${money(disc)}</div>` : ''}
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
+      ${disc ? `<div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
+      <div class="divider" style="margin:10px 0"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:21px">${money(Math.max(0, sub - disc))}</b></div>
+    </div>
+    <div style="height:96px"></div></div>
+    <div class="cta"><button class="btn" data-act="checkout">${esc(t('toCheckout'))}</button></div>`}
+  </div>${nav()}`;
+};
+
+views.checkout = () => {
+  const c = S.checkout;
+  const steps = [t('stepAddress'), t('stepDelivery'), t('stepPayment'), t('stepConfirm')];
+  const dms = (() => { try { return JSON.parse(S.settings.delivery_methods || '[]'); } catch { return []; } })().filter((d) => d.enabled !== false);
+  const pms = (() => { try { return JSON.parse(S.settings.payment_methods || '[]'); } catch { return []; } })().filter((d) => d.enabled !== false);
+  const dm = dms.find((d) => d.id === c.delivery) || dms[0] || {};
+  const pm = pms.find((d) => d.id === c.payment) || pms[0] || {};
+  const sub = S.subtotal;
+  const disc = c.discount || 0;
+  const total = Math.max(0, sub - disc) + Number(dm.price || 0);
+
+  let body = '';
+  if (c.step === 1) {
+    body = `<div class="sec-head"><h2>${esc(t('stepAddress'))}</h2></div>
+      ${S.addresses.length ? `<div class="alist">${S.addresses.map((a) => `<div class="ar-row" data-act="pickaddr" data-val="${esc(a.id)}" style="border-color:${c.address && c.address.id === a.id ? 'var(--line)' : 'var(--line-soft)'}">
+        <div style="font-size:18px">📍</div><div class="t"><b>${esc(a.title || 'Uy')}</b><span>${esc([a.region, a.city, a.street].filter(Boolean).join(', '))}</span></div>
+        ${c.address && c.address.id === a.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}</div>` : `<div class="small muted" style="margin-bottom:12px">${esc(t('noAddresses'))}</div>`}
+      <div class="panel" style="margin-top:12px">
+        <div class="sec-head"><h2 style="font-size:14px">${esc(t('newAddress'))}</h2></div>
+        <div id="map"></div>
+        <div class="row" style="margin-bottom:10px">
+          <input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}">
+          <button class="btn sm" data-act="geolocate" style="flex:0 0 auto;min-width:52px;padding:0">${ic('pin')}</button>
+        </div>
+        <div class="field"><label>${esc(t('region'))}</label><input class="input" data-model="checkout.addr.region" value="${esc((c.addr || {}).region || '')}"></div>
+        <div class="field"><label>${esc(t('city'))}</label><input class="input" data-model="checkout.addr.city" value="${esc((c.addr || {}).city || '')}"></div>
+        <div class="field"><label>${esc(t('district'))}</label><input class="input" data-model="checkout.addr.district" value="${esc((c.addr || {}).district || '')}"></div>
+        <div class="field"><label>${esc(t('street'))}</label><input class="input" data-model="checkout.addr.street" value="${esc((c.addr || {}).street || '')}"></div>
+        <div class="field"><label>${esc(t('landmark'))} <span class="muted">(${esc(t('optional'))})</span></label><input class="input" data-model="checkout.addr.landmark" value="${esc((c.addr || {}).landmark || '')}"></div>
+        <button class="btn ghost sm" data-act="saveaddr" style="width:100%">${ic('pin')}${esc(t('save'))}</button>
+      </div>`;
+  } else if (c.step === 2) {
+    body = `<div class="sec-head"><h2>${esc(t('stepDelivery'))}</h2></div>
+      ${dms.map((d) => `<div class="switch" data-act="setdelivery" data-val="${esc(d.id)}" style="border-color:${d.id === dm.id ? 'var(--line)' : 'var(--line-soft)'};background:${d.id === dm.id ? 'rgba(201,162,75,.1)' : ''}">
+        <div><div class="lbl">${ic('truck')} ${esc(d.name_uz)}</div><div class="small muted">${esc(d.days_uz || '')} · ${Number(d.price) ? money(d.price) : t('free')}</div></div>
+        ${d.id === dm.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}`;
+  } else if (c.step === 3) {
+    body = `<div class="sec-head"><h2>${esc(t('stepPayment'))}</h2></div>
+      ${pms.map((d) => `<div class="switch" data-act="setpayment" data-val="${esc(d.id)}" style="border-color:${d.id === pm.id ? 'var(--line)' : 'var(--line-soft)'};background:${d.id === pm.id ? 'rgba(201,162,75,.1)' : ''}">
+        <div><div class="lbl">${d.id === 'cash' ? ic('cash') : ic('card')} ${esc(d.name_uz)}</div></div>
+        ${d.id === pm.id ? `<span style="color:var(--gold-2)">${ic('check')}</span>` : ''}</div>`).join('')}
+      ${pm.id === 'card' ? `<div class="panel" style="margin-top:12px">
+        <div class="small muted">${esc(t('payRequisites'))}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:8px 0">
+          <b style="font-size:16px;letter-spacing:1px">${esc(S.settings.bank_card || '')}</b>
+          <button class="icon-btn" data-act="copycard" style="width:34px;height:34px">${ic('copy')}</button>
+        </div>
+        <div class="small muted">${esc(S.settings.card_holder || '')}</div>
+        <div class="divider"></div>
+        <label class="small muted">${esc(t('receipt'))}</label>
+        <label class="upload" style="display:block;margin-top:8px">
+          ${c.receipt ? `<img src="${esc(c.receipt)}" style="max-height:140px;margin:0 auto 8px;border-radius:10px">` : ''}
+          <div>${c.receipt ? '✓ ' + esc(t('receiptDone')) : '📷 ' + esc(t('receipt'))}</div>
+          <input type="file" accept="image/*" id="receipt-input" style="display:none">
+        </label>
+      </div>` : ''}`;
+  } else {
+    const addr = c.address || {};
+    body = `<div class="sec-head"><h2>${esc(t('stepConfirm'))}</h2></div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="small muted">${esc(t('stepAddress'))}</div>
+        <div style="font-size:13.5px;margin:4px 0 10px">${esc([addr.region, addr.city, addr.district, addr.street, addr.landmark].filter(Boolean).join(', ') || t('noAddresses'))}</div>
+        <div class="small muted">${esc(t('stepDelivery'))}</div>
+        <div style="font-size:13.5px;margin:4px 0 10px">${esc(dm.name_uz || '')} · ${Number(dm.price) ? money(dm.price) : t('free')}</div>
+        <div class="small muted">${esc(t('stepPayment'))}</div>
+        <div style="font-size:13.5px;margin:4px 0 0">${esc(pm.name_uz || '')}</div>
+      </div>
+      <div class="field"><label>${esc(t('phone'))}</label><input class="input" data-model="checkout.phone" value="${esc(c.phone || (S.user && S.user.phone) || '')}" placeholder="+998 __ ___ __ __"></div>
+      <div class="field"><label>${esc(t('comment'))} <span class="muted">(${esc(t('optional'))})</span></label><textarea class="input" data-model="checkout.comment" placeholder="...">${esc(c.comment)}</textarea></div>
+      <div class="panel">
+        ${S.cart.map((it) => `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc((it.product || {}).title_uz || '')}${it.custom_name ? ` · <b style="color:var(--gold-2)">${esc(it.custom_name)}</b>` : ''} ×${it.quantity}</span><span>${money((it.unit_price || 0) * (it.quantity || 1))}</span></div>`).join('')}
+        <div class="divider" style="margin:10px 0"></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(sub)}</span></div>
+        ${disc ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(disc)}</span></div>` : ''}
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(dm.price) ? money(dm.price) : t('free')}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:20px">${money(total)}</b></div>
+      </div>`;
+  }
+  const canNext = c.step === 1 ? !!c.address : true;
+  return `${header({ back: true, right: `<div class="small muted">${esc(t('step'))} ${c.step}/4</div>` })}
+  <div class="screen" style="padding-bottom:110px">
+    <div class="steps">${[1, 2, 3, 4].map((i) => `<div class="s ${i <= c.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
+    <div class="tabs">${steps.map((s, i) => `<div class="tab ${i + 1 === c.step ? 'on' : ''}">${i + 1}. ${esc(s)}</div>`).join('')}</div>
+    ${body}
+  </div>
+  <div class="cta">
+    ${c.step > 1 ? `<button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="cstep" data-val="-1">${ic('back')}</button>` : ''}
+    <button class="btn" data-act="${c.step === 4 ? 'placeorder' : 'cstep'}" data-val="1" ${(c.step === 4 ? c.placing : !canNext) ? 'disabled' : ''}>
+      ${c.step === 4 ? esc(t('placeOrder')) : esc(t('next'))} ${c.step === 4 ? money(total) : ''}</button>
+  </div>${nav()}`;
+};
+
+views.success = () => {
+  const o = S.params.order || {};
+  return `<div class="screen"><div class="success">
+    <div class="ring"><svg viewBox="0 0 24 24"><path d="M5 13l4 4 10-10"/></svg></div>
+    <div class="ar">تم الطلب بنجاح</div>
+    <h1 style="margin:0 0 6px;font-size:21px">${esc(t('orderSuccess'))}</h1>
+    <p class="muted" style="margin:0 0 18px;font-size:13.5px">${esc(t('orderSuccessSub'))}</p>
+    <div class="panel" style="text-align:left;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('orderNo'))}</span><b>${esc(o.order_number || '')}</b></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('total'))}</span><b style="color:var(--gold-2)">${money(o.total)}</b></div>
+    </div>
+    <button class="btn" data-act="go" data-val="orders">${esc(t('myOrders'))}</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="go" data-val="home">${esc(t('home'))}</button>
+  </div></div>${nav()}`;
+};
+
+views.orders = () => {
+  if (!S.user) return `${header()}<div class="screen">${emptyState('طلب', t('loginNeeded'), t('registerHint'), t('goReg'), 'register')}</div>${nav()}`;
+  return `${header()}<div class="screen">
+    <div class="sec-head"><h2>${esc(t('myOrders'))}</h2><span class="ar">طلباتي</span></div>
+    ${!S.orders.length ? emptyState('طلب', t('emptyOrders'), t('emptyOrdersSub'), t('catalog'), 'catalog') : S.orders.map((o) => `
+      <div class="panel" style="margin-bottom:10px" data-act="order" data-val="${esc(o.id)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <b style="font-size:14px">${esc(o.order_number)}</b>${stPill(o.status)}
+        </div>
+        <div class="small muted" style="margin-bottom:8px">${dt(o.created_date)} · ${o.items_count || 1} ${esc(t('pcs'))}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:4px">${(o.items || []).slice(0, 3).map((it) => `<div class="thumb-mini">${it.image ? `<img src="${esc(it.image)}">` : rugArt({ pal: 'emerald' })}</div>`).join('')}</div>
+          <b style="color:var(--gold-2)">${money(o.total)}</b>
+        </div>
+      </div>`).join('')}
+  </div>${nav()}`;
+};
+
+views.order = () => {
+  const o = S.params.order;
+  if (!o) return `${header({ back: true })}<div class="screen"></div>`;
+  const hist = Array.isArray(o.status_history) ? o.status_history : [];
+  const flow = ['new', 'confirmed', 'making', 'ready', 'delivering', 'delivered'];
+  const idx = flow.indexOf(o.status);
+  const addr = o.address_text || '';
+  return `${header({ back: true })}<div class="screen" style="padding-bottom:40px">
+    <div class="panel" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:16px">${esc(o.order_number)}</b>${stPill(o.status)}</div>
+      <div class="small muted">${dt(o.created_date)}</div>
+      <div class="divider"></div>
+      ${(o.items || []).map((it) => `<div style="display:flex;gap:10px;margin-bottom:10px"><div class="thumb-mini">${it.image ? `<img src="${esc(it.image)}">` : rugArt({ pal: 'emerald', name: it.custom_name || '' })}</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${esc(it.title)}</div>
+        <div class="small muted">${[it.size, it.color ? colorLabel(it.color) : '', it.custom_name ? `${t('nameOnRugShort')}: ${esc(it.custom_name)}` : ''].filter(Boolean).join(' · ')}</div></div>
+        <div style="text-align:right"><div style="font-size:13px">×${it.quantity}</div><b style="font-size:12.5px;color:var(--gold-2)">${money((it.unit_price || 0) * (it.quantity || 1))}</b></div></div>`).join('')}
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('subtotal'))}</span><span>${money(o.subtotal)}</span></div>
+      ${Number(o.discount) ? `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--ok)"><span>${esc(t('discount'))}</span><span>−${money(o.discount)}</span></div>` : ''}
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('delivery'))}</span><span>${Number(o.delivery_price) ? money(o.delivery_price) : t('free')}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><b>${esc(t('total'))}</b><b class="price-big" style="font-size:19px">${money(o.total)}</b></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="small muted">${esc(t('stepAddress'))}</div>
+      <div style="font-size:13.5px;margin:4px 0 10px">${esc(addr)}</div>
+      ${o.lat && o.lng ? `<a href="https://www.google.com/maps?q=${o.lat},${o.lng}" target="_blank" class="pill gold">${ic('pin')} ${esc(t('myLocation'))}</a>` : ''}
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span class="muted">${esc(t('phone'))}</span><span>${esc(o.phone || '')}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${esc(t('stepPayment'))}</span><span>${esc(o.payment_method || '')} · ${esc(payName(o.payment_status))}</span></div>
+      ${o.comment ? `<div class="divider"></div><div class="small muted">${esc(t('comment'))}</div><div style="font-size:13px">${esc(o.comment)}</div>` : ''}
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="sec-head"><h2 style="font-size:14px">${esc(t('timeline'))}</h2></div>
+      <div class="tl">${flow.map((s, i) => `<div class="it ${i > idx && o.status !== 'cancelled' ? 'dim' : ''}"><b>${esc(statusName(s))}</b><span>${i <= idx ? dt((hist.find((h) => h.status === s) || {}).at || o.created_date) : ''}</span></div>`).join('')}
+      ${o.status === 'cancelled' ? `<div class="it"><b style="color:#F0A5A3">${esc(statusName('cancelled'))}</b><span>${dt((hist.find((h) => h.status === 'cancelled') || {}).at || '')}</span></div>` : ''}</div>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm" data-act="repeat" data-val="${esc(o.id)}">${ic('bag')}${esc(t('repeat'))}</button>
+      <button class="btn ghost sm" data-act="support">${ic('send')}${esc(t('support'))}</button>
+    </div>
+    ${o.status === 'new' ? `<button class="btn ghost sm" data-act="cancelorder" data-val="${esc(o.id)}" style="width:100%">${esc(t('cancel'))}</button>` : ''}
+    ${o.status === 'delivered' ? `<button class="btn sm" data-act="review" data-val="${esc((o.items || [])[0] ? o.items[0].product_id : '')}" style="width:100%;margin-top:10px">${ic('star')}${esc(t('leaveReview'))}</button>` : ''}
+  </div>${nav()}`;
+};
+
+views.profile = () => {
+  const u = S.user || {};
+  return `${header()}<div class="screen">
+    <div class="panel" style="display:flex;gap:14px;align-items:center;margin-bottom:16px">
+      <div class="logo-mark" style="width:56px;height:56px;border-radius:18px;font-size:20px;color:var(--gold-2);font-weight:800;display:grid;place-items:center">${esc((u.first_name || 'J').slice(0, 1).toUpperCase())}</div>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:16px">${esc([u.first_name, u.last_name].filter(Boolean).join(' ') || 'Mehmon')}</b>
+        <div class="small muted">${u.username ? '@' + esc(u.username) : (u.phone || '')}</div>
+        <div class="pill ${u.is_registered ? 'gold' : ''}" style="margin-top:6px">${esc(u.is_registered ? t('registered') : t('notRegistered'))}</div>
+      </div>
+    </div>
+    <div class="switch"><div class="lbl">${esc(t('language'))}</div>
+      <div class="lang-switch" style="width:130px"><button class="${S.lang === 'uz' ? 'on' : ''}" data-act="lang" data-val="uz">UZ</button><button class="${S.lang === 'ru' ? 'on' : ''}" data-act="lang" data-val="ru">RU</button></div></div>
+    ${!u.is_registered ? `<button class="btn" style="margin-bottom:16px" data-act="go" data-val="register">${esc(t('register'))}</button>` : ''}
+    <div class="alist">
+      <div class="ar-row" data-act="go" data-val="orders"><div style="font-size:18px">📦</div><div class="t"><b>${esc(t('myOrders'))}</b></div>${ic('chev')}</div>
+      <div class="ar-row" data-act="go" data-val="favorites"><div style="font-size:18px">❤️</div><div class="t"><b>${esc(t('favorites'))}</b></div>${ic('chev')}</div>
+      <div class="ar-row" data-act="go" data-val="addresses"><div style="font-size:18px">📍</div><div class="t"><b>${esc(t('addresses'))}</b></div>${ic('chev')}</div>
+      <div class="ar-row" data-act="support"><div style="font-size:18px">💬</div><div class="t"><b>${esc(t('support'))}</b></div>${ic('chev')}</div>
+      <div class="ar-row" data-act="go" data-val="about"><div style="font-size:18px">🕌</div><div class="t"><b>${esc(t('about'))}</b></div>${ic('chev')}</div>
+      ${S.isAdmin ? `<div class="ar-row" data-act="go" data-val="admin" style="border-color:var(--line);background:rgba(201,162,75,.08)"><div style="font-size:18px">⚙️</div><div class="t"><b>${esc(t('admin'))}</b></div>${ic('chev')}</div>` : ''}
+    </div>
+    <div class="center small muted" style="margin-top:22px">
+      <div class="ar" style="font-size:16px;color:var(--gold-3);margin-bottom:8px">بسم الله الرحمن الرحيم</div>
+      Javzi Joynamoz · @${esc(S.settings.support_username || BOT_USER)}
+    </div>
+  </div>${nav()}`;
+};
+
+views.favorites = () => `${header({ back: true })}<div class="screen">
+  <div class="sec-head"><h2>${esc(t('favorites'))}</h2><span class="ar">مفضلة</span></div>
+  ${S.params.list && S.params.list.length ? `<div class="grid">${S.params.list.map(productCard).join('')}</div>`
+    : emptyState('قلب', t('emptyFav'), t('emptyFavSub'), t('catalog'), 'catalog')}
+</div>${nav()}`;
+
+views.addresses = () => `${header({ back: true })}<div class="screen">
+  <div class="sec-head"><h2>${esc(t('addresses'))}</h2></div>
+  ${S.addresses.length ? `<div class="alist">${S.addresses.map((a) => `<div class="ar-row">
+    <div style="font-size:18px">📍</div><div class="t"><b>${esc(a.title || 'Uy')}${a.is_default ? ' · ⭐' : ''}</b><span>${esc([a.region, a.city, a.district, a.street, a.landmark].filter(Boolean).join(', '))}</span></div>
+    <button class="icon-btn" data-act="deladdr" data-val="${esc(a.id)}" style="width:34px;height:34px">${ic('trash')}</button></div>`).join('')}</div>`
+    : `<div class="small muted">${esc(t('noAddresses'))}</div>`}
+  <button class="btn" style="margin-top:16px" data-act="newaddr">${ic('plus')}${esc(t('newAddress'))}</button>
+</div>${nav()}`;
+
+views.about = () => `${header({ back: true })}<div class="screen">
+  <div class="panel" style="text-align:center;margin-bottom:14px">
+    <div class="ar" style="font-size:26px;color:var(--gold-2);margin-bottom:10px">جوازي جوينماز</div>
+    <div class="logo-name" style="font-size:22px">Javzi Joynamoz</div>
+    <p class="muted" style="font-size:13.5px;line-height:1.65;margin:12px 0 0">${esc(t('aboutText'))}</p>
+  </div>
+  <div class="alist">
+    <div class="ar-row"><div style="font-size:18px">🕐</div><div class="t"><b>${esc(t('workingHours'))}</b><span>${esc(S.settings.working_hours || '')}</span></div></div>
+    <div class="ar-row" data-act="call"><div style="font-size:18px">📞</div><div class="t"><b>${esc(t('callUs'))}</b><span>${esc(S.settings.phone || '')}</span></div></div>
+    <div class="ar-row" data-act="support"><div style="font-size:18px">💬</div><div class="t"><b>${esc(t('writeUs'))}</b><span>@${esc(S.settings.support_username || BOT_USER)}</span></div></div>
+  </div>
+</div>${nav()}`;
+
+views.register = () => {
+  const r = S.reg;
+  const a = r.address;
+  const steps = [t('step1'), t('step2'), t('step3')];
+  let body = '';
+  if (r.step === 1) {
+    body = `<div class="field"><label>${esc(t('firstName'))}</label><input class="input" data-model="reg.first_name" value="${esc(r.first_name || (S.user && S.user.first_name) || '')}"></div>
+      <div class="field"><label>${esc(t('lastName'))}</label><input class="input" data-model="reg.last_name" value="${esc(r.last_name || (S.user && S.user.last_name) || '')}"></div>
+      <div class="switch"><div class="lbl">${esc(t('language'))}</div><div class="lang-switch" style="width:130px"><button class="${r.lang === 'uz' ? 'on' : ''}" data-act="reglang" data-val="uz">UZ</button><button class="${r.lang === 'ru' ? 'on' : ''}" data-act="reglang" data-val="ru">RU</button></div></div>
+      <div class="small muted" style="margin-top:10px">Telegram: ${esc((S.user && S.user.username) ? '@' + S.user.username : (S.user && S.user.telegram_id) || '')}</div>`;
+  } else if (r.step === 2) {
+    body = `<div class="field"><label>${esc(t('phone'))}</label><input class="input" id="phone" inputmode="tel" data-model="reg.phone" value="${esc(r.phone)}" placeholder="+998 90 123 45 67"></div>
+      <div class="small muted">${esc(t('phoneHint'))}</div>
+      <button class="btn ghost" style="margin-top:14px" data-act="sharephone">${ic('send')}${esc(t('sharePhone'))}</button>`;
+  } else {
+    body = `<div id="map"></div>
+      <div class="row" style="margin-bottom:10px"><input class="input" id="addr-search" placeholder="${esc(t('searchAddress'))}"><button class="btn sm" data-act="geolocate" style="flex:0 0 auto;min-width:52px;padding:0">${ic('pin')}</button></div>
+      <div class="field"><label>${esc(t('region'))}</label><input class="input" data-model="reg.address.region" value="${esc(a.region)}"></div>
+      <div class="field"><label>${esc(t('city'))}</label><input class="input" data-model="reg.address.city" value="${esc(a.city)}"></div>
+      <div class="field"><label>${esc(t('district'))}</label><input class="input" data-model="reg.address.district" value="${esc(a.district)}"></div>
+      <div class="field"><label>${esc(t('street'))}</label><input class="input" data-model="reg.address.street" value="${esc(a.street)}"></div>
+      <div class="field"><label>${esc(t('landmark'))} <span class="muted">(${esc(t('optional'))})</span></label><input class="input" data-model="reg.address.landmark" value="${esc(a.landmark)}"></div>`;
+  }
+  return `${header({ back: true })}<div class="screen" style="padding-bottom:110px">
+    <div class="sec-head"><h2>${esc(t('register'))}</h2><span class="ar">مرحباً بكم</span></div>
+    <div class="steps">${[1, 2, 3].map((i) => `<div class="s ${i <= r.step ? 'on' : ''}"><i></i></div>`).join('')}</div>
+    <div class="small muted" style="margin-bottom:14px">${r.step}/3 · ${esc(steps[r.step - 1])}</div>
+    ${body}
+  </div>
+  <div class="cta">
+    ${r.step > 1 ? `<button class="btn ghost" style="flex:0 0 auto;width:56px;padding:0" data-act="regstep" data-val="-1">${ic('back')}</button>` : ''}
+    <button class="btn" data-act="${r.step === 3 ? 'regfinish' : 'regstep'}" data-val="1">${esc(r.step === 3 ? t('finish') : t('next'))}</button>
+  </div>${nav()}`;
+};
+
+views.admin = () => (window.Admin ? Admin.render() : '');
+
+/* ---------- render ---------- */
+function render() {
+  if (!S.ready) return;
+  document.documentElement.lang = S.lang;
+  const fn = views[S.route] || views.home;
+  $('#app').innerHTML = fn();
+  afterRender();
+}
+
+let mapObj = null, markerObj = null;
+function afterRender() {
+  if (S.route === 'register' && S.reg.step === 3) initMap('reg');
+  if (S.route === 'checkout' && S.checkout.step === 1) initMap('checkout');
+  const ri = $('#receipt-input');
+  if (ri) ri.onchange = (e) => compressImage(e.target.files[0], 1000, 0.72).then((d) => { S.checkout.receipt = d; render(); });
+  if (window.Admin && S.route === 'admin') Admin.afterRender();
+}
+
+function initMap(which) {
+  if (!window.L) return;
+  const el = $('#map');
+  if (!el) return;
+  const start = which === 'reg'
+    ? [S.reg.address.lat || 41.3111, S.reg.address.lng || 69.2797]
+    : [((S.checkout.addr || {}).lat) || 41.3111, ((S.checkout.addr || {}).lng) || 69.2797];
+  try {
+    try { if (mapObj) mapObj.remove(); } catch (e) { }
+    mapObj = null; markerObj = null;
+    mapObj = L.map('map', { zoomControl: true, attributionControl: true }).setView(start, 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapObj);
+    markerObj = L.marker(start, { draggable: true }).addTo(mapObj);
+    const apply = async (lat, lng) => {
+      if (which === 'reg') { S.reg.address.lat = lat; S.reg.address.lng = lng; }
+      else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=uz`);
+        const j = await r.json();
+        const ad = j.address || {};
+        const region = ad.state || ad.region || '';
+        const city = ad.city || ad.town || ad.village || ad.county || '';
+        if (which === 'reg') { if (region) S.reg.address.region = region; if (city) S.reg.address.city = city; }
+        else { S.checkout.addr = S.checkout.addr || {}; if (region) S.checkout.addr.region = region; if (city) S.checkout.addr.city = city; }
+        render();
+      } catch { }
+    };
+    markerObj.on('dragend', () => { const p = markerObj.getLatLng(); apply(p.lat, p.lng); });
+    mapObj.on('click', (e) => { markerObj.setLatLng(e.latlng); apply(e.latlng.lat, e.latlng.lng); });
+    const searchEl = $('#addr-search');
+    if (searchEl) searchEl.onkeydown = async (e) => {
+      if (e.key !== 'Enter') return;
+      const q = searchEl.value.trim();
+      if (!q) return;
+      try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=uz&q=${encodeURIComponent(q)}`);
+        const j = await r.json();
+        if (j && j[0]) {
+          const lat = Number(j[0].lat), lng = Number(j[0].lon);
+          mapObj.setView([lat, lng], 15); markerObj.setLatLng([lat, lng]);
+          if (which === 'reg') { S.reg.address.lat = lat; S.reg.address.lng = lng; } else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
+          toast(j[0].display_name.slice(0, 60));
+        } else toast(t('nothingFound'), true);
+      } catch { toast(t('error'), true); }
+    };
+  } catch { }
+}
+
+function compressImage(file, max, quality) {
+  return new Promise((resolve) => {
+    if (!file) return resolve('');
+    const rd = new FileReader();
+    rd.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve('');
+      img.src = rd.result;
+    };
+    rd.onerror = () => resolve('');
+    rd.readAsDataURL(file);
+  });
+}
+
+/* ---------- data loaders ---------- */
+async function loadProduct(id) {
+  S.product = null; S.reviews = []; S.related = [];
+  go('product', { id, sel: { qty: 1 } });
+  const r = await api('product', { id });
+  if (r.ok) { S.product = r.product; S.reviews = r.reviews || []; S.related = r.related || []; S.imgIndex = 0; render(); }
+  else toast(t('error'), true);
+}
+async function loadCart() {
+  const r = await api('cart');
+  if (r.ok) { S.cart = r.items || []; S.subtotal = r.subtotal || 0; }
+}
+async function loadOrders() {
+  const r = await api('orders');
+  if (r.ok) S.orders = r.orders || [];
+}
+async function loadMe() {
+  const r = await api('me');
+  if (r.ok) { S.user = r.user; S.isAdmin = !!r.isAdmin; S.addresses = r.addresses || []; S.orders = r.orders || []; S.cartCount = r.cartCount || 0; }
+}
+async function loadFavorites() {
+  const r = await api('favorites');
+  if (r.ok) go('favorites', { list: r.products || [] });
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  reboot: () => boot(),
+  go: (v) => {
+    haptic();
+    if (v === 'cart') { loadCart().then(() => go('cart')); return; }
+    if (v === 'orders') { loadOrders().then(() => go('orders')); return; }
+    if (v === 'favorites') { loadFavorites(); return; }
+    if (v === 'addresses') { loadMe().then(() => go('addresses')); return; }
+    if (v === 'admin') { go('admin'); return; }
+    if (v === 'catalog') { go('catalog'); return; }
+    go(v);
+  },
+  back: () => back(),
+  closesheet: () => closeSheet(),
+  catgo: (v) => { S.catalog.cat = v || ''; go('catalog'); },
+  sort: (v) => { S.catalog.sort = v; render(); },
+  togglefilters: () => { S.catalog.showFilters = !S.catalog.showFilters; render(); },
+  togflag: (v) => { S.catalog[v] = !S.catalog[v]; render(); },
+  resetfilters: () => { S.catalog = { q: '', cat: '', sort: 'popular', min: '', max: '', onlyCustom: false, inStock: false, showFilters: false }; render(); },
+  product: (id) => loadProduct(id),
+  img: (i) => { S.imgIndex = Number(i); render(); },
+  sel: (v) => { const [k, val] = v.split(':'); S.params.sel = Object.assign({}, S.params.sel, { [k]: val }); render(); },
+  qty: (d) => { const cur = (S.params.sel && S.params.sel.qty) || 1; S.params.sel = Object.assign({}, S.params.sel, { qty: Math.max(1, Math.min(20, cur + Number(d))) }); render(); },
+  fav: async (id) => {
+    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    haptic();
+    const r = await api('favoriteToggle', { product_id: id });
+    if (r.ok) {
+      if (r.active) S.favorites.push(id); else S.favorites = S.favorites.filter((x) => x !== id);
+      render();
+      toast(r.active ? '❤️' : '🤍');
+    }
+  },
+  addcart: async (id) => {
+    if (!S.user) { openRegisterSheet(); return; }
+    if (!S.user.is_registered) { openRegisterSheet(); return; }
+    const sel = S.params.sel || {};
+    const r = await api('cartAdd', {
+      product_id: id, quantity: sel.qty || 1, size: sel.size || ((S.product && S.product.sizes) || [])[0] || '',
+      color: sel.color || ((S.product && S.product.colors) || [])[0] || '',
+    });
+    if (r.ok) { S.cartCount = r.cartCount; haptic('medium'); toast('✓ ' + t('added')); render(); }
+    else if (r.error === 'registration') openRegisterSheet();
+    else toast(t('error'), true);
+  },
+  builderadd: async () => {
+    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    const b = S.builder;
+    if (!b.name.trim()) { toast(t('nameEmpty'), true); return; }
+    const cfg = (() => { try { return JSON.parse(S.settings.custom || '{}'); } catch { return {}; } })();
+    const base = S.products.find((p) => p.is_custom && Number(p.price) === 0) || S.products.find((p) => p.is_custom);
+    if (!base) { toast(t('error'), true); return; }
+    const r = await api('cartAdd', {
+      product_id: base.id, quantity: 1, custom_name: b.name.trim(), custom_font: b.font,
+      custom_template: b.template, arabic: b.arabic, size: '', color: b.pal,
+    });
+    if (r.ok) { S.cartCount = r.cartCount; haptic('medium'); toast('✓ ' + t('added')); go('cart'); loadCart().then(() => render()); }
+    else if (r.error === 'registration') openRegisterSheet();
+    else toast(t('error'), true);
+  },
+  bfont: (v) => { S.builder.font = v; refreshBuilder(); },
+  btpl: (v) => { S.builder.template = v; refreshBuilder(); },
+  bpal: (v) => { S.builder.pal = v; refreshBuilder(); },
+  barabic: () => { S.builder.arabic = !S.builder.arabic; render(); },
+  cqty: async (v) => {
+    const [id, d] = v.split(':');
+    const it = S.cart.find((x) => x.id === id);
+    if (!it) return;
+    const q = Math.max(1, Math.min(20, (it.quantity || 1) + Number(d)));
+    it.quantity = q; render();
+    await api('cartUpdate', { id, quantity: q });
+    await loadCart(); render();
+  },
+  cremove: async (id) => { await api('cartRemove', { id }); await loadCart(); S.cartCount = S.cart.reduce((s, i) => s + i.quantity, 0); render(); },
+  clear: async () => { await api('cartClear'); await loadCart(); S.cartCount = 0; render(); },
+  promo: async () => {
+    const code = (S.checkout.promo || '').trim();
+    if (!code) return;
+    const r = await api('promoCheck', { code });
+    if (r.ok) {
+      const sub = S.subtotal || 0;
+      const p = r.promo;
+      const disc = p.discount_type === 'percent' ? Math.round(sub * Number(p.value) / 100) : Number(p.value);
+      S.checkout.discount = Math.min(disc, sub);
+      S.checkout.promoApplied = true;
+      toast('✓ ' + t('promoOk'));
+    } else { S.checkout.discount = 0; S.checkout.promoApplied = false; toast(t('promoBad'), true); }
+    render();
+  },
+  checkout: async () => {
+    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    await loadMe();
+    S.checkout.step = 1;
+    S.checkout.token = uid();
+    if (!S.checkout.delivery) {
+      try { const d = JSON.parse(S.settings.delivery_methods || '[]')[0]; S.checkout.delivery = d ? d.id : 'courier'; } catch { }
+      try { const p = JSON.parse(S.settings.payment_methods || '[]').filter((x) => x.enabled !== false)[0]; S.checkout.payment = p ? p.id : 'cash'; } catch { }
+    }
+    if (!S.checkout.address && S.addresses.length) S.checkout.address = S.addresses.find((a) => a.is_default) || S.addresses[0];
+    go('checkout');
+  },
+  cstep: async (d) => {
+    const n = Number(d);
+    if (n > 0) {
+      const c = S.checkout;
+      if (c.step === 1 && !c.address) { toast(t('noAddresses'), true); return; }
+      if (c.step === 2 && !c.delivery) { toast(t('choose'), true); return; }
+      if (c.step === 3 && !c.payment) { toast(t('choose'), true); return; }
+    }
+    S.checkout.step = Math.max(1, Math.min(4, S.checkout.step + n));
+    render();
+  },
+  pickaddr: (id) => { S.checkout.address = S.addresses.find((a) => a.id === id) || null; render(); },
+  setdelivery: (v) => { S.checkout.delivery = v; render(); },
+  setpayment: (v) => { S.checkout.payment = v; render(); },
+  saveaddr: async () => {
+    const a = S.checkout.addr || {};
+    if (!a.street && !a.city) { toast(t('region'), true); return; }
+    const r = await api('addressSave', { address: Object.assign({ is_default: true }, a) });
+    if (r.ok) { await loadMe(); S.checkout.address = r.address; S.checkout.addr = {}; toast('✓ ' + t('saved')); render(); }
+    else toast(t('error'), true);
+  },
+  newaddr: () => { go('checkout', {}); S.checkout.step = 1; render(); },
+  deladdr: async (id) => { await api('addressDelete', { id }); await loadMe(); render(); },
+  copycard: async () => {
+    try { await navigator.clipboard.writeText(String(S.settings.bank_card || '').replace(/\s/g, '')); toast('✓ ' + t('copiedCard')); }
+    catch { toast(String(S.settings.bank_card || '')); }
+  },
+  placeorder: async () => {
+    if (S.checkout.placing) return;
+    S.checkout.placing = true; render();
+    const c = S.checkout;
+    const r = await api('orderCreate', {
+      address: c.address || c.addr || {}, delivery_method: c.delivery, payment_method: c.payment,
+      promo_code: c.promoApplied ? c.promo : '', comment: c.comment, phone: c.phone || (S.user && S.user.phone) || '',
+      receipt_file: c.receipt || '', client_token: c.token, customer_name: [S.user && S.user.first_name, S.user && S.user.last_name].filter(Boolean).join(' '),
+    });
+    S.checkout.placing = false;
+    if (r.ok) {
+      S.cart = []; S.cartCount = 0; S.subtotal = 0;
+      S.checkout = { step: 1, address: null, delivery: '', payment: '', promo: '', discount: 0, comment: '', phone: '', receipt: '', token: '', placing: false };
+      haptic('heavy');
+      go('success', { order: r.order }, false);
+      loadOrders();
+    } else {
+      toast(r.error === 'phone' ? t('phone') : (r.error === 'empty_cart' ? t('emptyCart') : t('error')), true);
+      render();
+    }
+  },
+  order: async (id) => {
+    const r = await api('orderGet', { id });
+    if (r.ok) go('order', { order: Object.assign({}, r.order, { items: r.items }) });
+    else toast(t('error'), true);
+  },
+  cancelorder: async (id) => {
+    if (!confirm(t('cancelConfirm'))) return;
+    const r = await api('orderCancel', { id });
+    if (r.ok) { toast('✓'); await loadOrders(); back(); }
+    else toast(t('error'), true);
+  },
+  repeat: async (id) => {
+    const r = await api('orderRepeat', { id });
+    if (r.ok) { await loadCart(); S.cartCount = S.cart.reduce((s, i) => s + i.quantity, 0); go('cart'); }
+  },
+  review: (pid) => {
+    if (!S.user || !S.user.is_registered) { openRegisterSheet(); return; }
+    openReviewSheet(pid);
+  },
+  support: () => {
+    const u = S.settings.support_username || BOT_USER;
+    const url = 'https://t.me/' + u;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+  },
+  call: () => { const p = String(S.settings.phone || '').replace(/[^\d+]/g, ''); location.href = 'tel:' + p; },
+  share: async (id) => {
+    const url = `https://t.me/${BOT_USER}?startapp=p_${id}`;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent('Javzi Joynamoz')}`);
+    else { try { await navigator.clipboard.writeText(url); toast('✓ ' + t('copied')); } catch { } }
+  },
+  lang: async (v) => { S.lang = v; localStorage.setItem('jj_lang', v); render(); api('setLanguage', { lang: v }); },
+  reglang: (v) => { S.reg.lang = v; S.lang = v; localStorage.setItem('jj_lang', v); render(); },
+  regstep: (d) => {
+    const r = S.reg;
+    const n = Number(d);
+    if (n > 0) {
+      if (r.step === 1 && !(r.first_name || (S.user && S.user.first_name))) { toast(t('firstName'), true); return; }
+      if (r.step === 2 && String(r.phone).replace(/\D/g, '').length < 9) { toast(t('phone'), true); return; }
+    }
+    S.reg.step = Math.max(1, Math.min(3, S.reg.step + n));
+    render();
+  },
+  regfinish: async () => {
+    const r = S.reg;
+    const phone = String(r.phone || '').replace(/[^\d+]/g, '');
+    if (phone.replace(/\D/g, '').length < 9) { toast(t('phone'), true); S.reg.step = 2; render(); return; }
+    const res = await api('register', {
+      first_name: r.first_name || (S.user && S.user.first_name) || '',
+      last_name: r.last_name || (S.user && S.user.last_name) || '',
+      phone, lang: r.lang || S.lang, address: r.address,
+    });
+    if (res.ok) {
+      await loadMe();
+      S.reg.step = 1;
+      toast('🎉 ' + t('welcome'));
+      go('home', {}, false);
+    } else toast(t('error'), true);
+  },
+  sharephone: () => {
+    try {
+      if (tg && tg.requestContact) { tg.requestContact(() => { }); toast(t('sharePhone')); }
+      else toast(t('phoneHint'));
+    } catch { toast(t('phoneHint')); }
+  },
+  geolocate: () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      if (S.route === 'register') { S.reg.address.lat = lat; S.reg.address.lng = lng; }
+      else { S.checkout.addr = S.checkout.addr || {}; S.checkout.addr.lat = lat; S.checkout.addr.lng = lng; }
+      render();
+      setTimeout(() => { if (mapObj && markerObj) { mapObj.setView([lat, lng], 16); markerObj.setLatLng([lat, lng]); } }, 60);
+      toast('📍');
+    }, () => toast(t('error'), true), { enableHighAccuracy: true, timeout: 8000 });
+  },
+};
+ACT.reboot = () => location.reload();
+
+function refreshBuilder() {
+  const cfg = (() => { try { return JSON.parse(S.settings.custom || '{}'); } catch { return {}; } })();
+  const fonts = cfg.fonts || [{ id: 'amiri', family: "'Amiri', serif" }];
+  const b = S.builder;
+  const f = fonts.find((x) => x.id === b.font) || fonts[0];
+  const el = $('#rug-preview');
+  if (el) el.innerHTML = rugArt({ pal: b.pal, name: b.name, font: f.family, template: b.template, arabic: b.arabic ? 'بسم الله الرحمن الرحيم' : '' });
+  const len = [...b.name].length;
+  const price = Number(cfg.base_price || 0) + len * Number(cfg.price_per_char || 0) + (b.arabic ? Number(cfg.arabic_extra || 0) : 0);
+  const pe = $('#bprice');
+  if (pe) pe.textContent = money(price);
+  document.querySelectorAll('[data-act="bfont"]').forEach((x) => x.classList.toggle('on', x.dataset.val === b.font));
+  document.querySelectorAll('[data-act="btpl"]').forEach((x) => x.classList.toggle('on', x.dataset.val === b.template));
+  document.querySelectorAll('[data-act="bpal"]').forEach((x) => x.classList.toggle('on', x.dataset.val === b.pal));
+  const addBtn = document.querySelector('[data-act="builderadd"]');
+  if (addBtn) addBtn.disabled = !b.name.trim();
+}
+
+function openRegisterSheet() {
+  sheet(`<div class="center" style="padding:6px 0 14px">
+    <div style="font-size:34px">🔐</div>
+    <h3 style="margin:10px 0 6px">${esc(t('loginNeeded'))}</h3>
+    <p class="small muted" style="margin:0 0 18px">${esc(t('registerHint'))}</p>
+    <button class="btn" data-act="gosheetreg">${esc(t('goReg'))}</button>
+    <button class="btn ghost" style="margin-top:10px" data-act="closesheet">${esc(t('back'))}</button>
+  </div>`);
+}
+
+function openReviewSheet(productId) {
+  sheet(`<h3 style="margin:0 0 4px">${esc(t('leaveReview'))}</h3>
+    <p class="small muted" style="margin:0 0 14px">${esc(t('writeReview'))}</p>
+    <div class="chips" id="stars" style="justify-content:center;margin-bottom:14px">
+      ${[1, 2, 3, 4, 5].map((i) => `<button class="chip" data-act="setstar" data-val="${i}" style="font-size:20px;padding:6px 10px">★</button>`).join('')}
+    </div>
+    <div class="field"><textarea class="input" id="revtext" placeholder="${esc(t('writeReview'))}"></textarea></div>
+    <button class="btn" data-act="sendreview" data-val="${esc(productId)}">${esc(t('send'))}</button>`);
+  S.reviewRating = 5;
+  document.querySelectorAll('#stars .chip').forEach((c, i) => c.classList.toggle('on', i < 5));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  const val = el.dataset.val;
+  if (act === 'gosheetreg') { closeSheet(); go('register'); return; }
+  if (act === 'setstar') {
+    S.reviewRating = Number(val);
+    document.querySelectorAll('#stars .chip').forEach((c) => c.classList.toggle('on', Number(c.dataset.val) <= S.reviewRating));
+    return;
+  }
+  if (act === 'sendreview') {
+    const text = ($('#revtext') || {}).value || '';
+    api('reviewCreate', { product_id: val, rating: S.reviewRating || 5, text }).then((r) => {
+      closeSheet();
+      toast(r.ok ? '✓ ' + t('saved') : t('error'), !r.ok);
+    });
+    return;
+  }
+  if (ACT[act]) { e.preventDefault(); ACT[act](val, el); }
+});
+
+document.addEventListener('input', (e) => {
+  const el = e.target.closest('[data-model]');
+  if (!el) return;
+  const path = el.dataset.model.split('.');
+  let obj = S;
+  for (let i = 0; i < path.length - 1; i++) obj = obj[path[i]] = obj[path[i]] || {};
+  obj[path[path.length - 1]] = el.value;
+  if (path[0] === 'builder' && path[1] === 'name') refreshBuilder();
+  if (path[0] === 'admin' && path[1] === 'q') {
+    clearTimeout(window.__af);
+    window.__af = setTimeout(() => {
+      const el2 = document.activeElement; const pos = el2 && el2.selectionStart;
+      render();
+      const again = document.querySelector('[data-model="admin.q"]');
+      if (again && el2 && el2.dataset && el2.dataset.model === 'admin.q') { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { } }
+    }, 300);
+  }
+  if (path[0] === 'catalog') {
+    clearTimeout(window.__cf);
+    window.__cf = setTimeout(() => {
+      const active = document.activeElement;
+      render();
+      const q = $('#q');
+      if (q && active && active.id === 'q') { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+    }, 320);
+  }
+});
+
+if (tg) {
+  tg.onEvent && tg.onEvent('backButtonClicked', () => back());
+  tg.BackButton && tg.BackButton.show && tg.BackButton.show();
+}
+window.addEventListener('popstate', () => back());
+
+boot();
