@@ -379,6 +379,7 @@ function receiptSrc(o) {
         ${fieldRow(t('phone'), 'admin.settings.phone', s.phone || '', 'tel')}
         ${fieldRow(t('supportUsername'), 'admin.settings.support_username', s.support_username || '')}
         ${fieldRow(t('workingHours'), 'admin.settings.working_hours', s.working_hours || '')}
+        ${fieldRow('Ism bitish narxi', 'admin.settings.name_price', s.name_price || '15000')}
         ${fieldRow('Instagram', 'admin.settings.instagram', s.instagram || '')}
         <div class="ios-row" style="align-items:center">
           <div class="t"><b>Bosh ekran foni</b><span>${s.hero_bg ? '✓ yuklangan' : 'standart'}</span></div>

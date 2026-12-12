@@ -2468,3 +2468,28 @@ boot();
   });
   setTimeout(paint, 1500);
 })();
+
+/* ---------- name embroidery price (paid, editable) ---------- */
+(function () {
+  const DEF = 15000;
+  function price() {
+    const v = Number((window.S && S.settings && S.settings.name_price) || DEF);
+    return isFinite(v) && v > 0 ? v : DEF;
+  }
+  function paint() {
+    const free = ['Bepul', 'Бесплатно', 'Free'];
+    document.querySelectorAll('.qcard, .qcards .qcard').forEach(function (q) {
+      const b = q.querySelector('b'); if (!b) return;
+      const cur = (b.textContent || '').trim();
+      if (free.indexOf(cur) === -1) return;
+      b.textContent = money(price());
+    });
+  }
+  let tm = 0;
+  const obs = new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(paint, 150); });
+  document.addEventListener('DOMContentLoaded', function () {
+    paint();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+  setTimeout(paint, 1500);
+})();
